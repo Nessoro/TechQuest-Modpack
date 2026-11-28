@@ -15,6 +15,9 @@ SPEC.loader.exec_module(builder)
 
 LOCALE_COUNTS = {
     "ae2": 1,
+    "aether": 163,
+    "apothic_enchanting": 19,
+    "apothic_spawners": 4,
     "apotheosis": 63,
     "apothic_attributes": 6,
     "aquamirae": 30,
@@ -22,6 +25,7 @@ LOCALE_COUNTS = {
     "artifacts": 59,
     "balm": 36,
     "betterzoom": 49,
+    "cataclysm": 58,
     "betterstrongholds": 5,
     "bosses_of_mass_destruction": 2,
     "betterblockz": 1748,
@@ -29,6 +33,7 @@ LOCALE_COUNTS = {
     "create": 20,
     "curios": 4,
     "deeperdarker": 62,
+    "dimstorage": 4,
     "dynamic_fps": 22,
     "dungeons_arise": 14,
     "entityculling": 7,
@@ -42,9 +47,9 @@ LOCALE_COUNTS = {
     "immersiveengineering": 894,
     "irons_spellbooks": 171,
     "jade": 129,
-    "jei": 625,
+    "jei": 629,
     "lionfishapi": 4,
-    "mekanism": 2279,
+    "mekanism": 2400,
     "mekanismgenerators": 364,
     "modernfix": 34,
     "moreculling": 4,
@@ -61,6 +66,7 @@ LOCALE_COUNTS = {
     "refinedstorage": 10,
     "sophisticatedcore": 30,
     "sophisticatedstorage": 133,
+    "superbwarfare": 49,
     "xaeroworldmap": 338,
     "xaerominimap": 77,
     "waystones": 268,
@@ -228,6 +234,32 @@ class AdditionalTranslationTests(unittest.TestCase):
         self.assertIn("Oculus", lionfish["gui.lionfishapi.optifine.oculussuggestions"])
         mowzie = json.loads((COMPAT / "assets/mowziesmobs/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertEqual(mowzie["itemGroup.mowziesmobs.creativeTab"], "Mowzie's Mobs")
+        aether = json.loads((COMPAT / "assets/aether/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertIn("%s", aether["aether.banned_item"])
+        self.assertIn("Солнечный дух", aether["lore.block.aether.hellfire_stone"])
+        self.assertIn("восемь прыжков", aether["lore.item.aether.black_moa_egg"])
+        cataclysm = json.loads((COMPAT / "assets/cataclysm/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(cataclysm["death.attack.cataclysm.storm_bringer"], "%s был настигнут %s")
+        self.assertIn("[SHIFT]", cataclysm["item.cataclysm.shift_desc"])
+        warfare = json.loads((COMPAT / "assets/superbwarfare/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(warfare["item.superbwarfare.ammo_supplier.supply"], "%1$s +%2$s")
+        self.assertIn("%1$s", warfare["tips.superbwarfare.modify_result.entity_tag"])
+        self.assertEqual(warfare["item.superbwarfare.ak_47"], "AK-47")
+        enchanting = json.loads((COMPAT / "assets/apothic_enchanting/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertIn("%s", enchanting["gui.apothic_enchanting.enchant.eterna.limited"])
+        self.assertEqual(enchanting["text.apothic_enchanting.star_prefix"], "🌟 ")
+        spawners = json.loads((COMPAT / "assets/apothic_spawners/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(spawners["misc.apothic_spawners.on"], "%s: вкл.")
+        dimstorage = json.loads((COMPAT / "assets/dimstorage/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertIn("DimChest", dimstorage["message.dimstorage.bind_dimchest"])
+        self.assertEqual(jei["jei.config.client.advanced.lowMemorySlowSearchEnabled"],
+                         "Уменьшить расход памяти при поиске")
+        self.assertIn("mekanism.bypass_security",
+                      mekanism["configuration.mekanism.general.security.ops_bypass.tooltip"])
+        self.assertIn("mB/t", mekanism["configuration.mekanism.general.misc.rate.sna.tooltip"])
+        self.assertIn("waterSourceConversion",
+                      mekanism["configuration.mekanism.general.pump.infinite_fluids.tooltip"])
+
         iron_spells = json.loads((COMPAT / "assets/irons_spellbooks/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertIn("%3$s", iron_spells["death.attack.irons_spellbooks.summon_swords.item"])
         self.assertIn("override", iron_spells["commands.irons_spellbooks.config.cant_override"])
