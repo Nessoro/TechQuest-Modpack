@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "reference": {
+    "oracle": "fluid_pipe",
+    "probe_source_sha256": "c3a7cb3080fa110acc02bb6781a9555e7be73f4b5bd27b58e3376abab10d6bb5",
+    "probe_jar_sha256": "fa8b4c9016ad82d0151ae9605a53bedfb305844e0fe27265f92ad91939c5c765",
+    "oritech": "1.2.13",
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.264"
+  },
+  "real_server_ticks": true,
+  "lines": [
+    "normal",
+    "extract",
+    "both_extract",
+    "mismatch",
+    "nearly_full",
+    "patch",
+    "broken"
+  ],
+  "small_tank_source_and_target": true,
+  "five_basic_pipes_per_intact_line": true,
+  "default_rate_mB": 500,
+  "active_period_ticks": 3,
+  "partial_last_fill_mB": 250,
+  "no_endpoint_storage_exposed": true,
+  "patched_fluid_preserved": true,
+  "saved_equals_physical_reopen_before": true,
+  "traces": {
+    "initial": {
+      "sampled_ticks": 23,
+      "active_line_transfers": [
+        {
+          "game_time": 30,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 33,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 36,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 39,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 42,
+          "moved_mB": 500
+        }
+      ],
+      "saved_source_mB": 4000,
+      "saved_destination_mB": 2500,
+      "sha256": "05939722a990f09464004a3a2b52220f6b6b625573c021401664a51a99ff51d4"
+    },
+    "reopen": {
+      "sampled_ticks": 18,
+      "active_line_transfers": [
+        {
+          "game_time": 48,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 51,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 54,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 57,
+          "moved_mB": 500
+        },
+        {
+          "game_time": 60,
+          "moved_mB": 500
+        }
+      ],
+      "saved_source_mB": 1500,
+      "saved_destination_mB": 5000,
+      "sha256": "ef26f49150dc09789570debb7c5ed0d6c6954cff3f2ce2958d72dff3658554e7"
+    }
+  },
+  "limitations": [
+    "Extraction face modes and tank contents were fixtures. GUI toggles, multi-destination selection, boost and cauldron controls remain open.",
+    "The clock window begins at first observed transfer. Forced chunks may require time before the block entities tick.",
+    "Horizon fluid pipes are not included in 0.11.0."
+  ]
+}

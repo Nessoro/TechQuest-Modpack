@@ -5,7 +5,10 @@
 Это **не порт механик Create, IC2, Wyrmroost и других**. Текущий контент-мод показывает корректное направление разработки для Horizon API 0.2 и подлежит проверке в настоящем движке.
 
 ```bash
-cargo install --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+# Run from the TechQuest repository root.
+sdk_work="$(mktemp -d)"
+python3 horizon/tools/checkout_horizon_source.py horizon "$sdk_work/horizon"
+cargo +1.99.1 install --path "$sdk_work/horizon/crates/cargo-horizon-mod" --locked
 cd horizon/first_party/expedition_marker
 cargo horizon-mod build
 cargo horizon-mod check target/horizon-mod/techquest_expedition_marker.hmod

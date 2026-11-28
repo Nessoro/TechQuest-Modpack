@@ -136,7 +136,7 @@ Oritech content 0.9/native 0.7, прежние Pretty Pipes 0.10 и оба core 
 этой проверкой не завершаются.
 [Воспроизведение и границы проверки](first_party/oritech/README.md#content-09-machine-use--native-07).
 
-Текущий профиль с исправлением лимитов стека —
+Профиль с исправлением лимитов стека —
 `/workspace/horizon-runtime/techquest-oritech-10a-server`, порт 25661,
 Oritech content 0.10/native 0.8, tools `native-tools-oritech-10a`.
 `stage_oritech.py --stack-limits` включает предыдущие ступени; payloads hmod
@@ -147,6 +147,13 @@ Oritech content 0.10/native 0.8, tools `native-tools-oritech-10a`.
 прежняя automation matrix не повторялась. Баки и жидкостные трубы пока не входят
 в этот профиль; их original oracle подготовлен отдельно.
 [Результаты и ограничения](ORITECH_INVENTORY_LIMITS_RESULT.json).
+
+Локальный 11b с Oritech content 0.11.0 и native 0.9.0 использовался для
+проверки Small Tank. На нём прошли испытания обработки и перелива,
+графический тест с повторной установкой бака и запуск выделенного сервера с
+перезапуском. Установочные шаги ниже относятся к закоммиченным версиям.
+Исходники 11b и связанный профиль сохранены для продолжения локальной работы.
+[Отчёт 11b](ORITECH_SMALL_TANK_RESULT.json)
 
 Pretty Pipes 0.8 добавляет скрафченный redstone module и управление новыми
 извлечениями/доставками от питания. Нужны content/native именно 0.8.0.

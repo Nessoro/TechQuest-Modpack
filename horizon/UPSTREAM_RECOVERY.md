@@ -114,3 +114,29 @@ The public CI checkout still depends on mirror availability. Local
 reconstruction can use the private verified bundles and archived crate
 payloads. The registry snapshot covers the verified Linux build paths.
 Dependencies for other targets must be collected and checked separately.
+
+## Stage 3.2 private backup
+
+The owner’s private GitHub repository contains the verified
+`TechQuest-Horizon-Stage32.zip` asset in a draft release. The ZIP contains
+11 files and is 580,702,557 bytes. Its SHA-256 is
+`2411102901cb047133cddcfe6da419dfe7d1051ae32e711b102be16c9f29cc69`.
+GitHub Actions reconstructed the archive from its numbered parts, verified
+each member against the source inventory and checked GitHub’s returned
+asset digest.
+
+On a private machine, verify the outer ZIP first. Extract the ZIP and
+`stage32-support.zip` into the same recovery directory. Then run
+`sha256sum -c SHA256SUMS-stage32.txt` there. A complete restore verifies 40
+entries. The support ZIP contains the lockfiles, source pins, notices,
+build notes, and the tracked Small Tank patch. The companion
+`small-tank-untracked.tar.gz` contains the draft's untracked sources and
+reports. The two Horizon bundles and original ref map restore the full
+recorded Git history using the procedure above.
+
+For draft restoration, create a new worktree at the commit in
+`techquest-base`. Run `git apply --check /path/to/recovery/small-tank.patch`
+from its root and apply the patch after the check. List the contents of
+`small-tank-untracked.tar.gz` and extract them into that fresh worktree.
+The backup includes source and build inputs for the verified Linux paths.
+Game resources require separate preparation under the owner's license.

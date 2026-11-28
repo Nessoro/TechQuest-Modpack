@@ -871,3 +871,19 @@ Inventory comparison excludes ground overflow and item-entity merge behavior;
 portable tank gameplay, fluid component codecs, menu/bucket/loot/placement hooks
 and the fluid network remain the next work. The overall goal stays active.
 [Inventory fix evidence](../../ORITECH_INVENTORY_LIMITS_RESULT.json).
+
+## Local 11b Small Tank results
+
+Content 0.11.0 and native 0.9.0 register `oritech:small_tank_block` in the
+local build. The tested profile covers 768 bucket cases, 80 portable-item
+cases and 48 gravity cases. Nested fluid patches survived transfer and a
+physical reopen. In a survival GUI run the player filled, mined, picked up
+and reinstalled the same lava tank, then recovered its contents after
+restarting. The measured comparator signal was one. The local engine also
+passed dedicated boot, save and reopen. The report records the fixtures and
+the local status of the implementation. [Small Tank game results](../../ORITECH_SMALL_TANK_RESULT.json)
+
+The lit state tracks lava. Emitted block light, the source recipes, native
+Fluid Pipe transport and licensed multiplayer remain open. The original
+Fluid Pipe oracle supplies the baseline for extraction at 500 mB per three
+ticks. [Original Fluid Pipe results](../../ORITECH_FLUID_PIPE_REFERENCE_RESULT.json)

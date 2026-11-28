@@ -2,11 +2,18 @@
 
 Экспериментальная разработка Horizon-версии TechQuest в ветке `experiment/horizon-port-lab`. Основной NeoForge TechQuest 0.3.3-alpha на main не изменяется. Закреплённый вход переноса — main `918b4bf`; MCHeli, TaCZ и ParCool в этот источник не возвращаются.
 
-**Текущий этап:** нативная генерация мира и изолированный сервер 26.3.
-Дальнейшие задачи и критерии полного модпака — в [активной цели PR #8](GOAL_PR8_RU.md).
-История восстановления общих тегов — [yungsapi и аудит потерь](SHARED_YUNG_TAGS_RU.md).
+## Документация PR #8
 
-[Подготовка и проверка сервера](SERVER_TEST_RU.md).
+| Тема | Документы |
+| --- | --- |
+| Состояние порта и оставшаяся работа | [Цель и критерии готовности](GOAL_PR8_RU.md), [журнал TechQuest](../docs/TECHQUEST_033_DEVELOPMENT_JOURNAL_RU.md) |
+| Подготовка и игровой запуск | [Проверка сервера 26.3](SERVER_TEST_RU.md), [изолированная установка](LOCAL_INSTALL_RU.md) |
+| Исходники, сборка и восстановление | [Stage 3.1 и 3.2](UPSTREAM_RECOVERY.md), [пины исходников](source/upstream-build-sources.json), [проверка SDK](SDK_VALIDATION.md), [лицензии](THIRD_PARTY_NOTICES.md) |
+| Промышленные механики | [Oritech](first_party/oritech/README.md), [Pretty Pipes](first_party/pretty_pipes/README.md), [Small Tank](ORITECH_SMALL_TANK_RESULT.json), [эталон Fluid Pipe](ORITECH_FLUID_PIPE_REFERENCE_RESULT.json) |
+| Генерация мира | [Terralith](TERRALITH_RUNTIME_RU.md), [YUNG’s](YUNG_RUNTIME_RU.md), [совместная проверка](COMBINED_WORLDGEN_RU.md), [аудит общих тегов](SHARED_YUNG_TAGS_RU.md) |
+| Состав и приоритеты | [Инвентаризация](OFFICIAL_INVENTORY.md), [снимки исходного модпака](source/SOURCE.md), [приоритет переноса](PORT_PRIORITY_RU.md) |
+
+## Подтверждённые результаты
 Реальный сервер 26.3 с шестью content-модулями достиг `Done`; сохранение и повторное
 открытие мира проверены. Дополнительный локальный адаптер Terralith позволил
 подтвердить естественный биом и его сохранение после перезапуска.
@@ -16,7 +23,7 @@
 Forest rock совпал в 1124 traces, nether vegetation — в 450. Blue flowers,
 включая moss support, проверены после перезапуска. Это серверный прототип
 с шестью базовыми content-модулями; полный перенос промышленных механик ещё не завершён.
-Вход клиента, мультиплеер и Java-механики не проверены.
+Подключение лицензированного клиента, мультиплеер и полный перенос Java-механик остаются открытыми.
 [Серверный результат](SERVER_RUNTIME_RESULT.json) · [Миграция Terralith](TERRALITH_RUNTIME_RU.md).
 [Текущий результат генератора](TERRALITH_VEGETATION_RUNTIME_RESULT.json).
 [Воспроизводимая локальная установка](LOCAL_INSTALL_RU.md) согласованных шести
@@ -78,11 +85,16 @@ Oritech content 0.9/native 0.7 восстанавливает меню маши�
 и Rust-кандидат хранения. Выявленная предпосылка — лимит стека заполненного бака —
 исправлена в content 0.10/native 0.8: 192 сравнения инвентаря и переоткрытие прошли.
 [Результат исправления](ORITECH_INVENTORY_LIMITS_RESULT.json).
-Игровой блок бака и жидкостная сеть ещё требуют переноса.
+На локальном профиле 11b Small Tank прошёл 896 сценариев обработки и перелива.
+Графический тест проверил наполнение, меню, добычу и установку заполненного
+бака, затем сохранение жидкости после перезапуска. Исходники реализации остаются
+в локальной разработке. Следующий шаг включает свечение лавы, Fluid Pipe и
+крафт исходной цепочки. [Игровой отчёт Small Tank](ORITECH_SMALL_TANK_RESULT.json),
+[серверный эталон Fluid Pipe](ORITECH_FLUID_PIPE_REFERENCE_RESULT.json).
 
 ## Актуализация 24.11.2026
 
-Новый [снимок main 0.3.3.1](source/CURRENT_MAIN.md) закреплён отдельно от исторического SDK-входа 918b4bf. Статические отчёты строятся для обоих снимков; прежние 5 partial / 0 ported не переносятся на новый состав автоматически. Реальный runtime по-прежнему не подтверждён.
+Новый [снимок main 0.3.3.1](source/CURRENT_MAIN.md) закреплён отдельно от исторического SDK-входа 918b4bf. Статические отчёты строятся для обоих снимков; прежние 5 partial / 0 ported не переносятся на новый состав автоматически. Игровой запуск полного состава этого снимка остаётся открытым.
 
 ## Уже сделано
 
@@ -102,7 +114,9 @@ python -m unittest discover -s horizon/tests -v
 Вывод: `horizon/out/port-inventory.json`, `horizon/out/port-inventory.md`, `horizon/out/techquest_expedition_marker.hmod`. Это только экспериментальный пакет. Для проверки **официальным SDK** нужен установленный Rust/Cargo:
 
 ```bash
-cargo install --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+sdk_work="$(mktemp -d)"
+python3 horizon/tools/checkout_horizon_source.py horizon "$sdk_work/horizon"
+cargo +1.99.1 install --path "$sdk_work/horizon/crates/cargo-horizon-mod" --locked
 cd horizon/first_party/expedition_marker
 cargo horizon-mod build
 cargo horizon-mod check target/horizon-mod/techquest_expedition_marker.hmod

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "profile": "techquest-oritech-11b-server",
+  "loopback_port": 25663,
+  "versions": {
+    "oritech_content": "0.11.0",
+    "oritech_native": "0.9.0"
+  },
+  "registered_in_game": [
+    "oritech:small_tank_block"
+  ],
+  "injections": 51,
+  "support_modules": 12,
+  "retained_core_corrections": 2,
+  "other_three_native_bundles_byte_identical_to_10a": true,
+  "bucket_processing_ticks_compared": 3072,
+  "portable_processing_ticks_compared": 400,
+  "matrix": {
+    "content": "0.11.0",
+    "native": "0.9.0",
+    "bucket_cases": 768,
+    "portable_cases": 80,
+    "gravity_cases": 48,
+    "ground_merge_filled_and_empty_control": true,
+    "physical_reopen": true,
+    "nested_patch_transfer_and_reopen": true,
+    "fixtures": true
+  },
+  "gui": {
+    "held_bucket_both_directions": true,
+    "original_layout_three_slots": true,
+    "gui_moved_one_bucket_through_both_inputs": true,
+    "comparator_measured": 1,
+    "survival_drop_collected_replaced_and_reopened": true,
+    "saved_lava_mB": 1000,
+    "empty_tank_pickaxe_and_bucket_supplied": true
+  },
+  "dedicated": {
+    "phases": [
+      {
+        "phase": "initial",
+        "save_succeeded": true
+      },
+      {
+        "phase": "reopen",
+        "save_succeeded": true
+      }
+    ],
+    "physical_restart": true,
+    "stopped": true,
+    "licensed_join_or_automation_retested": false
+  },
+  "verified_stopped_profiles": 17,
+  "fixture_limits": [
+    "Matrix starts from command-supplied block entities and items. GUI starts with an empty tank, a lava bucket and a pickaxe.",
+    "Compared own native saves. Source Java world import, multiplayer, every hand mode and the entire CustomFluid consumer API remain unverified.",
+    "The lit property was checked. The iron template still emits zero block light in both states. Fluid Pipe and the source crafting route remain outstanding."
+  ],
+  "rejected_controls": [
+    "11a GUI lost the saved fluid on harvesting. Capturing the stack patch in Pending::record before removal fixes the normal survival drop.",
+    "A comparator installed by setblock after the tank stopped changing remained at zero in an earlier fixture. The measured output of one used a comparator installed before filling."
+  ],
+  "private_evidence_sha256": {
+    "oritech-11b-tank-v1/checked-result.json": "b3531a324f6360444f93b9b06c4cc9b1301b6ad5a672c15c51713107885e7637",
+    "oritech-11b-tank-v1/initial-result.jsonl": "1052f7ac6f1e8f1b778d9f055e9589e0aabc0091b25c6f11d8b5b7dd356e972f",
+    "oritech-11b-tank-v1/reopen-result.jsonl": "cea45e48f24c982e62746d9153cc914a00a673af4d25e3b430c0ab64350710e2",
+    "oritech-11b-tank-gui-v1/checked-result.json": "09d9707dcf9c732c8731ef5a10cc5f33e0f68a4590cd6d35d0cccae004b2e1df",
+    "oritech-11b-tank-gui-v1/actions.json": "7dc542f37971e4f21385ad6fc2ebabc771b44e1f068c3bc0b68b91889d3a175e",
+    "oritech-11b-dedicated-boot-v1.json": "30546dbd802a35733c84c0e026e2772e3b4dfc447381f62bcea8d49a5d52ce28",
+    "oritech-11b-install-v2.json": "eecfd8703c724d6f1c790998c51ac253188a82d0c5f2a9569f385b3e939fdc50",
+    "oritech-11-profile-verification-v1.json": "7ac6106c99aa5ee7ee5b4f2524b95aabb75772a8388384728d4b33a9c12708f7",
+    "oritech-11-mixins-v4.json": "c80e68be6091d6d43d82d8df49b0a55d0cf85f1099fdc57158593c6f1725233d",
+    "oritech-11-core-patches-v4.json": "32a9ca6daf5c9c640844852a3d7a6c136af411270511396a01b58f87849e434d",
+    "oritech-11-native-build-v4.log": "bb1a0200e841f5937363f13667bd732196df8a3eba9da6e4e09185b65c8ae628",
+    "oritech-fluid-tank-reference-v2/initial-result.json": "455b41d723406d95d0a32dc6ffde978726c39e6b7df7d359ee4941351ad6726b",
+    "oritech-fluid-tank-reference-v2/reopen-result.json": "ecdf60f7b44cde8538d7097759feab197d66dbbb2b3362135be5e2583abf6005",
+    "native-tools-oritech-11b/horizon-engine": "f034ca6c90164cb98b319829944e3009eb55447e23f6ee8c291ace48799faae5",
+    "native-tools-oritech-11b/native-mods/techquest_oritech.hnmod": "a9f39591d7cea916379e8ca8d765a579a48c707fc867f6a5355b08c4e98f6f00",
+    "oritech-content-011-v1/target/horizon-mod/oritech.hmod": "0a38bd5cd3da8b45480a66e11d25cc1990052867f9aaafb16b5b2807693c1e3c"
+  },
+  "goal_complete": false
+}
