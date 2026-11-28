@@ -14,10 +14,10 @@ builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 
 LOCALE_COUNTS = {
-    "ae2": 4,
+    "ae2": 7,
     "aether": 163,
     "apothic_enchanting": 19,
-    "apothic_spawners": 4,
+    "apothic_spawners": 5,
     "apotheosis": 63,
     "apothic_attributes": 6,
     "aquamirae": 30,
@@ -34,7 +34,7 @@ LOCALE_COUNTS = {
     "controlling": 2,
     "curios": 4,
     "deeperdarker": 62,
-    "dimstorage": 4,
+    "dimstorage": 8,
     "dynamic_fps": 22,
     "dungeons_arise": 14,
     "entityculling": 7,
@@ -51,7 +51,7 @@ LOCALE_COUNTS = {
     "jade": 129,
     "jei": 629,
     "lionfishapi": 4,
-    "mekanism": 3237,
+    "mekanism": 3238,
     "mekanismgenerators": 364,
     "minecraft": 1,
     "modernfix": 34,
@@ -72,13 +72,13 @@ LOCALE_COUNTS = {
     "sophisticatedcore": 30,
     "sophisticatedstorage": 133,
     "supermartijn642corelib": 1,
-    "superbwarfare": 49,
+    "superbwarfare": 52,
     "trashcans": 2,
     "xaeroworldmap": 338,
     "xaerobetterpvp": 1,
     "yungsapi": 2,
     "xaerominimap": 77,
-    "waystones": 268,
+    "waystones": 269,
     "twisted_mobs": 113,
 }
 
@@ -241,6 +241,16 @@ class AdditionalTranslationTests(unittest.TestCase):
         lionfish = json.loads((COMPAT / "assets/lionfishapi/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertIn("OptiFine", lionfish["gui.lionfishapi.optifine.message"])
         self.assertIn("Oculus", lionfish["gui.lionfishapi.optifine.oculussuggestions"])
+        self.assertIn("%s", dimstorage["gui.dimstorage.amount"])
+        self.assertIn("%s", warfare["weapon.superbwarfare.30mm_cannon"])
+        self.assertIn("%s", warfare["weapon.superbwarfare.fim_92_missile"])
+        self.assertIn("%s", ae2["chat.ae2.ChannelModeCurrent"])
+        self.assertEqual(ae2["theoneprobe.ae2.channels"], "Каналы: %d")
+        self.assertIn("%s", spawners["info.apothic_spawners.capturing"])
+        self.assertIn("%s", waystones["container.waystones.waystone_settings"])
+        self.assertEqual(mekanism["multiblock.mekanism.invalid_inner"],
+                         "Недопустимое внутреннее пространство: %1$s; обнаружено %2$s")
+
         mowzie = json.loads((COMPAT / "assets/mowziesmobs/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertEqual(mowzie["itemGroup.mowziesmobs.creativeTab"], "Mowzie's Mobs")
         self.assertIn("LudoCrypt", mowzie["jukebox_song.mowziesmobs.14"])
