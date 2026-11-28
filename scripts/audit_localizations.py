@@ -130,6 +130,8 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("output/localization-coverage.json"))
     parser.add_argument("--strict", action="store_true",
                         help="fail if any English keys lack a matching Russian key")
+    parser.add_argument("--require-complete", action="store_true",
+                        help="fail on missing Russian keys without treating malformed upstream locales as missing")
     args = parser.parse_args()
     result = audit(args.mods)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -140,6 +142,8 @@ def main():
           f"{result['total_placeholder_mismatches']} placeholder mismatches, "
           f"{result['warning_count']} warnings.")
     print(f"Report: {args.output}")
+    if args.require_complete and result["total_missing_keys"]:
+        raise SystemExit(1)
     if args.strict and (result["total_missing_keys"] or result["warning_count"]):
         raise SystemExit(1)
 
