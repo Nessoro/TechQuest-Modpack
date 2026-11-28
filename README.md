@@ -10,7 +10,7 @@
 
 TechQuest — большая комплексная сборка вокруг **BuildCraft Community Edition** и **Industrial Craft 2: Nostalgia**. Дополнительно в план включены Create, Mekanism, Modern Industrialization, AE2, магия, развитие, новые мобы и миры.
 
-**Версия: `0.3.3.13` — тестовый кандидат на базе 0.3.3.8 (PR #73), с Building Wands и Inventory Essentials.** Building Gadgets 2 устанавливается отдельно только по желанию: [официальный файл CurseForge](https://www.curseforge.com/minecraft/mc-mods/building-gadgets/files/9310471). [Строительство и автопополнение](docs/CONSTRUCTION_03312_RU.md). [Отслеживание только боссов](docs/BOSS_TRACKING_0334_RU.md). [Тестирование урона Incoming](docs/INCOMING_LETHAL_0338_RU.md). [Проверка оружия и боссов](docs/BOSS_WEAPON_DAMAGE_0333_RU.md). 07.11.2026 владелец подтвердил одиночный мир и игру на `535de72`. Выделенный сервер, весь набор механик и производительность этой версии ещё не подтверждены. Подробности: [проверки 0.3.3](QA_0.3.3_RU.md). Не переносите старый мир без резервной копии.
+**Версия: `0.3.3.14` — отдельный тестовый кандидат на точной базе 0.3.3.13 (PR #81) с 196 рецептами DragonRise из PR #71; Building Wands и Inventory Essentials сохранены.** Building Gadgets 2 устанавливается отдельно только по желанию: [официальный файл CurseForge](https://www.curseforge.com/minecraft/mc-mods/building-gadgets/files/9310471). [Строительство и автопополнение](docs/CONSTRUCTION_03312_RU.md). [Отслеживание только боссов](docs/BOSS_TRACKING_0334_RU.md). [Тестирование урона Incoming](docs/INCOMING_LETHAL_0338_RU.md). [Проверка оружия и боссов](docs/BOSS_WEAPON_DAMAGE_0333_RU.md). 07.11.2026 владелец подтвердил одиночный мир и игру на `535de72`. Выделенный сервер, весь набор механик и производительность этой версии ещё не подтверждены. Подробности: [проверки 0.3.3](QA_0.3.3_RU.md). Не переносите старый мир без резервной копии. Для теста DragonRise используйте отдельный игровой профиль, импортируйте оригинальный JAR 1.5.1 на клиент и сервер; см. [приёмку кандидата](docs/DRAGONRISE_03314_TEST_CANDIDATE.md).
 
 **Единая тестовая сборка 0.3.3 — изменения PR #5 и #15.** В неё объединены PR #10/#11/#19/#20: Physics Mod Lite с ограниченными обломками, резерв установки NeoForge, зум **Z + колесо**, Controlling, Aquamirae из PR #15. Отдельные ветки этих PR — сохранённые этапы работы, а не разные редакции модпака.
 
@@ -86,13 +86,13 @@ GUI устанавливает единый Optimized-профиль без Pyth
 
 На странице [Build TechQuest alpha](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml) откройте самый новый **успешный** запуск и скачайте из Artifacts:
 
-- **TechQuest_0.3.3.13** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.13.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
-- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.13.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
+- **TechQuest_0.3.3.14** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.14.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
+- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.14.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
 - **TechQuest-Security-Audit** — отчёт проверки хешей, ZIP и ClamAV, если этап безопасности завершился успешно. Проверка антивирусом не гарантирует отсутствие всех угроз.
 
 ### Установка через официальный Minecraft Launcher (без Prism)
 
-1. Запустите графический `TechQuest_0.3.3.13.exe`; отдельного выбора Full/Lite больше нет.
+1. Запустите графический `TechQuest_0.3.3.14.exe`; отдельного выбора Full/Lite больше нет.
 2. Выберите **НОВУЮ пустую папку**, например `C:\\Games\\TechQuest-Optimized`, и нажмите «Установить моды». Старые `mods` не смешивайте с новыми.
 3. Установите **Java 21** и **NeoForge 21.1.264** для Minecraft Java 1.21.1. В GUI есть кнопка запуска официального NeoForge Installer. Для установки NeoForge требуется соединение с Maven.
 4. В Minecraft Launcher: **Установки → NeoForge 21.1.264 → Изменить → Папка игры**; укажите ту же папку, затем запустите NeoForge.
