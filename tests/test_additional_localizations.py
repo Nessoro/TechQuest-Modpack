@@ -14,7 +14,7 @@ builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 
 LOCALE_COUNTS = {
-    "ae2": 1,
+    "ae2": 4,
     "aether": 163,
     "apothic_enchanting": 19,
     "apothic_spawners": 4,
@@ -31,6 +31,7 @@ LOCALE_COUNTS = {
     "betterblockz": 1748,
     "bookshelf": 200,
     "create": 20,
+    "controlling": 2,
     "curios": 4,
     "deeperdarker": 62,
     "dimstorage": 4,
@@ -43,31 +44,39 @@ LOCALE_COUNTS = {
     "fragmentum": 17,
     "fluidic_tanks": 24,
     "ic2": 1336,
+    "irons_patreon_lib": 2,
     "irons_lib": 77,
     "immersiveengineering": 894,
     "irons_spellbooks": 171,
     "jade": 129,
     "jei": 629,
     "lionfishapi": 4,
-    "mekanism": 2400,
+    "mekanism": 3237,
     "mekanismgenerators": 364,
+    "minecraft": 1,
     "modernfix": 34,
     "moreculling": 4,
     "modern_industrialization": 49,
-    "mowziesmobs": 440,
+    "mowziesmobs": 441,
     "legendary_monsters": 149,
     "naturalist": 5,
     "guideme": 36,
     "oritech": 1,
     "openpartiesandclaims": 703,
+    "patchouli": 2,
     "physicsmod": 10,
     "puffish_skills": 9,
     "prettypipes": 41,
     "refinedstorage": 10,
+    "sophisticatedbackpacks": 1,
     "sophisticatedcore": 30,
     "sophisticatedstorage": 133,
+    "supermartijn642corelib": 1,
     "superbwarfare": 49,
+    "trashcans": 2,
     "xaeroworldmap": 338,
+    "xaerobetterpvp": 1,
+    "yungsapi": 2,
     "xaerominimap": 77,
     "waystones": 268,
     "twisted_mobs": 113,
@@ -234,6 +243,25 @@ class AdditionalTranslationTests(unittest.TestCase):
         self.assertIn("Oculus", lionfish["gui.lionfishapi.optifine.oculussuggestions"])
         mowzie = json.loads((COMPAT / "assets/mowziesmobs/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertEqual(mowzie["itemGroup.mowziesmobs.creativeTab"], "Mowzie's Mobs")
+        self.assertIn("LudoCrypt", mowzie["jukebox_song.mowziesmobs.14"])
+        patchouli = json.loads((COMPAT / "assets/patchouli/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(patchouli["patchouli.networking.reload_contents.failed"],
+                         "Не удалось перезагрузить содержимое %S")
+        ae2 = json.loads((COMPAT / "assets/ae2/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(ae2["gui.ae2.Resume"], "Возобновить")
+        yungs = json.loads((COMPAT / "assets/yungsapi/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertIn("YUNG", yungs["dataPack.yungsapi.locate_replacer.name"])
+        backpack = json.loads((COMPAT / "assets/sophisticatedbackpacks/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertIn("рюкзаком", backpack["commands.sophisticatedbackpacks.template.unsupported_host"])
+        self.assertIn("%1$s", mekanism["constants.mekanism.error.packet.invalid"])
+        self.assertIn("waterSourceConversion",
+                      mekanism["configuration.mekanism.general.pump.infinite_fluids.tooltip"])
+        self.assertIn("mB/t", mekanism["configuration.mekanism.tier.transmitter.chemical.basic.rate.tooltip"])
+        self.assertIn("чанках", mekanism["configuration.mekanism.world.retrogen.tooltip"])
+        self.assertEqual(mekanism["mekanism.configuration.title"], "Настройки Mekanism")
+        self.assertIn("джоулях", mekanism["configuration.mekanism.storage.teleporter.energy.tooltip"])
+        self.assertIn("джоулях", mekanism["configuration.mekanism.usage.stabilizer.energy.tooltip"])
+
         aether = json.loads((COMPAT / "assets/aether/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertIn("%s", aether["aether.banned_item"])
         self.assertIn("Солнечный дух", aether["lore.block.aether.hellfire_stone"])
