@@ -46,7 +46,7 @@ LOCALE_COUNTS = {
     "ic2": 1336,
     "irons_patreon_lib": 2,
     "irons_lib": 77,
-    "immersiveengineering": 895,
+    "immersiveengineering": 899,
     "irons_spellbooks": 171,
     "jade": 129,
     "jei": 629,
@@ -61,7 +61,7 @@ LOCALE_COUNTS = {
     "legendary_monsters": 149,
     "naturalist": 5,
     "guideme": 36,
-    "oritech": 1,
+    "oritech": 3,
     "openpartiesandclaims": 703,
     "patchouli": 2,
     "physicsmod": 10,
@@ -157,6 +157,15 @@ class AdditionalTranslationTests(unittest.TestCase):
                          "Армированный бетон")
         self.assertEqual(immersive["ie.manual.entry.minerals_desc"].count("%"), 3)
         self.assertIn("%3$s", immersive["ie.manual.entry.minerals_desc"])
+        self.assertEqual(immersive["desc.immersiveengineering.info.coresample.noTimestamp"],
+                         "Время взятия образца неизвестно")
+        self.assertEqual(immersive["desc.immersiveengineering.info.colour"], "Цвет: ")
+        self.assertEqual(immersive["desc.immersiveengineering.info.durability"], "Прочность:")
+        self.assertEqual(immersive["desc.immersiveengineering.info.bullet.flareColour"],
+                         "Цвет сигнального огня: ")
+        oritech = json.loads((COMPAT / "assets/oritech/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(oritech["tooltip.oritech.mode_sided_top"], ": только ввод\\n".replace("\\n", "\n"))
+        self.assertEqual(oritech["tooltip.oritech.mode_sided_bottom"], ": только вывод\\n".replace("\\n", "\n"))
         self.assertEqual(immersive["item.immersiveengineering.bullet_armor_piercing"],
                          "Бронебойный патрон")
         self.assertEqual(immersive["chat.immersiveengineering.info.conveyor.stacksize"],
