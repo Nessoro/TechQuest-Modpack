@@ -1,3 +1,6 @@
 {
+  "dimension.ae2.spatial_storage": "Пространственное хранилище",
+  "gui.ae2.Resume": "Возобновить",
+  "gui.ae2.Suspend": "Приостановить",
   "gui.tooltips.ae2.CpuStatusSuspended": "Приостановлено"
 }
