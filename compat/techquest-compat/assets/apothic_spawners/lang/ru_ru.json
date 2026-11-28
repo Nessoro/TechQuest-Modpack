@@ -1,0 +1,6 @@
+{
+  "misc.apothic_spawners.off": "%s: выкл.",
+  "misc.apothic_spawners.on": "%s: вкл.",
+  "stat.apothic_spawners.youthful": "Молодняк",
+  "stat.apothic_spawners.youthful.desc": "Спавнер всегда создаёт детёнышей существ, если для данного вида они предусмотрены."
+}
