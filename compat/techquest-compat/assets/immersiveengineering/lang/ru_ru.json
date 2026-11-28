@@ -785,6 +785,7 @@
   "gui.immersiveengineering.config.siren.sound.siren": "Сирена",
   "gui.immersiveengineering.toast.eureka": "ЭВРИКА!",
   "gui.immersiveengineering.toast.manual_unlocked": "Открыт раздел руководства!",
+  "ie.manual.entry.minerals_desc": "%1$s\nСодержит: %2$s.\nПобочная порода: %3$s.",
   "ie.manual.entry.minerals.biomes": "§l%1$s§r — минеральная жила, встречающаяся в биомах, которые %2$s.",
   "ie.manual.entry.minerals.biomes_and": "%1$s и %2$s",
   "ie.manual.entry.minerals.biomes_or": "%1$s или %2$s",
