@@ -104,6 +104,7 @@
   "container.waystones.waystone": "Камень пути",
   "container.waystones.waystone_admin_selection": "Выберите камень пути игрока <%s>, который хотите посетить:",
   "container.waystones.waystone_modifiers": "Модификаторы телепортации",
+  "container.waystones.waystone_settings": "Настройки камня пути: %s",
   "container.waystones.white_portstone": "Портальный камень",
   "container.waystones.yellow_portstone": "Портальный камень (жёлтый)",
   "gui.waystones.group_settings.color": "Цвет подписи: %s",
