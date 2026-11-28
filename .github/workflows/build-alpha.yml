@@ -77,7 +77,7 @@ jobs:
       - name: Assemble client and server mods (temporary; do not redistribute)
         run: python build_pack.py
       - name: Audit Russian localization coverage (no game launch)
-        run: python scripts/audit_localizations.py --mods output/client/mods --output output/localization-coverage.json
+        run: python scripts/audit_localizations.py --mods output/client/mods --output output/localization-coverage.json --require-complete
       - name: Verify new JEI integration and pinned foundation in client/server
         run: |
           python - <<'PY'
