@@ -29,3 +29,36 @@ Protected active: #73, #77, #78, #79, #71, #81, #46. Out of scope: #8, #59.
 - Decision: safe / blocked / already closed (not automatically certified)
 - Closing comment URL and verified final state:
 - Reviewer/date:
+
+## 2026-11-28 — independent live audit (first pass)
+
+Operational head at inspection: `689187a7bc17e50be4a0f8dc4ce4520ec28ac508`; #82 open/draft, base ops/pr-closure-audit-base. Policy read; excluded PRs not individually inspected or mutated. All scoped candidates and protected PRs were open at initial snapshot. Actual changed file lists (including page 2 where necessary) compared against successor recursive Git trees, not only ancestry. Matching count includes preserved deletions.
+
+| PR | Source SHA | Successor | Matched paths | Decision |
+|---|---|---|---|---|
+| #76 | 58837a25587ea29d7ad320b926589d049fd35ece | #77 | 93/112 | HOLD: missing tests/test_monstrosity_03310.py; bridge, build and probe differ |
+| #75 | 8fab112290dc07a4eb73d4aee5ae5ce1d6122dc7 | #77 | 100/111 | HOLD: changed CI, tests, metadata and journal need semantic review |
+| #74 | 93af3dbc56b53b08d942abf3a188194b9b6e876a | #77 | 92/106 | HOLD: tracking registration/build/tests differ; semantic review pending |
+| #72 | d32be20602b9a572fe800f16f42b99e71e03531c | #73 | 19/34 | CLOSED without merge; renamed docs/spec/test preserved; version-only changes, corrected assertion and preserved journal |
+| #70 | ea76d901a6f90a0f268dc1b3ff77d543eba11a0e | #77; verified direct successor #73 | 3/15 vs #77 | CLOSED without merge based on #73: source and compiled tracking class and EntityType stub identical; two erroneous stubs remain deleted, test stub count 6→12, version metadata updated; #77 validation independent |
+| #66 | d47cacd8ac71674123c5d471d3361ce99c01d7d4 | #77 | 53/76 | HOLD: registry/stubs/tracking migration and tests require semantic review |
+| #68 | 1cba3622e71dc7592fb278098b1d6e1454c8a90b | #73 | 17/31 | HOLD: build, tests and docs differ; lethal damage mixins retained but remaining review incomplete |
+| #67 | bc449af6f5edddecd10fcae457e9d98072f7713e | #77 | 3/12 | HOLD: guard/test preserved by blob; workflow/version metadata and reservation audit pending |
+| #63 | 56c29938a39e0a11dbfbf52b631bd6faa6185c1c | #77 | 50/65 | HOLD: additive damage tag and regression tests changed |
+| #62 | 418785887b1c419437dba6d2d6995b76dda65e28 | #77 | 54/68 | HOLD: build and client/server installer differences need semantic review |
+| #58 | 9e88f4ec74146448f363f26c59572c268934ddc2 | #77 | 0/1 | CLOSED without merge: actual scripts/check_site_browser.py comparison confirms success/403 CORS retained and all mocked API responses now use CORS constant; Pages CI passed |
+
+Successor heads: #73 `56dab792a3ea4778bd8be2fae7140b903fa850ab`; #77 `f593ec72087e9d0f8981e32a3c55390c58a435a7`.
+Closure comments and API-confirmed final states (closed, merged=false): [#58](https://github.com/Nessoro/TechQuest-Modpack/pull/58#issuecomment-7245397562), [#72](https://github.com/Nessoro/TechQuest-Modpack/pull/72#issuecomment-7245398520), [#70](https://github.com/Nessoro/TechQuest-Modpack/pull/70#issuecomment-7245399471). Branches retained; no merge or publication. #70 branch remains base of #73.
+CI links (exact head): #58 Pages failed [44566649185](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/44566649185); #72 build failed [46129677793](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46129677793); #73 build [46129825684](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46129825684), validate [46129825703](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46129825703), menu smoke [46129825669](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46129825669) all success. #77 Pages [46140828834](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46140828834) and validate [46140828831](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46140828831) success; build [46140828788](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46140828788) and menu smoke [46140828797](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46140828797) failed.
+
+Protected active snapshot (keep open; CI results only, no fresh gameplay claims):
+- #73 `56dab792a3ea4778bd8be2fae7140b903fa850ab`: baseline build and menu success; dedicated server and gameplay not independently tested in this pass.
+- #77 `f593ec72087e9d0f8981e32a3c55390c58a435a7`: build/menu failures.
+- #78 `0b19f7aa1cd1cab232e40e46c47fdfe3d56bafe1`: [auth diagnostic failed](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46149951231).
+- #79 `928e0d1da81bbff01ce9dc4376fced9aaeba3da1`: [local staging success](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46153344050), not distribution/gameplay.
+- #71 `7d2b325d29334852f4d83031d442804cd1aec106`: [dedicated server recipe decoding success](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46152268087), [static crafting audit failed](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46152268140).
+- #81 `aabd3c9ae95de8917e3ffe299144e1427a9493a9`: [PR evidence success](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46165619872), [push evidence failed](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46165608037).
+- #46 `bfda0e1d339ca9604e2fb927eae1350fed26cd7f`: [build success](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/44528058088), [menu smoke success](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/44528058024); rollback acceptance not independently verified.
+
+Audit workflow [46182675127](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46182675127) on original operational head: inspected job steps, both Test read-only audit logic and Read live GitHub PR states succeeded. Not a fresh local execution. Full version reservation enumeration, artifact BUILD_IDENTITY.json verification, full active PR code review and runtime/world/installer acceptance not complete; no release approved. Next focus: build/menu failure #77, authenticated delivery #78, static recipes #71, and semantic review of remaining closure candidates.
