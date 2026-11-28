@@ -27,7 +27,7 @@ internal static class Program
 internal sealed class InstallerForm : Form
 {
     private const string NeoForgeVersion = "21.1.264";
-    private const string PackVersion = "0.3.3.8";
+    private const string PackVersion = "0.3.3.12";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     private readonly TextBox location = new() { Width = 540 };
@@ -545,6 +545,7 @@ internal sealed class InstallerForm : Form
                 
                 relative == "config/incoming-client.toml" ||
                 relative == "config/cataclysm-common.toml" ||
+                relative == "config/inventoryessentials-common.toml" ||
                 relative == "config/explosionoverhaul/explosionoverhaul-client.toml" ||
                 relative == "config/jade/plugins.json" ||
                 relative == "config/healthindicatortxf.json5" ||

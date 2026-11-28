@@ -1,0 +1,3 @@
+# Inventory Essentials 21.1.14; block stacks only.
+enableStackRefill = true
+enableToolRefill = false

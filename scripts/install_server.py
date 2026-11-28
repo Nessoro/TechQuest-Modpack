@@ -99,6 +99,7 @@ def install_guide_overrides(pack_path, target):
                     relative in ("config/openloader/packs/techquest_starter_guide.zip",
                                 "config/openloader/packs/techquest_micropatch_033.zip",
                                 "config/cataclysm-common.toml",
+                                "config/inventoryessentials-common.toml",
                                  "defaultconfigs/openpartiesandclaims-server.toml",
                                 "defaultconfigs/modern_industrialization-server.toml")):
                 continue

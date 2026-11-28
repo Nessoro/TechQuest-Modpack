@@ -509,6 +509,18 @@ def client_config_overrides(cfg):
     return result
 
 
+def construction_config_overrides(cfg):
+    """Common config: install for both sides; preserve existing configs."""
+    if not any(m["project"] == "inventory-essentials" for m in cfg.get("mods", [])):
+        return {}
+    lock = cfg.get("modrinth_lock", {}).get("Boon8xwi", {})
+    if (lock.get("version_id") != "MVsaPKmO" or
+            lock.get("filename") != "inventoryessentials-neoforge-1.21.1-21.1.14.jar"):
+        raise BuildError("Review Inventory Essentials common config before changing version")
+    return {"config/inventoryessentials-common.toml":
+            (ROOT / "compat" / "inventory-essentials" / "inventoryessentials-common.toml").read_bytes()}
+
+
 def boss_damage_overrides(cfg):
     """Cataclysm range-only compatibility without bypassing boss mechanics."""
     if not any(m.get("project") == "l_enders-cataclysm" for m in cfg.get("mods", [])):
@@ -611,6 +623,8 @@ def make_mrpack(cfg, mods, output, manual_files=(), external_files=(), hybrid_da
         for relative, data in guide_overrides().items():
             archive.writestr("overrides/" + relative, data)
         for relative, data in client_config_overrides(cfg).items():
+            archive.writestr("overrides/" + relative, data)
+        for relative, data in construction_config_overrides(cfg).items():
             archive.writestr("overrides/" + relative, data)
         for relative, data in boss_damage_overrides(cfg).items():
             archive.writestr("overrides/" + relative, data)
@@ -724,6 +738,11 @@ def main():
         target = out / "client" / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+    for relative, data in construction_config_overrides(cfg).items():
+        for side in ("client", "server"):
+            target = out / side / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
     for relative, data in boss_damage_overrides(cfg).items():
         for side in ("client", "server"):
             target = out / side / relative

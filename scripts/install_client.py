@@ -73,6 +73,7 @@ def install_guide_overrides(archive, game_dir):
                                 "config/betterzoom-client.toml",
                                 "config/incoming-client.toml",
                                 "config/cataclysm-common.toml",
+                                "config/inventoryessentials-common.toml",
                                 "config/explosionoverhaul/explosionoverhaul-client.toml",
                                 "config/jade/plugins.json",
                                 "config/healthindicatortxf.json5",

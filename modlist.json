@@ -1,6 +1,6 @@
 {
-  "pack_name": "TechQuest: Industrial Frontier — 0.3.3.8",
-  "version": "0.3.3.8",
+  "pack_name": "TechQuest: Industrial Frontier — 0.3.3.12",
+  "version": "0.3.3.12",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "loader_version": "21.1.264",
@@ -599,6 +599,28 @@
         "server": "required"
       },
       "note": "Iskander Rocket Mod 2.0.1 (rcatlab, MIT) для NeoForge 1.21.1: баллистическая ракета дальностью до 10 000 блоков; огромный кратер и ударная волна, сначала проверять только в отдельном тестовом мире; мод нужен и клиенту, и серверу. Не зависит от Iskandert's Library."
+    },
+    {
+      "project": "building-wands",
+      "group": "Строительство",
+      "required": true,
+      "version_id": "nvMyIx0w",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      },
+      "note": "Original JAR SHA-512, dependencies and metadata verified in Actions run 46165619872; runtime acceptance pending."
+    },
+    {
+      "project": "inventory-essentials",
+      "group": "Интерфейс",
+      "required": true,
+      "version_id": "MVsaPKmO",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      },
+      "note": "Original JAR SHA-512, dependencies and metadata verified in Actions run 46165619872; runtime acceptance pending."
     }
   ],
   "manual_mods": [
@@ -1855,6 +1877,28 @@
       "version_id": "7E52UnH3",
       "filename": "betterblockz-0.2.10-1.21.1-neoforge.jar",
       "sha512": "aa68aea80c5ab0c3d02ea41bb3eaafc3d29e23502dbfb24e7fd470a920ccf07f1fc91acc7c29268324a8ba9f4b09ce48b140ed053f9570982cbefbf55807b8f3",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      }
+    },
+    "XkisZUfp": {
+      "title": "Building Wands",
+      "version": "3.0.5_beta_neoforge_1.21.1",
+      "version_id": "nvMyIx0w",
+      "filename": "BuildingWands-neoforge-MC1.21.1-3.0.5.jar",
+      "sha512": "32bb82014d41163300adaccb647005e43a64ff9f1e5fd1be5ceb3f51f92497959598f3147d78f001523e85d6b922173b9cbba1623fba88e987b74c2d88cbbf3a",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      }
+    },
+    "Boon8xwi": {
+      "title": "Inventory Essentials",
+      "version": "21.1.14+neoforge-1.21.1",
+      "version_id": "MVsaPKmO",
+      "filename": "inventoryessentials-neoforge-1.21.1-21.1.14.jar",
+      "sha512": "c76c09c46f74056323df1f94a76614ad0e622e608db4d95875b725950e0b1c145fbf975397f8226b8df50c40b30e0ac5681d0faf16504c69cb33b5f3850c0e66",
       "environment": {
         "client": "required",
         "server": "required"
