@@ -241,16 +241,6 @@ class AdditionalTranslationTests(unittest.TestCase):
         lionfish = json.loads((COMPAT / "assets/lionfishapi/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertIn("OptiFine", lionfish["gui.lionfishapi.optifine.message"])
         self.assertIn("Oculus", lionfish["gui.lionfishapi.optifine.oculussuggestions"])
-        self.assertIn("%s", dimstorage["gui.dimstorage.amount"])
-        self.assertIn("%s", warfare["weapon.superbwarfare.30mm_cannon"])
-        self.assertIn("%s", warfare["weapon.superbwarfare.fim_92_missile"])
-        self.assertIn("%s", ae2["chat.ae2.ChannelModeCurrent"])
-        self.assertEqual(ae2["theoneprobe.ae2.channels"], "Каналы: %d")
-        self.assertIn("%s", spawners["info.apothic_spawners.capturing"])
-        self.assertIn("%s", waystones["container.waystones.waystone_settings"])
-        self.assertEqual(mekanism["multiblock.mekanism.invalid_inner"],
-                         "Недопустимое внутреннее пространство: %1$s; обнаружено %2$s")
-
         mowzie = json.loads((COMPAT / "assets/mowziesmobs/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertEqual(mowzie["itemGroup.mowziesmobs.creativeTab"], "Mowzie's Mobs")
         self.assertIn("LudoCrypt", mowzie["jukebox_song.mowziesmobs.14"])
@@ -325,6 +315,16 @@ class AdditionalTranslationTests(unittest.TestCase):
         self.assertIn("%s", apotheosis["text.apotheosis.touched_by_malice"])
         self.assertIn("%s", artifacts["artifacts.tooltip.ability.retaliation_effects.thorns.chance"])
         self.assertIn("%s", skills["command.puffish_skills.no_experience"])
+
+        self.assertIn("%s", dimstorage["gui.dimstorage.amount"])
+        self.assertIn("%s", warfare["weapon.superbwarfare.30mm_cannon"])
+        self.assertIn("%s", warfare["weapon.superbwarfare.fim_92_missile"])
+        self.assertIn("%s", ae2["chat.ae2.ChannelModeCurrent"])
+        self.assertEqual(ae2["theoneprobe.ae2.channels"], "Каналы: %d")
+        self.assertIn("%s", spawners["info.apothic_spawners.capturing"])
+        self.assertIn("%s", waystones["container.waystones.waystone_settings"])
+        self.assertEqual(mekanism["multiblock.mekanism.invalid_inner"],
+                         "Недопустимое внутреннее пространство: %1$s; обнаружено %2$s")
 
 
 
