@@ -105,10 +105,16 @@ def modrinth():
     evidence = []
     for candidate in CANDIDATES:
         row, lock, proof = resolve(cfg, candidate)
-        if any(x["project"] == row["project"] for x in proposed["mods"]):
-            raise ValueError("Mod already present")
-        proposed["mods"].append(row)
-        proposed["modrinth_lock"][candidate[1]] = lock
+        existing = [x for x in proposed["mods"] if x["project"] == row["project"]]
+        if existing:
+            if (len(existing) != 1 or any(existing[0].get(k) != val for k, val in row.items())
+                    or proposed["modrinth_lock"].get(candidate[1]) != lock):
+                raise ValueError("Existing construction pin differs from official evidence")
+        else:
+            if candidate[1] in proposed["modrinth_lock"]:
+                raise ValueError("Unexpected pre-existing lock")
+            proposed["mods"].append(row)
+            proposed["modrinth_lock"][candidate[1]] = lock
         evidence.append(proof)
     # Candidate only. Do not build/distribute with the inherited version.
     (OUT / "modrinth-evidence.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
