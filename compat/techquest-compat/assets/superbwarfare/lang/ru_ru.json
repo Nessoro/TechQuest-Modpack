@@ -43,9 +43,12 @@
   "superbwarfare.entry.vehicle.ah_6": "AH-6 Little Bird",
   "superbwarfare.entry.vehicle.lav_150": "LAV-150 Commando",
   "tips.superbwarfare.modify_result.entity_tag": "[Тег сущности] <%1$s>",
+  "tips.superbwarfare.target.down": "Цель уничтожена: %s",
+  "weapon.superbwarfare.30mm_cannon": "30-мм пушка %s",
   "weapon.superbwarfare.9m_100_missile": "9М-100 %1$s",
   "weapon.superbwarfare.9m_120_missile": "9М-120 %1$s",
   "weapon.superbwarfare.9m_336_missile": "9М-336 %1$s",
   "weapon.superbwarfare.agm_65_missile": "AGM-65 %1$s",
+  "weapon.superbwarfare.fim_92_missile": "FIM-92 %s",
   "weapon.superbwarfare.tow_missile": "TOW %1$s"
 }
