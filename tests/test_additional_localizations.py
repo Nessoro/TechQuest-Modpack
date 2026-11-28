@@ -70,7 +70,7 @@ LOCALE_COUNTS = {
     "refinedstorage": 10,
     "sophisticatedbackpacks": 1,
     "sophisticatedcore": 30,
-    "sophisticatedstorage": 133,
+    "sophisticatedstorage": 169,
     "supermartijn642corelib": 1,
     "superbwarfare": 52,
     "trashcans": 2,
@@ -205,6 +205,13 @@ class AdditionalTranslationTests(unittest.TestCase):
                       sc["sophisticatedcore.configuration.enabledItems.tooltip"])
         ss = json.loads((COMPAT / "assets/sophisticatedstorage/lang/ru_ru.json").read_text(encoding="utf-8"))
         self.assertEqual(ss["gui.sophisticatedstorage.upgrades.buttons.refill_input"], "Пополнять входные слоты")
+        for name in ("barrel", "chest", "copper_barrel", "iron_chest",
+                     "limited_barrel_1", "limited_netherite_barrel_4"):
+            label = ss[f"block.sophisticatedstorage.{name}"]
+            self.assertEqual(label.count("%s"), 2, (name, label))
+        self.assertEqual(ss["block.sophisticatedstorage.barrel"], "%s%sбочка")
+        self.assertEqual(ss["block.sophisticatedstorage.limited_netherite_barrel_4"],
+                         "Ограниченная %s%sнезеритовая бочка IV")
         self.assertEqual(ss["sophisticatedstorage.configuration.limitedNetheriteBarrel4"],
                          "Ограниченная незеритовая бочка IV")
         self.assertEqual(ss["item.sophisticatedstorage.stack_upgrade_tier_1_to_tier_5_conversion"],
