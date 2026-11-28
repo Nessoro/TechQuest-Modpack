@@ -30,7 +30,7 @@ LOCALE_COUNTS = {
     "bosses_of_mass_destruction": 2,
     "betterblockz": 1748,
     "bookshelf": 200,
-    "create": 20,
+    "create": 21,
     "controlling": 2,
     "curios": 4,
     "deeperdarker": 62,
@@ -46,7 +46,7 @@ LOCALE_COUNTS = {
     "ic2": 1336,
     "irons_patreon_lib": 2,
     "irons_lib": 77,
-    "immersiveengineering": 894,
+    "immersiveengineering": 895,
     "irons_spellbooks": 171,
     "jade": 129,
     "jei": 629,
@@ -122,6 +122,9 @@ class AdditionalTranslationTests(unittest.TestCase):
         self.assertIn("§e[Shift]§7", blockz["item.betterblockz.auto_placer.tooltip"])
         self.assertIn("%s", blockz["item.betterblockz.omni_spade.shift.line4"])
         mekanism = json.loads((COMPAT / "assets/mekanism/lang/ru_ru.json").read_text(encoding="utf-8"))
+        create = json.loads((COMPAT / "assets/create/lang/ru_ru.json").read_text(encoding="utf-8"))
+        self.assertEqual(create["create.schedule.condition.time_of_day.digital_format"],
+                         "%1$s:%3$s %4$s")
         self.assertEqual(mekanism["constants.mekanism.mod_name"], "Mekanism")
         self.assertIn("MekaSuit", mekanism["configuration.mekanism.client.hud.mekasuit.energy_bar.tooltip"])
         self.assertIn("Vein Mining", mekanism["configuration.mekanism.gear.disassembler.vein_mining.tooltip"])
@@ -152,6 +155,8 @@ class AdditionalTranslationTests(unittest.TestCase):
                          "Электрические сети")
         self.assertEqual(immersive["block.immersiveengineering.concrete_reinforced"],
                          "Армированный бетон")
+        self.assertEqual(immersive["ie.manual.entry.minerals_desc"].count("%"), 3)
+        self.assertIn("%3$s", immersive["ie.manual.entry.minerals_desc"])
         self.assertEqual(immersive["item.immersiveengineering.bullet_armor_piercing"],
                          "Бронебойный патрон")
         self.assertEqual(immersive["chat.immersiveengineering.info.conveyor.stacksize"],
