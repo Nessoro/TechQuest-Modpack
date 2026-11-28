@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 
@@ -83,6 +84,35 @@ class LocalizationAuditTests(unittest.TestCase):
         self.assertEqual(signature("25% protection and 5% increased healing"), [])
         self.assertEqual(signature("Chance: %1$s%% / Damage: %2$d"), [(1, "s"), (2, "d")])
         self.assertEqual(signature("Value: %s"), [(1, "s")])
+
+
+    def test_require_complete_exits_on_missing_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with zipfile.ZipFile(root / "incomplete.jar", "w") as jar:
+                jar.writestr("assets/example/lang/en_us.json", '{"missing": "Not translated"}')
+            argv = ["audit_localizations.py", "--mods", str(root),
+                    "--output", str(root / "report.json"), "--require-complete"]
+            with mock.patch("sys.argv", argv):
+                with self.assertRaises(SystemExit) as ctx:
+                    audit_mod.main()
+            self.assertEqual(ctx.exception.code, 1)
+            self.assertEqual(json.loads((root / "report.json").read_text())["total_missing_keys"], 1)
+
+    def test_require_complete_allows_upstream_warning_but_preserves_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with zipfile.ZipFile(root / "warning.jar", "w") as jar:
+                jar.writestr("assets/example/lang/en_us.json", '{"done": "Done"}')
+                jar.writestr("assets/example/lang/ru_ru.json", '{"done": "Готово"}')
+                jar.writestr("assets/broken/lang/ru_ru.json", '{"broken":')
+            argv = ["audit_localizations.py", "--mods", str(root),
+                    "--output", str(root / "report.json"), "--require-complete"]
+            with mock.patch("sys.argv", argv):
+                audit_mod.main()
+            report = json.loads((root / "report.json").read_text())
+            self.assertEqual(report["total_missing_keys"], 0)
+            self.assertEqual(report["warning_count"], 1)
 
     def test_empty_directory_must_not_look_like_full_translation(self):
         with tempfile.TemporaryDirectory() as tmp:
