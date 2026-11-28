@@ -1,4 +1,8 @@
 {
+  "gui.dimstorage.amount": "Количество: %s",
+  "gui.dimstorage.liquid": "Жидкость: %s",
+  "gui.dimstorage.luminosity": "Светимость: %s",
+  "gui.dimstorage.temperature": "Температура: %s",
   "message.dimstorage.bind_dimchest": "Нажмите ПКМ, чтобы привязать DimChest",
   "message.dimstorage.for_details": "для подробностей",
   "message.dimstorage.hold": "Удерживайте",
