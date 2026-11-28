@@ -2771,6 +2771,7 @@
   "multiblock.mekanism.incomplete": "Не завершено",
   "multiblock.mekanism.invalid_controller_conflict": "Конфликт контроллера: найден дополнительный контроллер на %1$s.",
   "multiblock.mekanism.invalid_frame": "Не удалось создать каркас, неверный блок на %1$s.",
+  "multiblock.mekanism.invalid_inner": "Недопустимое внутреннее пространство: %1$s; обнаружено %2$s",
   "multiblock.mekanism.invalid_no_controller": "Не удалось сформировать. Не найден контроллер.",
   "network_reader.mekanism.acceptors": " *Приёмников: %1$s",
   "network_reader.mekanism.border": "%1$s %2$s %1$s",
