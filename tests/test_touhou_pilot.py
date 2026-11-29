@@ -6,7 +6,7 @@ from pathlib import Path
 class TouhouPilotTests(unittest.TestCase):
     def test_exact_release_and_sides(self):
         cfg = json.loads((Path(__file__).resolve().parents[1] / "modlist.json").read_text(encoding="utf-8"))
-        self.assertEqual(("0.3.3.20","1.21.1","neoforge","21.1.264"), (cfg["version"],cfg["minecraft"],cfg["loader"],cfg["loader_version"]))
+        self.assertEqual(("0.3.3.21","1.21.1","neoforge","21.1.264"), (cfg["version"],cfg["minecraft"],cfg["loader"],cfg["loader_version"]))
         rows = [m for m in cfg["mods"] if m["project"] == "touhou-little-maid"]
         self.assertEqual(1,len(rows))
         self.assertEqual("tXG1TkGx", rows[0]["version_id"])

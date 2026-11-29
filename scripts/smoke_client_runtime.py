@@ -300,7 +300,21 @@ def main():
             raise ValueError("DragonRise original hash mismatch")
         (game / "mods" / DRAGONRISE_NAME).write_bytes(payload)
         cfg = json.loads((ROOT / "modlist.json").read_text())
-        wanted = dict(cfg["performance_profile"]["key_defaults"])
+        current_defaults = dict(cfg["performance_profile"]["key_defaults"])
+        # The immutable .16 pack predates Promaid. Verify every existing binding
+        # against its actual options template; a brand-new mod key cannot be
+        # observed in the historical client. Fresh-profile observation above
+        # still requires ALL current default bindings, including Promaid.
+        with zipfile.ZipFile(old_pack) as archive:
+            previous_options = dict(line.split(":", 1) for line in
+                archive.read("overrides/TECHQUEST_DEFAULT_OPTIONS.txt").decode("utf-8").splitlines()
+                if ":" in line)
+        wanted = {key: value for key, value in current_defaults.items()
+                  if "key_" + key in previous_options}
+        introduced = set(current_defaults) - set(wanted)
+        if introduced != {"key.promaid.build_rotate"} or any(
+                previous_options["key_" + key] != value for key, value in wanted.items()):
+            raise ValueError("Unexpected historical key defaults or new key inventory")
         wanted.update({"key.jump": "key.keyboard.unknown", "key.betterzoom.zoom": "key.keyboard.k"})
         options = game / "options.txt"
         replacements = {"key_" + k: v for k, v in wanted.items()}
@@ -329,7 +343,7 @@ def main():
         (report / "upgrade-evidence.json").write_text(json.dumps({"before": before, "after": after,
             "dragonrise_sha256": DRAGONRISE_SHA256, "old_pack": old_pack.name, "new_pack": new_pack.name}, indent=2))
         locales = {}
-        for ns in ("wands","inventoryessentials","owo","litematica","oritech","waystones"):
+        for ns in ("wands","inventoryessentials","owo","litematica","oritech","waystones","maid_smart","touhou_little_maid"):
             overlay = json.loads((ROOT / f"compat/techquest-compat/assets/{ns}/lang/ru_ru.json").read_text())
             if ns in ("oritech","waystones"):
                 key = "tooltip.oritech.jetpack_fuel" if ns == "oritech" else "container.waystones.waystone_settings"

@@ -84,3 +84,17 @@ type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="CLIENT"
+
+[[dependencies.techquest_compat]]
+modId="promaid"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.techquest_compat]]
+modId="touhou_little_maid"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"

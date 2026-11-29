@@ -14,6 +14,8 @@ builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 
 LOCALE_COUNTS = {
+    "maid_smart": 744,
+    "touhou_little_maid": 4,
     "ae2": 7,
     "aether": 163,
     "apothic_enchanting": 19,

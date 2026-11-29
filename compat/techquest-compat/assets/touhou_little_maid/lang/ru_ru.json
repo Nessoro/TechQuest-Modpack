@@ -1,0 +1,6 @@
+{
+  "ai.touhou_little_maid.chat.download_url": "URL: ",
+  "ai.touhou_little_maid.chat.llm.deepseek_secret_key_missing": "Ключ API DeepSeek не настроен. Перейдите по ссылке ниже, зарегистрируйте аккаунт и приобретите услугу, затем укажите секретный ключ в настройках сайта LLM.",
+  "config.touhou_little_maid.global_ai.maid_history_compress_token_limit": "Порог сжатия истории чата горничной (K токенов)",
+  "config.touhou_little_maid.global_ai.maid_history_compress_token_limit.tooltip": "Когда предыдущий запрос к ИИ горничной достигнет этого расхода токенов, контекст будет сжат перед следующим сообщением игрока. Единица: K токенов, 1K = 1024 токена"
+}
