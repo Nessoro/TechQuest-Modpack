@@ -1,0 +1,49 @@
+name: Integration branch regression and three-way merge check
+on:
+  push:
+    branches: [integration/verified-main-consolidation]
+    paths:
+      - .github/workflows/integration-merge-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test retention and locale gate
+        run: |
+          python -m unittest discover -s tests -p test_optional_mod_retention.py -v
+          python -m unittest discover -s tests -p test_localization_audit.py -v
+      - name: Test full repository
+        run: python -m unittest discover -s tests -v
+  merge-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Attempt exact Git three-way merge without committing or publishing
+        shell: bash
+        run: |
+          set -eu
+          git config user.name "TechQuest integration check"
+          git config user.email "integration-check@users.noreply.github.com"
+          candidate=54e3fec262daa4b1f836ed857f39b90588a69bbf
+          git cat-file -e "$candidate^{commit}"
+          git merge-base HEAD "$candidate"
+          if ! git merge --no-commit --no-ff "$candidate"; then
+            git status --short
+            git diff --name-only --diff-filter=U
+            git diff --cc
+            exit 1
+          fi
+          git diff --cached --stat
+          git merge --abort
