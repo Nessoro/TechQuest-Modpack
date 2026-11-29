@@ -1,8 +1,10 @@
 name: DragonRise dedicated server recipe decoding
 on:
   push:
-    branches: ['test/03314-dragonrise-crafting']
+    branches: ['test/03314-dragonrise-crafting', 'integration/verified-main-consolidation']
+    # Integration candidate source changes trigger this trusted test.
     paths:
+      - 'modlist.json'
       - 'tests/runtime-dragonrise-probe/**'
       - 'scripts/smoke_dragonrise_server.py'
       - 'scripts/dragonrise_acceptance.py'
@@ -53,9 +55,12 @@ jobs:
           retention-days: 3
   runtime:
     needs: compile-probe
+    permissions:
+      contents: read
+      actions: read
     # Repository owner confirmed EULA for this project's temporary CI server.
-    # Automatic execution is limited to trusted pushes to the dedicated branch.
-    if: inputs.accept_minecraft_eula == true || (github.event_name == 'push' && github.repository == 'Nessoro/TechQuest-Modpack' && github.ref == 'refs/heads/test/03314-dragonrise-crafting')
+    # Owner requested the integrated disposable server test. Trusted pushes only.
+    if: inputs.accept_minecraft_eula == true || (github.event_name == 'push' && github.repository == 'Nessoro/TechQuest-Modpack' && (github.ref == 'refs/heads/test/03314-dragonrise-crafting' || github.ref == 'refs/heads/integration/verified-main-consolidation'))
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -75,12 +80,21 @@ jobs:
         run: |
           python scripts/generate_assets.py
           gradle build --no-daemon --stacktrace
+      - name: Retrieve immutable previous pack for upgrade
+        if: github.ref == 'refs/heads/integration/verified-main-consolidation'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_previous_upgrade_pack.py
       - name: Assemble disposable server
         run: |
           python build_pack.py
           mkdir -p smoke-dragonrise
-          cp -r output/server/mods output/server/config output/server/patchouli_books smoke-dragonrise/
-          cp output/server/server.properties smoke-dragonrise/
+          if [ -f previous-upgrade/TechQuest_0.3.3.16.mrpack ]; then
+            python scripts/install_server.py --pack previous-upgrade/TechQuest_0.3.3.16.mrpack --target smoke-dragonrise --skip-neoforge
+          else
+            cp -r output/server/mods output/server/config output/server/patchouli_books smoke-dragonrise/
+            cp output/server/server.properties smoke-dragonrise/
+          fi
           # Local-only, isolated test server, no change to packaged properties.
           sed -i '/^server-ip=/d; /^level-type=/d; /^level-name=/d' smoke-dragonrise/server.properties
           printf '\nserver-ip=127.0.0.1\nlevel-type=minecraft:flat\nlevel-name=world\n' >> smoke-dragonrise/server.properties
@@ -100,7 +114,13 @@ jobs:
           java -jar installer.jar --installServer
           curl --fail --location --retry 2 --max-time 180 --max-filesize 150000000 -o "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" https://mediafilez.forgecdn.net/files/9208/25/dragonrise_reforge-1.5.1-release.jar
       - name: Verify real recipe decoding with absence, existing world and restart
-        run: python scripts/smoke_dragonrise_server.py --server smoke-dragonrise --dragonrise "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" --reports dragonrise-runtime-reports --accept-minecraft-eula
+        run: |
+          set -euo pipefail
+          upgrade=()
+          if [ -f previous-upgrade/TechQuest_0.3.3.16.mrpack ]; then
+            upgrade=(--upgrade-pack "$(find output -maxdepth 1 -name '*.mrpack' -print -quit)")
+          fi
+          python scripts/smoke_dragonrise_server.py --server smoke-dragonrise --dragonrise "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" --reports dragonrise-runtime-reports --accept-minecraft-eula "${upgrade[@]}"
       - name: Upload reports only
         if: always()
         uses: actions/upload-artifact@v4

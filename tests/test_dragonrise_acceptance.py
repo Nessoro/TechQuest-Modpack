@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.dragonrise_acceptance import CHECKS, validate_acceptance
+from scripts.dragonrise_acceptance import CHECKS, current_acceptance, validate_acceptance
 from scripts.smoke_dragonrise_server import expected_recipes, validate_report
 
 
@@ -11,6 +11,13 @@ class DragonRiseAcceptanceTests(unittest.TestCase):
         recipes = expected_recipes()
         self.assertEqual(len(recipes), 196)
         self.assertEqual(recipes["techquest:dragonrise/item/generator_deployer"]["ingredients"]["superbwarfare:steel_block"], 4)
+
+    def test_imported_original_historical_server_archive(self):
+        result = current_acceptance(Path(__file__).resolve().parents[1] / "compat/dragonrise_runtime_evidence")
+        self.assertTrue(result["server_decode_verified"])
+        self.assertFalse(result["runtime_verified"])
+        self.assertIsNone(result["obtainable_coverage_percent"])
+        self.assertEqual(result["server_evidence_source"]["run_id"], 46195690602)
 
     def test_no_evidence_is_not_success(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,5 +1,8 @@
 """Validate submitted, reviewable runtime evidence; never fabricate acceptance."""
+import hashlib
 import json
+import tempfile
+import zipfile
 from pathlib import Path
 from scripts.smoke_dragonrise_server import expected_recipes, recipe_fingerprint, validate_report
 
@@ -66,5 +69,29 @@ def validate_acceptance(directory, expected, fingerprint):
             "acceptance_blockers": blockers}
 
 
+HISTORICAL_ARCHIVE = "historical-46195690602.zip"
+HISTORICAL_SHA256 = "c7b1fc88ff74246de0ab64403da778047e11f8f8f06df19d76a997ab6cfbe53d"
+
+
 def current_acceptance(directory):
-    return validate_acceptance(Path(directory), expected_recipes(), recipe_fingerprint())
+    directory = Path(directory)
+    expected, fingerprint = expected_recipes(), recipe_fingerprint()
+    historical = directory / HISTORICAL_ARCHIVE
+    if historical.is_file() and not (directory / "expected.json").exists():
+        if hashlib.sha256(historical.read_bytes()).hexdigest() != HISTORICAL_SHA256:
+            raise ValueError("Historical DragonRise evidence digest mismatch")
+        with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(historical) as archive:
+            target = Path(tmp)
+            for name in ("expected.json", "recipe-fingerprint.txt", "absent.json",
+                         "present_existing_world.json", "present_restart.json"):
+                (target / name).write_bytes(archive.read("dragonrise-runtime-reports/" + name))
+            if (directory / "manual-acceptance.json").is_file():
+                (target / "manual-acceptance.json").write_bytes((directory / "manual-acceptance.json").read_bytes())
+            report = validate_acceptance(target, expected, fingerprint)
+            report["server_evidence_source"] = {
+                "run_id": 46195690602, "artifact_id": 15282774085,
+                "source_sha": "54e3fec262daa4b1f836ed857f39b90588a69bbf",
+                "archive_sha256": HISTORICAL_SHA256,
+                "scope": "historical exact-recipe decoding; not current candidate runtime or obtainability"}
+            return report
+    return validate_acceptance(directory, expected, fingerprint)

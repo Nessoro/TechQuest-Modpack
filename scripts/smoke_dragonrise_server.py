@@ -119,6 +119,7 @@ def main():
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--dragonrise", type=Path, required=True)
     parser.add_argument("--reports", type=Path, required=True)
+    parser.add_argument("--upgrade-pack", type=Path, help="Successor pack for disposable real upgrade before restart")
     parser.add_argument("--accept-minecraft-eula", action="store_true", required=True)
     args = parser.parse_args()
     server, reports = args.server.resolve(), args.reports.resolve()
@@ -137,6 +138,40 @@ def main():
     original = jvm.read_text(encoding="utf-8")
     results = {}
     for label, present in (("absent", False), ("present_existing_world", True), ("present_restart", True)):
+        if label == "present_restart" and args.upgrade_pack is not None:
+            import sys
+            import zipfile
+            sys.path.insert(0, str(ROOT))
+            from scripts.install_server import install_pack
+            from scripts.optional_mod_retention import DRAGONRISE_SHA256
+            paths = [server / "world/level.dat", server / "server.properties", server / "eula.txt"]
+            custom = server / "config/techquest-upgrade-fixture.toml"
+            custom.write_text("personal = true\n")
+            paths.append(custom)
+            before = {str(p.relative_to(server)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+            observer = []
+            for p in (server / "mods").glob("*.jar"):
+                with zipfile.ZipFile(p) as z:
+                    try:
+                        if b'modId="techquest_dragonrise_probe"' in z.read("META-INF/neoforge.mods.toml"):
+                            observer.append(p)
+                    except KeyError:
+                        pass
+            if len(observer) != 1:
+                raise ValueError("Expected one test observer")
+            observer_path = observer[0]
+            observer_bytes = observer_path.read_bytes()
+            install_pack(args.upgrade_pack.resolve(), server, skip_neoforge=True)
+            after = {str(p.relative_to(server)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+            if before != after:
+                raise ValueError("Server upgrade modified protected world/settings")
+            if hashlib.sha256((server / "mods" / JAR).read_bytes()).hexdigest() != DRAGONRISE_SHA256:
+                raise ValueError("Server upgrade lost or modified DragonRise")
+            (server / "mods" / observer_path.name).write_bytes(observer_bytes)
+            (reports / "upgrade-evidence.json").write_text(json.dumps({
+                "before": before, "after": after, "dragonrise_sha256": DRAGONRISE_SHA256,
+                "candidate_pack": args.upgrade_pack.name,
+                "candidate_pack_sha256": hashlib.sha256(args.upgrade_pack.read_bytes()).hexdigest()}, indent=2))
         if present and not (server / "mods" / JAR).exists():
             shutil.copyfile(args.dragonrise, server / "mods" / JAR)
         jvm.write_text(original + "\n-Xms2G\n-Xmx5G\n"
