@@ -334,6 +334,35 @@ internal sealed class InstallerForm : Form
                 !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "fresh.jar")) ||
                 Directory.Exists(Path.Combine(updateProbe, ".techquest-backup-rotation")) ||
                 File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != "controls") return 23;
+            // Legacy leftover rotation: preserve it without touching either
+            // current mods or previous backup. A subsequent swap must work.
+            string interrupted = Path.Combine(updateProbe, ".techquest-backup-rotation");
+            string recovered = Path.Combine(updateProbe, ".techquest-recovered-backup");
+            Directory.CreateDirectory(interrupted);
+            File.WriteAllText(Path.Combine(interrupted, "retained.jar"), "retained");
+            PreserveInterruptedRotation(updateProbe);
+            if (Directory.Exists(interrupted) ||
+                File.ReadAllText(Path.Combine(recovered, "retained.jar")) != "retained" ||
+                !File.Exists(Path.Combine(updateProbe, "mods", "newer.jar")) ||
+                !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "fresh.jar"))) return 29;
+            ActivateStagedMods(updateProbe, staged, () => { });
+            if (!File.Exists(Path.Combine(updateProbe, "mods", "failed.jar")) ||
+                !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "newer.jar")) ||
+                !File.Exists(Path.Combine(recovered, "retained.jar")) ||
+                File.ReadAllText(Path.Combine(updateProbe, "saves", "world1", "level.dat")) != "world") return 30;
+            // A second orphan must not overwrite the recovered copy.
+            Directory.CreateDirectory(interrupted);
+            File.WriteAllText(Path.Combine(interrupted, "second.jar"), "second");
+            try { PreserveInterruptedRotation(updateProbe); return 31; }
+            catch (IOException) { }
+            if (!File.Exists(Path.Combine(interrupted, "second.jar")) ||
+                !File.Exists(Path.Combine(recovered, "retained.jar"))) return 32;
+            // Ambiguous layout: no active mods, never move or discard backups.
+            Directory.Move(Path.Combine(updateProbe, "mods"), Path.Combine(updateProbe, "saved-active"));
+            try { PreserveInterruptedRotation(updateProbe); return 33; }
+            catch (IOException) { }
+            if (!File.Exists(Path.Combine(interrupted, "second.jar")) ||
+                !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "newer.jar"))) return 34;
             // Caching is only allowed after checking BOTH file size and SHA;
             // stale or tampered JARs are never reused.
             byte[] sample = Encoding.UTF8.GetBytes("verified-existing-jar");
@@ -689,6 +718,29 @@ internal sealed class InstallerForm : Form
                File.Exists(Path.Combine(target, "TECHQUEST_OPTIMIZED.txt"));
     }
 
+    // A legacy interrupted rotation has no journal. Never infer that it is
+    // obsolete or delete it. Only park it with consent, when two independent
+    // nonempty mod sets still exist. Bound recovery to a single extra directory.
+    private static void PreserveInterruptedRotation(string target)
+    {
+        string current = Path.Combine(target, "mods");
+        string previous = Path.Combine(target, ".techquest-previous-mods");
+        string rotation = Path.Combine(target, ".techquest-backup-rotation");
+        string recovered = Path.Combine(target, ".techquest-recovered-backup");
+        if (!Directory.Exists(rotation) && !File.Exists(rotation)) return;
+        if (!IsManagedProfile(target) || !Directory.Exists(rotation) ||
+            !Directory.Exists(current) || !Directory.EnumerateFileSystemEntries(current).Any() ||
+            !Directory.Exists(previous) || !Directory.EnumerateFileSystemEntries(previous).Any())
+            throw new IOException("Нельзя автоматически восстановить резервную копию. Сохраните все папки mods и резервных копий; требуется ручная проверка.");
+        foreach (string dir in new[] { target, current, previous, rotation })
+            if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Автоматическое восстановление через ссылку на каталог запрещено: " + dir);
+        if (Directory.Exists(recovered) || File.Exists(recovered))
+            throw new IOException("Уже имеется сохранённая резервная копия: " + recovered +
+                ". Переместите её в безопасное место перед повторной попыткой. Ничего не удаляйте.");
+        Directory.Move(rotation, recovered);
+    }
+
     // Verified downloads are staged before swapping mods. Keep exactly one
     // rolling backup, and park any older backup until activation succeeds.
     private static void ActivateStagedMods(string target, string staging, Action finishInstall)
@@ -810,6 +862,24 @@ internal sealed class InstallerForm : Form
                 "Перед обновлением закройте Minecraft и сделайте копию важного мира.",
                 "Обновление TechQuest", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 != DialogResult.Yes) return;
+
+        string interrupted = Path.Combine(target, ".techquest-backup-rotation");
+        if (Directory.Exists(interrupted) || File.Exists(interrupted))
+        {
+            if (MessageBox.Show(this,
+                    "Обнаружена незавершённая замена резервной копии.\\n\\n" +
+                    "Если текущие и предыдущие моды сохранены, установщик переместит оставшуюся копию в .techquest-recovered-backup без удаления.\\n" +
+                    "Закройте Minecraft и Launcher, сохраните важные миры. Продолжить?",
+                    "Восстановление обновления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try { PreserveInterruptedRotation(target); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Восстановление обновления",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+        }
 
         cancellation = new CancellationTokenSource();
         SetBusy(true, true);
