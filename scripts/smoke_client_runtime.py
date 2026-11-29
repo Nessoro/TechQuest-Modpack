@@ -6,7 +6,9 @@ An offline development identity is used solely for the title screen. CI clicks t
 hash-pinned Explosion Overhaul tutorial's Skip Guide / Vanilla-like choices in a
 disposable profile. No login, world, server, EULA acceptance or player-pack change.
 """
+import argparse
 import concurrent.futures
+import sys
 import hashlib
 import json
 import os
@@ -74,7 +76,7 @@ def arguments(items, variables):
     return result
 
 
-def observe(profile, parent, launcher, game, report):
+def observe(profile, parent, launcher, game, report, expected_keys=None, locale_keys=None):
     libraries = launcher / "libraries"
     selected = {}
     for item in parent["libraries"] + profile["libraries"]:
@@ -100,7 +102,7 @@ def observe(profile, parent, launcher, game, report):
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(lambda pair: download(*pair), downloads))
     native_dir = launcher / "natives"
-    native_dir.mkdir()
+    native_dir.mkdir(exist_ok=True)
     # Modern Mojang profiles also encode native artifacts as ordinary libraries.
     natives.extend(p for p in classpath if "natives-linux" in p.name)
     for path in natives:
@@ -145,9 +147,10 @@ def observe(profile, parent, launcher, game, report):
     jvm = arguments(parent["arguments"]["jvm"] + profile["arguments"]["jvm"], variables)
     game_args = arguments(parent["arguments"]["game"] + profile["arguments"]["game"], variables)
     cfg = json.loads((ROOT / "modlist.json").read_text())
-    wanted_keys = cfg["performance_profile"]["key_defaults"]
+    wanted_keys = cfg["performance_profile"]["key_defaults"] if expected_keys is None else expected_keys
     command = ["java", "-Xms1G", "-Xmx5G", "-Dtechquest.probe.dir=" + str(report),
-               "-Dtechquest.probe.bindings=" + ",".join(wanted_keys), *jvm,
+               "-Dtechquest.probe.bindings=" + ",".join(wanted_keys),
+               "-Dtechquest.probe.locale.keys=" + ",".join(locale_keys or {}), *jvm,
                profile["mainClass"], *game_args, "--width", "960", "--height", "600"]
     with (report / "console.log").open("w") as log:
         process = subprocess.Popen(command, cwd=game, stdout=log, stderr=subprocess.STDOUT)
@@ -182,6 +185,14 @@ def observe(profile, parent, launcher, game, report):
                 raise RuntimeError("Generated performance settings were not applied by the real client")
             if ready["bindings"] != wanted_keys:
                 raise RuntimeError("Generated key bindings were not applied by the real client: " + str(ready["bindings"]))
+            if locale_keys:
+                observed = json.loads((report / "locale-values.json").read_text())
+                normalized = {k: re.sub(r"%(\d+\$)?[\d.]*[df]", lambda m: "%" + (m[1] or "") + "s", v)
+                              for k, v in locale_keys.items()}
+                if observed != normalized:
+                    mismatch = {k: {"expected": v, "observed": observed.get(k)} for k, v in normalized.items() if observed.get(k) != v}
+                    (report / "locale-mismatches.json").write_text(json.dumps(mismatch, ensure_ascii=False, indent=2))
+                    raise RuntimeError("Actual client Russian resource ordering/translation mismatch: " + str(len(mismatch)))
             if any(value != "NONE" for value in ready["modifiers"].values()):
                 raise RuntimeError("A default key modifier survived the generated plain-key assignment")
             expected_physics = json.loads((ROOT / "compat/physicsmod/physics_client_config.json").read_text())
@@ -234,7 +245,10 @@ def observe(profile, parent, launcher, game, report):
 def main():
     if os.environ.get("GITHUB_ACTIONS") != "true" or not os.environ.get("DISPLAY"):
         raise SystemExit("Only an isolated Linux GitHub Actions runner with Xvfb is supported")
-    report = ROOT / "output/runtime-client"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--upgrade", action="store_true")
+    args = parser.parse_args()
+    report = ROOT / ("output/runtime-client-upgrade" if args.upgrade else "output/runtime-client")
     report.mkdir(parents=True, exist_ok=False)
     shutil.copy2(ROOT / "output/versions-lock.json", report / "versions-lock.json")
     with zipfile.ZipFile(next((ROOT / "output").glob("*.mrpack"))) as archive:
@@ -267,12 +281,58 @@ def main():
                            cwd=tmp, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600)
         profile = json.loads((launcher / "versions/neoforge-21.1.264/neoforge-21.1.264.json").read_text())
         game = Path(tmp) / "game"
-        shutil.copytree(ROOT / "output/client", game)
-        # CI fixture preference only: skip Minecraft's first-run accessibility welcome.
-        # Ordinary player options remain unchanged and no license prompt is accepted.
-        with (game / "options.txt").open("a") as options:
-            options.write("onboardAccessibility:false\n")
-        observe(profile, parent, launcher, game, report)
+        if not args.upgrade:
+            shutil.copytree(ROOT / "output/client", game)
+            # CI fixture preference only: skip first-run accessibility welcome.
+            with (game / "options.txt").open("a") as options:
+                options.write("onboardAccessibility:false\n")
+            observe(profile, parent, launcher, game, report)
+            return
+        sys.path.insert(0, str(ROOT))
+        from scripts.install_client import install
+        from scripts.optional_mod_retention import DRAGONRISE_NAME, DRAGONRISE_SHA256
+        old_pack = ROOT / "previous-upgrade/TechQuest_0.3.3.16.mrpack"
+        new_pack = next((ROOT / "output").glob("*.mrpack"))
+        install(old_pack, game)
+        with urllib.request.urlopen("https://mediafilez.forgecdn.net/files/9208/25/" + DRAGONRISE_NAME, timeout=90) as response:
+            payload = response.read(150_000_001)
+        if len(payload) > 150_000_000 or hashlib.sha256(payload).hexdigest() != DRAGONRISE_SHA256:
+            raise ValueError("DragonRise original hash mismatch")
+        (game / "mods" / DRAGONRISE_NAME).write_bytes(payload)
+        cfg = json.loads((ROOT / "modlist.json").read_text())
+        wanted = dict(cfg["performance_profile"]["key_defaults"])
+        wanted.update({"key.jump": "key.keyboard.unknown", "key.betterzoom.zoom": "key.keyboard.k"})
+        options = game / "options.txt"
+        replacements = {"key_" + k: v for k, v in wanted.items()}
+        replacements.update({"lang": "ru_ru", "onboardAccessibility": "false"})
+        lines = [line for line in options.read_text().splitlines() if line.split(":", 1)[0] not in replacements]
+        options.write_text("\n".join(lines + [k + ":" + v for k, v in replacements.items()]) + "\n")
+        for path in ("saves/upgrade-fixture/keep.txt", "XaeroWaypoints/upgrade-fixture.txt", "config/upgrade-fixture.toml"):
+            dest = game / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text("personal = true\n")
+        baseline = report / "before"
+        baseline.mkdir()
+        observe(profile, parent, launcher, game, baseline, expected_keys=wanted)
+        protected = ["options.txt", "saves/upgrade-fixture/keep.txt", "XaeroWaypoints/upgrade-fixture.txt", "config/upgrade-fixture.toml"]
+        before = {p: hashlib.sha256((game / p).read_bytes()).hexdigest() for p in protected}
+        install(new_pack, game)
+        after = {p: hashlib.sha256((game / p).read_bytes()).hexdigest() for p in protected}
+        if before != after or hashlib.sha256((game / "mods" / DRAGONRISE_NAME).read_bytes()).hexdigest() != DRAGONRISE_SHA256:
+            raise ValueError("Real client upgrade lost protected files or DragonRise")
+        (report / "upgrade-evidence.json").write_text(json.dumps({"before": before, "after": after,
+            "dragonrise_sha256": DRAGONRISE_SHA256, "old_pack": old_pack.name, "new_pack": new_pack.name}, indent=2))
+        locales = {}
+        for ns in ("wands","inventoryessentials","owo","litematica","oritech","waystones"):
+            overlay = json.loads((ROOT / f"compat/techquest-compat/assets/{ns}/lang/ru_ru.json").read_text())
+            if ns in ("oritech","waystones"):
+                key = "tooltip.oritech.jetpack_fuel" if ns == "oritech" else "container.waystones.waystone_settings"
+                overlay = {key: overlay[key]}
+            locales.update({k: v for k, v in overlay.items() if isinstance(v, str)})
+        successor = report / "after"
+        successor.mkdir()
+        observe(profile, parent, launcher, game, successor, expected_keys=wanted, locale_keys=locales)
+        print("PASS: historical client upgrade, pinned DragonRise, protected files, personalized/unbound runtime keys and Russian locale strings.")
 
 
 if __name__ == "__main__":

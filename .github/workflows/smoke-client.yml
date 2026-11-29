@@ -23,10 +23,11 @@ on:
       - .github/workflows/smoke-client.yml
 permissions:
   contents: read
+  actions: read
 jobs:
   client-menu:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 75
     env:
       LIBGL_ALWAYS_SOFTWARE: 'true'
       ALSOFT_DRIVERS: 'null'
@@ -75,11 +76,21 @@ jobs:
           PY
       - name: Boot real client and observe title screen (offline development identity)
         run: xvfb-run -a -s '-screen 0 1280x800x24' python scripts/smoke_client_runtime.py
+      - name: Retrieve verified historical client pack
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/verified-main-consolidation'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_previous_upgrade_pack.py
+      - name: Actual historical client upgrade and Russian locale runtime check
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/verified-main-consolidation'
+        run: xvfb-run -a -s '-screen 0 1280x800x24' python scripts/smoke_client_runtime.py --upgrade
       - name: Upload logs and screenshot only (no Minecraft or mod binaries)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: TechQuest-real-client-menu
-          path: output/runtime-client/
+          path: |
+            output/runtime-client/
+            output/runtime-client-upgrade/
           if-no-files-found: warn
           retention-days: 14

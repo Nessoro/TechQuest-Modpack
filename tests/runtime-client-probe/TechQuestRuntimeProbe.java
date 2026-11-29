@@ -28,7 +28,7 @@ public final class TechQuestRuntimeProbe {
     }
 
     private static String quote(Object value) {
-        return "\"" + String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+        return "\"" + String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") + "\"";
     }
 
     private static Object option(Object options, String method) throws ReflectiveOperationException {
@@ -140,6 +140,18 @@ public final class TechQuestRuntimeProbe {
                     + ",\"incomingScreenEffects\":" + configValue(incoming, "screenEffects")
                     + ",\"incomingCameraShake\":" + configValue(incoming, "cameraShake")
                     + ",\"incomingTinnitus\":" + configValue(incoming, "nukeTinnitus") + "}";
+                String localeKeys = System.getProperty("techquest.probe.locale.keys", "");
+                if (!localeKeys.isEmpty()) {
+                    Class<?> languageType = Class.forName("net.minecraft.locale.Language");
+                    Object language = languageType.getMethod("getInstance").invoke(null);
+                    var values = new StringBuilder();
+                    for (String key : localeKeys.split(",")) {
+                        if (!values.isEmpty()) values.append(',');
+                        Object translated = languageType.getMethod("getOrDefault", String.class, String.class).invoke(language, key, key);
+                        values.append(quote(key)).append(':').append(quote(translated));
+                    }
+                    Files.writeString(report.resolve("locale-values.json"), "{" + values + "}\n");
+                }
                 Files.writeString(report.resolve("ready.tmp"),
                     "{\"screen\":\"TitleScreen\",\"overlay\":false,\"stable_ticks\":40,"
                     + "\"world_loaded\":false,\"scope\":\"client main menu only\","
