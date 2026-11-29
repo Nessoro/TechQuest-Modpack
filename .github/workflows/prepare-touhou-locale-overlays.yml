@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Verify exact failed .20 locale report and translated rows
+      - name: Verify exact failed .20 locale report and corrected color signatures
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
