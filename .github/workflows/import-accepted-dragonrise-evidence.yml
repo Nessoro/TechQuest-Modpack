@@ -59,7 +59,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "$archive"
+          git add -f -- "$archive"
           git commit -m "audit: preserve original accepted .19 DragonRise runtime archive 15308806740 [skip ci]"
           git push origin HEAD:refs/heads/ops/pr-closure-audit
           git rev-parse HEAD
