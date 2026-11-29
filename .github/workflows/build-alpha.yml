@@ -66,6 +66,70 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify exact Touhou Little Maid and Promaid locks
+        run: |
+          python - <<'PY'
+          import hashlib, json, re, urllib.request, zipfile, io
+          from pathlib import Path
+          project, vid = "R0bDWFAW", "tXG1TkGx"
+          filename = "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar"
+          version = "1.5.3-neoforge+mc1.21.1"
+          sides = {"client":"required","server":"required"}
+          path = Path("modlist.json")
+          cfg = json.loads(path.read_text(encoding="utf-8"))
+          assert (cfg["version"], cfg["minecraft"], cfg["loader"], cfg["loader_version"]) == ("0.3.3.20","1.21.1","neoforge","21.1.264")
+          rows = [m for m in cfg["mods"] if m["project"] == "touhou-little-maid"]
+          assert len(rows) == 1 and rows[0]["version_id"] == vid and rows[0]["required"] and rows[0]["environment"] == sides
+          assert not any("doggie" in m["project"].lower() for m in cfg["mods"])
+          pro = next(m for m in cfg["external_mods"] if m["name"] == "Promaid")
+          assert pro["version"] == "1.3.4.1" and pro["required"]
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent":"Nessoro/TechQuest-Modpack (PR 85 pilot)"})
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  return response.read()
+          v = json.loads(get("https://api.modrinth.com/v2/version/" + vid))
+          meta = json.loads(get("https://api.modrinth.com/v2/project/" + project))
+          assert (v["project_id"],v["id"],v["version_number"],v["version_type"]) == (project,vid,version,"release")
+          assert meta["slug"] == "touhou-little-maid"
+          assert "1.21.1" in v["game_versions"] and "neoforge" in v["loaders"]
+          assert (meta["client_side"],meta["server_side"]) == ("required","required")
+          for dep in v["dependencies"]:
+              if dep["dependency_type"] != "required":
+                  continue
+              pid = dep.get("project_id")
+              dvid = dep.get("version_id")
+              if not pid and dvid:
+                  pid = json.loads(get("https://api.modrinth.com/v2/version/" + dvid))["project_id"]
+              existing = cfg["modrinth_lock"].get(pid)
+              assert existing and (not dvid or existing["version_id"] == dvid), ("New or conflicting required dependency; review before adding",dep)
+          files = [f for f in v["files"] if f["filename"] == filename]
+          assert len(files) == 1
+          f = files[0]
+          sha = f["hashes"]["sha512"]
+          assert re.fullmatch("[0-9a-f]{128}",sha)
+          assert f["url"].startswith("https://cdn.modrinth.com/")
+          data = get(f["url"])
+          assert hashlib.sha512(data).hexdigest() == sha
+          with zipfile.ZipFile(io.BytesIO(data)) as jar:
+              assert jar.testzip() is None
+              assert "META-INF/neoforge.mods.toml" in jar.namelist()
+              print(jar.read("META-INF/neoforge.mods.toml").decode("utf-8"))
+          pin = {"title":"Touhou Little Maid","version":version,"version_id":vid,"filename":filename,"sha512":sha,"environment":sides}
+          assert cfg["modrinth_lock"][project] == pin, "Committed lock differs from official metadata"
+          pdata = get(pro["download_url"])
+          assert len(pdata) == pro["file_size"] and hashlib.sha256(pdata).hexdigest() == pro["sha256"]
+          assert hashlib.sha1(pdata).hexdigest() == "1e78a83dc97f4aea250d2264a3c4ede641b5ee29"
+          assert hashlib.sha512(pdata).hexdigest() == "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1"
+          import tomllib
+          with zipfile.ZipFile(io.BytesIO(pdata)) as jar:
+              assert jar.testzip() is None
+              md = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())
+              assert any(m["modId"] == "promaid" and m["version"] == "1.3.4.1" for m in md["mods"])
+              required = [d for d in md["dependencies"]["promaid"] if d["type"] == "required"]
+              assert len(required) == 1 and required[0]["modId"] == "touhou_little_maid" and required[0]["versionRange"] == "[1.5.0,)" and required[0]["side"] == "BOTH"
+          Path("touhou-pilot-lock.json").write_text(json.dumps({project:pin,"promaid":{"filename":pro["file_name"],"sha512":hashlib.sha512(pdata).hexdigest(),"environment":sides}},indent=2)+"\n",encoding="utf-8")
+          print("PR 85 verified original JAR and lock:",json.dumps({project:pin}))
+          PY
       - name: Validate pack builder and server installer
         run: python -m unittest discover -s tests -v
       - name: Inspect official Iskander Rocket metadata
@@ -108,6 +172,25 @@ jobs:
           gradle build --no-daemon --stacktrace
       - name: Assemble client and server mods (temporary; do not redistribute)
         run: python build_pack.py
+      - name: Verify Touhou and Promaid JARs in both profiles and installer manifest
+        run: |
+          python - <<'PY'
+          import hashlib,json,zipfile
+          from pathlib import Path
+          pins=json.loads(Path("touhou-pilot-lock.json").read_text())
+          for pin in pins.values():
+              name=pin["filename"]
+              for side in ("client","server"):
+                  jar=Path("output")/side/"mods"/name
+                  assert hashlib.sha512(jar.read_bytes()).hexdigest()==pin["sha512"]
+              with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as z:
+                  rows=json.loads(z.read("modrinth.index.json"))["files"]
+                  hits=[r for r in rows if r["path"]=="mods/"+name]
+                  assert len(hits)==1 and hits[0]["hashes"]["sha512"]==pin["sha512"] and hits[0]["env"]==pin["environment"]
+                  assert "overrides/mods/"+name not in z.namelist()
+                  assert not any("doggie" in r["path"].lower() or "touhoulittlemaid-1.4.6" in r["path"].lower() for r in rows)
+          print("Verified pilot client/server/installer manifest; gameplay not tested")
+          PY
       - name: Verify Hybrid Warfare JAR and identical client/server/installer payload
         run: |
           python - <<'PY'
@@ -138,7 +221,7 @@ jobs:
               "u6dRKJwZ": ("iv3KiVkE", "jei-1.21.1-neoforge-19.64.0.455.jar"),
               "gF3BGWvG": ("yWmXD7GW", "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar"),
           }
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as archive:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as archive:
               rows = json.loads(archive.read("modrinth.index.json"))["files"]
               for project, (version, filename) in expected.items():
                   lock = cfg["modrinth_lock"][project]
@@ -172,7 +255,7 @@ jobs:
               "yAyrQXJ6": ("991No08g", "fluidic_tanks-1.1.1.jar",
                            {"client":"required","server":"required"}),
           }
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as archive:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as archive:
               index=json.loads(archive.read("modrinth.index.json"))
               for project,(version,filename,sides) in expected.items():
                   lock=cfg["modrinth_lock"][project]
@@ -205,7 +288,7 @@ jobs:
               "8lnmIJH7": ("R7rQFgQh","DimStorage-1.21.1-9.1.1.jar"),
               "a8Jk9kpK": ("exl6hgWJ","EdivadLib-1.21-3.0.0.jar"),
           }
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as archive:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as archive:
               rows=json.loads(archive.read("modrinth.index.json"))["files"]
               for project,(vid,filename) in expected.items():
                   lock=cfg["modrinth_lock"][project]
@@ -250,7 +333,7 @@ jobs:
               assert hashlib.sha512(jar.read_bytes()).hexdigest() == sha, jar
               with zipfile.ZipFile(jar) as zf:
                   assert zf.testzip() is None, jar
-          with zipfile.ZipFile('output/TechQuest_0.3.3.19.mrpack') as zf:
+          with zipfile.ZipFile('output/TechQuest_0.3.3.20.mrpack') as zf:
               assert zf.testzip() is None
               rows = json.loads(zf.read('modrinth.index.json'))['files']
               matches = [row for row in rows if row['path'] == 'mods/' + name]
@@ -290,7 +373,7 @@ jobs:
               assert hashlib.sha512(jar.read_bytes()).hexdigest() == sha, jar
               with zipfile.ZipFile(jar) as zf:
                   assert zf.testzip() is None, jar
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as zf:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as zf:
               assert zf.testzip() is None
               records = json.loads(zf.read("modrinth.index.json"))["files"]
               matches = [r for r in records if r["path"] == "mods/" + filename]
@@ -332,7 +415,7 @@ jobs:
                   assert zf.testzip() is None
                   assert "META-INF/neoforge.mods.toml" in zf.namelist()
               print("BetterBlockZ verified:",side,len(data),sha)
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as zf:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as zf:
               assert zf.testzip() is None
               records=json.loads(zf.read("modrinth.index.json"))["files"]
               rows=[r for r in records if r["path"]=="mods/"+name]
@@ -365,7 +448,7 @@ jobs:
               label = (meta.get("title", "") + " " + meta.get("filename", "")).lower()
               assert not any(name in label for name in excluded_names), label
 
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as archive:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as archive:
               assert archive.testzip() is None, "damaged mrpack ZIP"
               index = json.loads(archive.read("modrinth.index.json"))
               files = {row["path"]: row for row in index["files"]}
@@ -433,7 +516,7 @@ jobs:
               assert hashlib.sha512(jar.read_bytes()).hexdigest() == lock["sha512"], jar
               with zipfile.ZipFile(jar) as archive:
                   assert archive.testzip() is None, (side, "corrupted jar")
-          with zipfile.ZipFile("output/TechQuest_0.3.3.19.mrpack") as archive:
+          with zipfile.ZipFile("output/TechQuest_0.3.3.20.mrpack") as archive:
               assert archive.testzip() is None
               index = json.loads(archive.read("modrinth.index.json"))
               path = "mods/" + lock["filename"]
@@ -466,7 +549,7 @@ jobs:
 
           1. Install Java 21 (64-bit) and Python 3.9+.
           2. In this extracted folder, run:
-               python scripts/install_server.py --pack TechQuest_0.3.3.19.mrpack --target server
+               python scripts/install_server.py --pack TechQuest_0.3.3.20.mrpack --target server
           3. Industrial Craft 2: Nostalgia is included automatically in TechQuest.mrpack
              as a pinned GitHub download with SHA-512/SHA-1 verification.
              You do NOT need to add its JAR manually. The same mod goes to client/server.
@@ -485,7 +568,7 @@ jobs:
               z.write("build_pack.py")
               z.write("scripts/guide_assets.py")
               z.write("scripts/boss_checklist.py")
-              z.write(out/"TechQuest_0.3.3.19.mrpack",arcname="TechQuest_0.3.3.19.mrpack")
+              z.write(out/"TechQuest_0.3.3.20.mrpack",arcname="TechQuest_0.3.3.20.mrpack")
               z.writestr("SERVER_INSTALL_README.txt",readme)
           print("Created",p,p.stat().st_size,"bytes")
           PY
@@ -496,15 +579,15 @@ jobs:
           from pathlib import Path
           import zipfile
           out=Path("output")
-          readme="""TECHQUEST 0.3.3.19 — Minecraft Official Launcher
+          readme="""TECHQUEST 0.3.3.20 — Minecraft Official Launcher
 
-          Non-technical Windows players should use TechQuest_0.3.3.19.exe GUI
+          Non-technical Windows players should use TechQuest_0.3.3.20.exe GUI
           from the Windows GUI artifact instead. This ZIP is an optional
           backup for developers using Python, not needed by ordinary players.
 
           Needs Minecraft Java 1.21.1, NeoForge 21.1.264, Java 21.
           From this folder:
-            python scripts/install_client.py --pack TechQuest_0.3.3.19.mrpack --game-dir C:\\Minecraft\\TechQuestOptimized
+            python scripts/install_client.py --pack TechQuest_0.3.3.20.mrpack --game-dir C:\\Minecraft\\TechQuestOptimized
 
           Then set Official Minecraft Launcher -> NeoForge -> Game Directory
           to the same dedicated game folder. Never mix with vanilla/Fabric mods.
@@ -519,7 +602,7 @@ jobs:
               z.write("build_pack.py")
               z.write("scripts/guide_assets.py")
               z.write("scripts/boss_checklist.py")
-              z.write(out/"TechQuest_0.3.3.19.mrpack",arcname="TechQuest_0.3.3.19.mrpack")
+              z.write(out/"TechQuest_0.3.3.20.mrpack",arcname="TechQuest_0.3.3.20.mrpack")
               z.writestr("OFFICIAL_LAUNCHER_INSTALL.txt", readme)
           PY
       - name: Test both extracted bootstrap archives in isolation
@@ -543,6 +626,15 @@ jobs:
                                  cwd=root, env=env, check=True)
                   assert not target.exists(), "Dry-run modified the installation directory"
           PY
+      - name: Stage Touhou pilot lock alongside pack artifacts
+        if: always()
+        shell: bash
+        run: |
+          # Keep every uploaded path under output/ so the ZIP root remains flat.
+          if [ -f touhou-pilot-lock.json ]; then
+            mkdir -p output
+            cp touhou-pilot-lock.json output/touhou-pilot-lock.json
+          fi
       - name: Publish downloadable manifests and bootstrap
         if: always()
         uses: actions/upload-artifact@v4
@@ -553,6 +645,7 @@ jobs:
             output/TechQuest_Server_Bootstrap.zip
             output/TechQuest_Client_Bootstrap.zip
             output/versions-lock.json
+            output/touhou-pilot-lock.json
             output/BUILD_STATUS.json
             output/micro3-package-audit.json
             output/jar-metadata-audit.json
@@ -608,7 +701,7 @@ jobs:
           name: TechQuest-1.21.1-alpha-build
           path: candidate-pack
       - name: Reconstruct exact pinned client (no optional third-party JAR redistribution)
-        run: python scripts/install_client.py --pack candidate-pack/TechQuest_0.3.3.19.mrpack --game-dir locale-client
+        run: python scripts/install_client.py --pack candidate-pack/TechQuest_0.3.3.20.mrpack --game-dir locale-client
       - name: Require complete Russian locale keys and formatter signatures
         run: python scripts/audit_localizations.py --mods locale-client/mods --output locale-report.json --require-complete
       - name: Show actionable coverage and formatter discrepancies
@@ -633,7 +726,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: TechQuest-0.3.3.19-localization-audit
+          name: TechQuest-0.3.3.20-localization-audit
           path: locale-report.json
           if-no-files-found: error
           retention-days: 30
@@ -661,7 +754,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force windows-installer/assets | Out-Null
-          Copy-Item client-packages/TechQuest_0.3.3.19.mrpack windows-installer/assets/TechQuest_Optimized.mrpack
+          Copy-Item client-packages/TechQuest_0.3.3.20.mrpack windows-installer/assets/TechQuest_Optimized.mrpack
           Add-Type -AssemblyName System.IO.Compression
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::OpenRead("$PWD/windows-installer/assets/TechQuest_Optimized.mrpack")
@@ -681,7 +774,7 @@ jobs:
               if(-not ($paths | Where-Object { $_ -match $mustHave })) { throw "Missing required mod: $mustHave" }
             }
             if($paths | Where-Object { $_ -match '^mods/iris-' }) { throw 'Optimized pack contains Iris unexpectedly' }
-            if($index.versionId -ne '0.3.3.19') { throw "Unexpected version $($index.versionId)" }
+            if($index.versionId -ne '0.3.3.20') { throw "Unexpected version $($index.versionId)" }
             if(-not ($zip.Entries | Where-Object FullName -EQ 'overrides/TECHQUEST_DEFAULT_OPTIONS.txt')) { throw 'Missing new-profile video settings template' }
             if($zip.Entries | Where-Object FullName -EQ 'overrides/options.txt') { throw 'Pack must not overwrite player options.txt' }
             foreach ($required in @(
@@ -701,12 +794,12 @@ jobs:
           dotnet publish windows-installer/TechQuestInstaller.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=false --output dist
           if($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
           if(-not (Test-Path dist/TechQuestInstaller.exe)) { throw 'Missing GUI executable' }
-          Move-Item dist/TechQuestInstaller.exe dist/TechQuest_0.3.3.19.exe
-          Get-Item dist/TechQuest_0.3.3.19.exe | Select-Object Name,Length
+          Move-Item dist/TechQuestInstaller.exe dist/TechQuest_0.3.3.20.exe
+          Get-Item dist/TechQuest_0.3.3.20.exe | Select-Object Name,Length
       - name: Smoke-test compiled GUI EXE and optimized pack
         shell: pwsh
         run: |
-          $exe = (Resolve-Path dist/TechQuest_0.3.3.19.exe).Path
+          $exe = (Resolve-Path dist/TechQuest_0.3.3.20.exe).Path
           $run = Start-Process -FilePath $exe -ArgumentList '--self-test' -Wait -PassThru
           if($run.ExitCode -ne 0) { throw "GUI packaged resource self-test failed: $($run.ExitCode)" }
           Write-Host "Native installer unified optimized manifest verified"
@@ -715,9 +808,9 @@ jobs:
         env:
           TECHQUEST_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          $exe = Get-Item dist/TechQuest_0.3.3.19.exe
+          $exe = Get-Item dist/TechQuest_0.3.3.20.exe
           @{
-            version = '0.3.3.19'
+            version = '0.3.3.20'
             commit = $env:TECHQUEST_SOURCE_SHA
             run_id = $env:GITHUB_RUN_ID
             run_attempt = $env:GITHUB_RUN_ATTEMPT
@@ -727,9 +820,9 @@ jobs:
       - name: Upload one-click graphical installer
         uses: actions/upload-artifact@v4
         with:
-          name: TechQuest_0.3.3.19
+          name: TechQuest_0.3.3.20
           path: |
-            dist/TechQuest_0.3.3.19.exe
+            dist/TechQuest_0.3.3.20.exe
             dist/BUILD_IDENTITY.json
           if-no-files-found: error
           retention-days: 30
@@ -758,15 +851,15 @@ jobs:
       - name: Download exact published Windows GUI EXE from this build
         uses: actions/download-artifact@v4
         with:
-          name: TechQuest_0.3.3.19
+          name: TechQuest_0.3.3.20
           path: security-work/installer
       - name: Verify source, JAR integrity and every checksum
         run: |
           python scripts/security_audit.py \
-            --pack security-work/manifests/TechQuest_0.3.3.19.mrpack \
+            --pack security-work/manifests/TechQuest_0.3.3.20.mrpack \
             --mods-dir security-work/mods --reports security-work/reports
-          test -s security-work/installer/TechQuest_0.3.3.19.exe
-          sha256sum security-work/installer/TechQuest_0.3.3.19.exe | tee security-work/reports/windows-installer-sha256.txt
+          test -s security-work/installer/TechQuest_0.3.3.20.exe
+          sha256sum security-work/installer/TechQuest_0.3.3.20.exe | tee security-work/reports/windows-installer-sha256.txt
       - name: Install ClamAV antivirus and update signatures
         run: |
           sudo apt-get update -qq
@@ -782,7 +875,7 @@ jobs:
           clamscan --recursive --infected \
             --max-filesize=512M --max-scansize=2048M --max-recursion=20 \
             --max-files=10000 --log=security-work/reports/clamav-results.txt \
-            security-work/mods security-work/installer/TechQuest_0.3.3.19.exe
+            security-work/mods security-work/installer/TechQuest_0.3.3.20.exe
           code=$?
           set -e
           printf 'ClamAV exit code: %s\n' "$code" | tee security-work/reports/clamav-exit-code.txt
@@ -843,7 +936,7 @@ jobs:
       - name: Download the exact security-approved Windows installer
         uses: actions/download-artifact@v4
         with:
-          name: TechQuest_0.3.3.19
+          name: TechQuest_0.3.3.20
           path: public
       - name: Download the exact verified modpack manifest
         uses: actions/download-artifact@v4
@@ -862,10 +955,10 @@ jobs:
             echo "Skipping outdated candidate $GITHUB_SHA; branch moved to $CURRENT" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          test -s public/TechQuest_0.3.3.19.exe
-          test -s public/pack/TechQuest_0.3.3.19.mrpack
-          cp public/pack/TechQuest_0.3.3.19.mrpack public/TechQuest_0.3.3.19.mrpack
-          sha256sum public/TechQuest_0.3.3.19.exe public/TechQuest_0.3.3.19.mrpack > public/SHA256SUMS.txt
+          test -s public/TechQuest_0.3.3.20.exe
+          test -s public/pack/TechQuest_0.3.3.20.mrpack
+          cp public/pack/TechQuest_0.3.3.20.mrpack public/TechQuest_0.3.3.20.mrpack
+          sha256sum public/TechQuest_0.3.3.20.exe public/TechQuest_0.3.3.20.mrpack > public/SHA256SUMS.txt
           cat > public/NOTES.md <<EOF
           # TechQuest 0.3.3-micro2 preview
 
@@ -886,9 +979,9 @@ jobs:
           EOF
           TAG="v0.3.3-micro2-preview"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload "$TAG" public/TechQuest_0.3.3.19.exe public/TechQuest_0.3.3.19.mrpack public/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" public/TechQuest_0.3.3.20.exe public/TechQuest_0.3.3.20.mrpack public/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --title "TechQuest 0.3.3-micro2 (preview)" --notes-file public/NOTES.md --prerelease --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" public/TechQuest_0.3.3.19.exe public/TechQuest_0.3.3.19.mrpack public/SHA256SUMS.txt --target "$GITHUB_SHA" --title "TechQuest 0.3.3-micro2 (preview)" --notes-file public/NOTES.md --prerelease --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG" public/TechQuest_0.3.3.20.exe public/TechQuest_0.3.3.20.mrpack public/SHA256SUMS.txt --target "$GITHUB_SHA" --title "TechQuest 0.3.3-micro2 (preview)" --notes-file public/NOTES.md --prerelease --repo "$GITHUB_REPOSITORY"
           fi
-          echo "Public download (no account): https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/TechQuest_0.3.3.19.exe" >> "$GITHUB_STEP_SUMMARY"
+          echo "Public download (no account): https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/TechQuest_0.3.3.20.exe" >> "$GITHUB_STEP_SUMMARY"

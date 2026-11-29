@@ -1,4 +1,4 @@
-"""Guard the isolated candidate against accidental mod/pin drift."""
+"""Guard the reconciled .20 candidate against accidental mod/pin drift."""
 import hashlib
 import json
 import unittest
@@ -7,14 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 class DragonRiseCandidateBaselineTests(unittest.TestCase):
-    def test_baseline_manifest_unchanged_except_identity(self):
+    def test_exact_approved_reconciled_manifest(self):
         path = ROOT / "modlist.json"
         raw = path.read_bytes()
         cfg = json.loads(raw)
-        self.assertEqual(cfg["version"], "0.3.3.19")
-        self.assertEqual(raw.count(b"0.3.3.19"), 2)
-        old = raw.replace(b"0.3.3.19", b"0.3.3.13")
-        self.assertEqual(hashlib.sha1(b"blob " + str(len(old)).encode() + b"\0" + old).hexdigest(), "420f410cedcb9b6b5188839e144ae20a9a874d51")
+        self.assertEqual(cfg["version"], "0.3.3.20")
+        self.assertEqual(raw.count(b"0.3.3.20"), 2)
+        self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(), "25db6d0649e90bcf5bdd7c1a971a3eba92ca8715")
 
     def test_optional_dragonrise_unchanged(self):
         cfg = json.loads((ROOT / "modlist.json").read_text(encoding="utf-8"))

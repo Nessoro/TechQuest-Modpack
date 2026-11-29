@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "accepted_source_sha": "55c0a4e9af607df2e11bac4791210579957bbfd7",
+  "recipe_fingerprint": "fecc257cbecbb3b93b12e7f4a068367407dd4870ce45a0a7d91bbf3f0ff63b10",
+  "review": {
+    "result": "pass",
+    "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/84#issuecomment-7257091477",
+    "scope": "Owner final 6/6 for reported .19 SHA; earlier representative .14 gameplay accepted; exact installed artifact digest not separately supplied."
+  },
+  "checks": {
+    "client_with_dragonrise": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340 ; https://github.com/Nessoro/TechQuest-Modpack/pull/84#issuecomment-7257091477",
+      "scope": "Owner .14 launch/new/existing world/rejoin; .19 DragonRise retained and existing worlds load."
+    },
+    "workstation_and_jei": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340 ; https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46257927345/artifacts/15308806740",
+      "scope": "Owner .14 JEI, correct workstations, resources consumed; actual .19 server execution for every recipe, not a JEI automation claim."
+    },
+    "survival_each_tier": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340",
+      "scope": "Owner representative survival crafting at each of five tiers, not individual survival progression for every recipe."
+    },
+    "vehicle_deployment": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340",
+      "scope": "Owner land, air, sea deployment and operation."
+    },
+    "ammunition_and_repair": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340",
+      "scope": "Owner ammunition and repair."
+    },
+    "generator_fuel_and_retrieval": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340",
+      "scope": "Owner generator fuel and energy retrieval."
+    },
+    "multiplayer_synchronization": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340 ; https://github.com/Nessoro/TechQuest-Modpack/pull/84#issuecomment-7257091477",
+      "scope": "Owner .14 synchronization/persistence and .19 multiplayer."
+    },
+    "existing_world": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/84#issuecomment-7257091477 ; https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46257927345/artifacts/15308806740",
+      "scope": "Owner existing world load and actual server world upgrade/restart."
+    },
+    "optional_absence": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340 ; https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46257927345/artifacts/15308806740",
+      "scope": "Owner optional absence and server absent 0/196."
+    },
+    "client_server_packaging": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/83#issuecomment-7248722340 ; https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46257931640",
+      "scope": "Owner matching versions and exact .19 successful pack hashes/EXE."
+    },
+    "windows_installer_update": {
+      "result": "pass",
+      "evidence": "https://github.com/Nessoro/TechQuest-Modpack/pull/84#issuecomment-7257091477 ; https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46257931640 ; https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46257927208",
+      "scope": "Owner update retention, settings and world confirmed; Windows EXE update self-test and actual client relaunch. Owner did not separately identify installer digest or exact update tool."
+    }
+  },
+  "owner_checks": [
+    "DragonRise retained after update",
+    "Personalized key bindings retained",
+    "Graphics and sound settings retained",
+    "Russian localization renders correctly",
+    "Existing world loads",
+    "Multiplayer works"
+  ],
+  "per_recipe_scope": "Actual recipe path with supplied inputs, output components/count, missing input rejected, SBW resource consumption; not a claim of individual survival resource acquisition.",
+  "full_distribution_scope": "Authorized automatic DragonRise delivery remains separate; no publication authorized."
+}

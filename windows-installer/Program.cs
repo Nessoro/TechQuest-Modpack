@@ -27,7 +27,7 @@ internal static class Program
 internal sealed class InstallerForm : Form
 {
     private const string NeoForgeVersion = "21.1.264";
-    private const string PackVersion = "0.3.3.19";
+    private const string PackVersion = "0.3.3.20";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     private readonly TextBox location = new() { Width = 540 };
@@ -388,6 +388,35 @@ internal sealed class InstallerForm : Form
                 File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != personalOptions) return 23;
             if (!MatchesOriginalHash(originalDragon, dragonPin) ||
                 !MatchesOriginalHash(Path.Combine(updateProbe, ".techquest-previous-mods", DragonRiseName), dragonPin)) return 47;
+            // Legacy leftover rotation: preserve it without touching either
+            // current mods or previous backup. A subsequent swap must work.
+            string interrupted = Path.Combine(updateProbe, ".techquest-backup-rotation");
+            string recovered = Path.Combine(updateProbe, ".techquest-recovered-backup");
+            Directory.CreateDirectory(interrupted);
+            File.WriteAllText(Path.Combine(interrupted, "retained.jar"), "retained");
+            PreserveInterruptedRotation(updateProbe);
+            if (Directory.Exists(interrupted) ||
+                File.ReadAllText(Path.Combine(recovered, "retained.jar")) != "retained" ||
+                !File.Exists(Path.Combine(updateProbe, "mods", "newer.jar")) ||
+                !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "fresh.jar"))) return 29;
+            ActivateStagedMods(updateProbe, staged, () => { });
+            if (!File.Exists(Path.Combine(updateProbe, "mods", "failed.jar")) ||
+                !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "newer.jar")) ||
+                !File.Exists(Path.Combine(recovered, "retained.jar")) ||
+                File.ReadAllText(Path.Combine(updateProbe, "saves", "world1", "level.dat")) != "world") return 30;
+            // A second orphan must not overwrite the recovered copy.
+            Directory.CreateDirectory(interrupted);
+            File.WriteAllText(Path.Combine(interrupted, "second.jar"), "second");
+            try { PreserveInterruptedRotation(updateProbe); return 31; }
+            catch (IOException) { }
+            if (!File.Exists(Path.Combine(interrupted, "second.jar")) ||
+                !File.Exists(Path.Combine(recovered, "retained.jar"))) return 32;
+            // Ambiguous layout: no active mods, never move or discard backups.
+            Directory.Move(Path.Combine(updateProbe, "mods"), Path.Combine(updateProbe, "saved-active"));
+            try { PreserveInterruptedRotation(updateProbe); return 33; }
+            catch (IOException) { }
+            if (!File.Exists(Path.Combine(interrupted, "second.jar")) ||
+                !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "newer.jar"))) return 34;
             // Caching is only allowed after checking BOTH file size and SHA;
             // stale or tampered JARs are never reused.
             byte[] sample = Encoding.UTF8.GetBytes("verified-existing-jar");
@@ -458,6 +487,10 @@ internal sealed class InstallerForm : Form
                    (url.AbsolutePath == "/releases/dev/ftb/mods/ftb-library-neoforge/2101.1.39/ftb-library-neoforge-2101.1.39.jar" ||
                     url.AbsolutePath == "/releases/dev/ftb/mods/ftb-ultimine-neoforge/2101.1.15/ftb-ultimine-neoforge-2101.1.15.jar") &&
                    string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment)) &&
+                 !(url.Host == "mediafilez.forgecdn.net" &&
+                   name == "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" &&
+                   url.AbsolutePath == "/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" &&
+                   string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment)) &&
                  !(url.Host == "github.com" &&
                    url.AbsolutePath == "/zentixua/incoming/releases/download/v3.10.4/incoming-3.10.4.jar" &&
                    string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment))))
@@ -465,6 +498,8 @@ internal sealed class InstallerForm : Form
             var hashes = file.GetProperty("hashes");
             string? sha512 = hashes.TryGetProperty("sha512", out var h512) ? h512.GetString() : null;
             string? sha1 = hashes.TryGetProperty("sha1", out var h1) ? h1.GetString() : null;
+            if (url.Host == "mediafilez.forgecdn.net" && (sha512 != "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1" || sha1 != "1e78a83dc97f4aea250d2264a3c4ede641b5ee29"))
+                throw new InvalidDataException("Promaid: неверная контрольная сумма");
             if (sha512 is null && sha1 is null)
                 throw new InvalidDataException("Нет контрольной суммы для " + name);
             long size = file.TryGetProperty("fileSize", out var sizeValue) ? sizeValue.GetInt64() : 0;
@@ -743,6 +778,29 @@ internal sealed class InstallerForm : Form
                File.Exists(Path.Combine(target, "TECHQUEST_OPTIMIZED.txt"));
     }
 
+    // A legacy interrupted rotation has no journal. Never infer that it is
+    // obsolete or delete it. Only park it with consent, when two independent
+    // nonempty mod sets still exist. Bound recovery to a single extra directory.
+    private static void PreserveInterruptedRotation(string target)
+    {
+        string current = Path.Combine(target, "mods");
+        string previous = Path.Combine(target, ".techquest-previous-mods");
+        string rotation = Path.Combine(target, ".techquest-backup-rotation");
+        string recovered = Path.Combine(target, ".techquest-recovered-backup");
+        if (!Directory.Exists(rotation) && !File.Exists(rotation)) return;
+        if (!IsManagedProfile(target) || !Directory.Exists(rotation) ||
+            !Directory.Exists(current) || !Directory.EnumerateFileSystemEntries(current).Any() ||
+            !Directory.Exists(previous) || !Directory.EnumerateFileSystemEntries(previous).Any())
+            throw new IOException("Нельзя автоматически восстановить резервную копию. Сохраните все папки mods и резервных копий; требуется ручная проверка.");
+        foreach (string dir in new[] { target, current, previous, rotation })
+            if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Автоматическое восстановление через ссылку на каталог запрещено: " + dir);
+        if (Directory.Exists(recovered) || File.Exists(recovered))
+            throw new IOException("Уже имеется сохранённая резервная копия: " + recovered +
+                ". Переместите её в безопасное место перед повторной попыткой. Ничего не удаляйте.");
+        Directory.Move(rotation, recovered);
+    }
+
     private const string DragonRiseName = "dragonrise_reforge-1.5.1-release.jar";
     private const string DragonRiseSha256 = "80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9";
     private const string DragonRiseSbwSha256 = "c06b4da8258adbc7d623c5c8e36ffc642c28831ddf6c9aa9c05c10dd18997490";
@@ -962,6 +1020,24 @@ internal sealed class InstallerForm : Form
                 "Перед обновлением закройте Minecraft и сделайте копию важного мира.",
                 "Обновление TechQuest", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 != DialogResult.Yes) return;
+
+        string interrupted = Path.Combine(target, ".techquest-backup-rotation");
+        if (Directory.Exists(interrupted) || File.Exists(interrupted))
+        {
+            if (MessageBox.Show(this,
+                    "Обнаружена незавершённая замена резервной копии.\n\n" +
+                    "Если текущие и предыдущие моды сохранены, установщик переместит оставшуюся копию в .techquest-recovered-backup без удаления.\n" +
+                    "Закройте Minecraft и Launcher, сохраните важные миры. Продолжить?",
+                    "Восстановление обновления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try { PreserveInterruptedRotation(target); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Восстановление обновления",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+        }
 
         cancellation = new CancellationTokenSource();
         SetBusy(true, true);

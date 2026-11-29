@@ -58,3 +58,6 @@ test record. Use the CHECKS set in scripts/dragonrise_acceptance.py and every
 recipe ID in the generated expected.json; a representative tier smoke alone
 cannot establish full obtainability. The submitted evidence requires human review.
 No acceptance file is supplied because no real gameplay or server test has yet run.
+
+## Accepted .19 evidence and scope
+The exact original server report archive from 46257927345 is now recorded with the owner's final six checks and prior representative gameplay. The existing complete gate requires every recipe to have positive actual evidence; the importer derives each reference from validated real execution, rather than repeating a representative tier report or inventing a per-recipe manual survival test. 193 SBW assembly paths and three vanilla crafting paths executed using supplied inputs; negative tests and outputs verified. Individual survival resource acquisition is not claimed. The original checklist, exact recipe fingerprint and static ingredient checks remain required. New composition (.20 includes #85) requires fresh exact-head automated integration checks. Authorized automatic DragonRise delivery remains separate, and no publication is authorized.

@@ -1,5 +1,6 @@
 import json
 import tempfile
+import shutil
 import unittest
 from pathlib import Path
 from scripts.dragonrise_acceptance import CHECKS, current_acceptance, validate_acceptance
@@ -13,11 +14,34 @@ class DragonRiseAcceptanceTests(unittest.TestCase):
         self.assertEqual(recipes["techquest:dragonrise/item/generator_deployer"]["ingredients"]["superbwarfare:steel_block"], 4)
 
     def test_imported_original_historical_server_archive(self):
-        result = current_acceptance(Path(__file__).resolve().parents[1] / "compat/dragonrise_runtime_evidence")
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(__file__).resolve().parents[1] / "compat/dragonrise_runtime_evidence"
+            shutil.copyfile(source / "historical-46195690602.zip", Path(tmp) / "historical-46195690602.zip")
+            result = current_acceptance(Path(tmp))
         self.assertTrue(result["server_decode_verified"])
         self.assertFalse(result["runtime_verified"])
         self.assertIsNone(result["obtainable_coverage_percent"])
         self.assertEqual(result["server_evidence_source"]["run_id"], 46195690602)
+
+    def test_genuine_accepted_execution_and_owner_scope(self):
+        source = Path(__file__).resolve().parents[1] / "compat/dragonrise_runtime_evidence"
+        result = current_acceptance(source)
+        self.assertTrue(result["server_decode_verified"])
+        self.assertTrue(result["runtime_verified"])
+        self.assertEqual(result["craft_execution_verified_count"], 196)
+        self.assertEqual(result["obtainable_coverage_percent"], 100.0)
+        self.assertEqual(result["owner_acceptance_checks"], 6)
+        self.assertFalse(result["individual_survival_progression_verified"])
+        self.assertFalse(result["distribution_authorized"])
+        self.assertEqual(result["server_evidence_source"]["source_sha"], "55c0a4e9af607df2e11bac4791210579957bbfd7")
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            shutil.copyfile(source / "accepted-46257927345.zip", target / "accepted-46257927345.zip")
+            shutil.copyfile(source / "owner-acceptance-03319.json", target / "owner-acceptance-03319.json")
+            with (target / "owner-acceptance-03319.json").open("a") as stream:
+                stream.write(" ")
+            with self.assertRaisesRegex(ValueError, "owner evidence digest"):
+                current_acceptance(target)
 
     def test_no_evidence_is_not_success(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -33,7 +33,7 @@ class BetterBlockZTests(unittest.TestCase):
     def test_expected_platform_and_preserved_mods(self):
         self.assertEqual(("1.21.1", "neoforge", "21.1.264"),
                          (self.cfg["minecraft"], self.cfg["loader"], self.cfg["loader_version"]))
-        self.assertEqual(84, len(self.mods))
+        self.assertEqual(85, len(self.mods))
         for slug in ("create", "mekanism", "oritech", "ae2", "refined-storage",
                      "interdimensional-wireless-transmitter", "refined-storage-quartz-arsenal"):
             self.assertEqual(1, sum(m["project"] == slug for m in self.mods), slug)
