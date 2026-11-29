@@ -14,3 +14,9 @@ Preserve `BossTrackingRangeMixin` version 0.3.3.6 with correct `EntityType.getKe
 - Windows EXE resource `--self-test`, client to menu and hash+security audits succeed on final SHA.
 - Real world tests: spawn Ender Guardian and Ender Golem; compare `Health` before/after GBU-57 on bedrock and stone at 20 and 100 blocks, controlling regen. Repeat Legendary Monsters, two-phase Cataclysm fights and special-rule bosses outside/inside legitimate attack windows, zombie control and dedicated server. Check logs for Mixin incompatibility, attack geometry, and TPS.
 - Keep draft; no automatic merge or release. A menu smoke is not proof that the bomb really kills in a loaded world.
+
+## Boss compatibility forward-port from accepted 0.3.3.21
+
+Use main `58da0363e6d366d13fcb23d21517ff87a0a71a03` as the baseline. Add only the exact `legendary_monsters:the_obliterator` tracking floor and the Netherite Monstrosity bridge to the existing boss compatibility set. Validate the body guard, phase-4 multipart cap and range, head multiplier and partial Incoming damage against Cataclysm `PsPYpoCC`. Link `getAttackState()` through its declaring class `Internal_Animation_Monster`. The original annotated declaration on `IABoss_monster` failed during 0.3.3.11 client startup.
+
+Run `scripts/audit_boss_targets.py` on the built client and server and run the opt-in `exercise_boss_compat` server workflow with explicit Minecraft EULA consent. Record server results alongside the client menu, Windows, pack and security results. Observe the Ender Guardian death animation without modifying it. Use PR #82 for successor acceptance and closure evidence.

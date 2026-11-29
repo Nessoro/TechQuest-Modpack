@@ -12,6 +12,7 @@
   "mixins": [
     "BossTrackingRangeMixin",
     "IncomingLethalCapMixin",
+    "IncomingMonstrosityMixin",
     "IncomingLegendaryBossMixin",
     "IncomingLegendaryMiniBossMixin"
   ]

@@ -23,7 +23,7 @@ BOSSES = {
 }
 
 class BossTrackingTests(unittest.TestCase):
-    def test_mixin_is_shared_and_only_cataclysm_bosses(self):
+    def test_mixin_is_shared_and_selective(self):
         config = json.loads((ROOT / "compat/techquest-compat/techquest-compat.mixins.json").read_text())
         self.assertIn("BossTrackingRangeMixin", config["mixins"])
         self.assertIn("BetterZoomEarlyTickMixin", config["client"])
@@ -32,6 +32,7 @@ class BossTrackingTests(unittest.TestCase):
         self.assertIn("EntityType.getKey(type)", source)
         self.assertNotIn("BuiltInRegistries", source)
         self.assertIn('!"cataclysm".equals(id.getNamespace())', source)
+        self.assertIn('"legendary_monsters".equals(id.getNamespace()) && "the_obliterator".equals(id.getPath())', source)
         self.assertIn("TECHQUEST_BOSS_TRACKING_CHUNKS = 14", source)
         import re
         self.assertEqual(set(re.findall(r'"([a-z_]+)"\s*(?:,|->)', source)) & BOSSES, BOSSES)
@@ -44,7 +45,7 @@ class BossTrackingTests(unittest.TestCase):
         if not javac:
             self.skipTest("JDK 21 not installed; CI installs Temurin 21")
         stubs = sorted(STUBS.rglob("*.java"))
-        self.assertEqual(12, len(stubs))
+        self.assertEqual(13, len(stubs))
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([javac, "--release", "21", "-d", tmp,
                             *(str(path) for path in stubs), str(SOURCE)],

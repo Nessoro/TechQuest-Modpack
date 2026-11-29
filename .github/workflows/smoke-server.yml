@@ -7,6 +7,10 @@ on:
         type: boolean
         required: true
         default: false
+      exercise_boss_compat:
+        description: 'Exercise boss compatibility in a disposable flat world'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -36,6 +40,10 @@ jobs:
         run: |
           python build_pack.py
           test -s output/server/mods/industrial-craft-2-nostalgia-21.1.0-local.26.jar
+      - name: Compile test-only boss probe
+        if: ${{ inputs.exercise_boss_compat }}
+        working-directory: tests/runtime-boss-probe
+        run: gradle build --no-daemon --stacktrace
       - name: Install official NeoForge 21.1.264
         shell: bash
         run: |
@@ -54,8 +62,16 @@ jobs:
           java -jar installer.jar --installServer
           echo '-Xms2G' >> user_jvm_args.txt
           echo '-Xmx5G' >> user_jvm_args.txt
+      - name: Prepare isolated boss world
+        if: ${{ inputs.exercise_boss_compat }}
+        run: |
+          cp tests/runtime-boss-probe/build/libs/*.jar smoke/mods/
+          sed -i '/^server-ip=/d; /^level-type=/d; /^level-name=/d' smoke/server.properties
+          printf '\nserver-ip=127.0.0.1\nlevel-type=minecraft:flat\nlevel-name=boss-test\n' >> smoke/server.properties
       - name: Boot and check logs (temporary test server)
         shell: bash
+        env:
+          EXERCISE_BOSS_COMPAT: ${{ inputs.exercise_boss_compat }}
         run: |
           set -euo pipefail
           cd smoke
@@ -64,7 +80,8 @@ jobs:
           pid=$!
           ready=0
           for i in $(seq 1 150); do
-            if grep -Eq 'Done \(.*\)! For help' startup.log; then
+            if grep -Eq 'Done \(.*\)! For help' startup.log &&
+                { [ "$EXERCISE_BOSS_COMPAT" != true ] || grep -Fq 'TechQuest boss probe PASS' startup.log; }; then
               ready=1
               break
             fi
@@ -97,7 +114,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   dragonrise-recipes:
-    if: ${{ inputs.accept_minecraft_eula == true }}
+    if: ${{ inputs.accept_minecraft_eula == true && !inputs.exercise_boss_compat }}
     uses: ./.github/workflows/dragonrise-runtime.yml
     with:
       accept_minecraft_eula: true

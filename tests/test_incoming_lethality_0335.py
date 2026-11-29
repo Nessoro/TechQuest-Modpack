@@ -127,12 +127,13 @@ class IncomingLethalityTests(unittest.TestCase):
             harness=dest/"IncomingLethalHarness.java"
             harness.write_text(HARNESS)
             sources=sorted(STUBS.rglob("*.java"))
-            self.assertEqual(len(sources),12)
+            self.assertEqual(len(sources),13)
             extra = sorted((SOURCE.parent).glob("IncomingLegendary*Mixin.java"))
             self.assertEqual(len(extra), 2)
+            monstrosity = SOURCE.parent / "IncomingMonstrosityMixin.java"
             subprocess.run([javac,"--release","21","-g:none","-d",tmp,
                             *(str(p) for p in sources),str(SOURCE),
-                            *(str(path) for path in extra),str(harness)],
+                            *(str(path) for path in extra),str(monstrosity),str(harness)],
                            check=True,capture_output=True,text=True)
             compiled=dest/CLASS
             with zipfile.ZipFile(io.BytesIO(build_pack.compatibility_jar())) as z:
@@ -140,6 +141,12 @@ class IncomingLethalityTests(unittest.TestCase):
                 for stem in ("IncomingLegendaryBossMixin", "IncomingLegendaryMiniBossMixin"):
                     other = "techquest/compat/mixin/" + stem + ".class"
                     self.assertEqual((dest / other).read_bytes(), z.read(other))
+                new_class = "techquest/compat/mixin/IncomingMonstrosityMixin.class"
+                self.assertEqual((dest / new_class).read_bytes(), z.read(new_class))
+                self.assertFalse(any(name.startswith("com/github/L_Ender/") for name in z.namelist()))
+            bridge = subprocess.check_output([javap, "-p", "-c", str(dest / new_class)], text=True)
+            self.assertIn("Internal_Animation_Monster.getAttackState:()I", bridge)
+            self.assertNotIn("public abstract int getAttackState();", bridge)
             inspection=subprocess.check_output([javap,"-v","-p",str(compiled)],text=True)
             self.assertIn("RuntimeInvisibleAnnotations:",inspection)
             self.assertIn("org.spongepowered.asm.mixin.Mixin",inspection)
@@ -162,7 +169,7 @@ class IncomingLethalityTests(unittest.TestCase):
             build_pack.make_mrpack(build_pack.load_cfg(),[],pack)
             with zipfile.ZipFile(pack) as z:
                 self.assertEqual(z.read("overrides/mods/"+build_pack.COMPAT_JAR_NAME),jar)
-        self.assertEqual(build_pack.load_cfg()["version"],"0.3.3.21")
+        self.assertEqual(build_pack.load_cfg()["version"],"0.3.3.22")
 
 
 if __name__=="__main__":

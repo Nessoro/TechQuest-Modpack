@@ -35,3 +35,23 @@ The new `IncomingLethalCapMixin.java` targets only the Cataclysm `LLibrary_Boss_
 
 
 0.3.3.8 inherits the `BossTrackingRangeMixin` fix from 0.3.3.6: `EntityType.getKey(type)` replaces invalid direct `BuiltInRegistries.ENTITY_TYPE` field linkage. The first-party Incoming Mixins use the resulting 12 (not 14) type-only compilation stubs. Do not restore the two incorrect registry stubs.
+
+## Boss compatibility on the 0.3.3.21 baseline
+
+`BossTrackingRangeMixin` also applies the 14-chunk tracking floor to
+`legendary_monsters:the_obliterator`. Rebuild its checked-in class with the same
+Java 21 command used by `tests/test_boss_tracking_0334.py`.
+
+`IncomingMonstrosityMixin` targets `IABoss_monster.hurt`, which receives both
+body and multipart hits. It calls `getAttackState()` through the declaring
+class `Internal_Animation_Monster`. In 0.3.3.11 the inherited `@Shadow` failed
+Mixin application during loading. State 4 keeps the pinned Cataclysm cap and
+attacker range on the multipart path, while the existing body guard still
+rejects normal hits. Head scaling remains in Cataclysm. The existing additive
+`cataclysm:bypasses_hurt_time` tag skips the separate damage bucket for the
+same Incoming IDs.
+
+`python scripts/audit_boss_targets.py` verifies the original boss JARs in both
+assembled profiles. For isolated JAR inspection, pass a mods directory on the
+command line. The separate `tests/runtime-boss-probe` JAR exercises in-world
+behavior on the opt-in server workflow and is excluded from distributed packs.

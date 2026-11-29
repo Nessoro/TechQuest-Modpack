@@ -1,4 +1,4 @@
-"""Guard the reconciled .21 candidate against accidental mod/pin drift."""
+"""Guard the accepted .21 manifest, allowing only the boss patch version change."""
 import hashlib
 import json
 import unittest
@@ -11,9 +11,11 @@ class DragonRiseCandidateBaselineTests(unittest.TestCase):
         path = ROOT / "modlist.json"
         raw = path.read_bytes()
         cfg = json.loads(raw)
-        self.assertEqual(cfg["version"], "0.3.3.21")
-        self.assertEqual(raw.count(b"0.3.3.21"), 2)
-        self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(), "4e3cb212ca84139029935a1d979ab5f3b685ea2d")
+        self.assertEqual(cfg["version"], "0.3.3.22")
+        self.assertEqual(raw.count(b"0.3.3.22"), 2)
+        baseline = raw.replace(b"0.3.3.22", b"0.3.3.21")
+        self.assertEqual(hashlib.sha1(b"blob " + str(len(baseline)).encode() + b"\0" + baseline).hexdigest(),
+                         "4e3cb212ca84139029935a1d979ab5f3b685ea2d")
 
     def test_optional_dragonrise_unchanged(self):
         cfg = json.loads((ROOT / "modlist.json").read_text(encoding="utf-8"))
