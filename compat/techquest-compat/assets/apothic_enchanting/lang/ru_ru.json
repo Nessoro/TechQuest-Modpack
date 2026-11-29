@@ -1,0 +1,21 @@
+{
+  "apothic_enchanting:max_eterna": "Максимальная Этерна",
+  "apothic_enchanting:max_eterna.desc": "Максимальное количество Этерны, доступное для использования на столе зачарований.",
+  "block.apothic_enchanting.apothic_enchanting_table": "Апофеозный стол зачарований",
+  "block.apothic_enchanting.apothic_enchanting_table.desc": "Декоративная разновидность стола зачарований.",
+  "block.apothic_enchanting.basic_bookshelf": "Обычная книжная полка",
+  "block.apothic_enchanting.raven_enchanting_table": "Вороний стол зачарований",
+  "block.apothic_enchanting.raven_enchanting_table.desc": "Позволяет вручную изменять основные характеристики зачарования.",
+  "gui.apothic_enchanting.enchant.eterna.limited": "Ограничение %s установлено вашей характеристикой «Максимальная Этерна»",
+  "gui.apothic_enchanting.enchant.eterna.limited.world_tier": "Ограничение %s установлено уровнем мира (CTRL+T)",
+  "item.apothic_enchanting.music_disc_arcana": "Музыкальная пластинка",
+  "item.apothic_enchanting.music_disc_eterna": "Музыкальная пластинка",
+  "item.apothic_enchanting.music_disc_quanta": "Музыкальная пластинка",
+  "jukebox_song.apothic_enchanting.arcana": "Firel — Arcana",
+  "jukebox_song.apothic_enchanting.eterna": "Firel — Eterna",
+  "jukebox_song.apothic_enchanting.quanta": "Firel — Quanta",
+  "subtitle.apothic_enchanting.music_disc.arcana": "Firel — Arcana",
+  "subtitle.apothic_enchanting.music_disc.eterna": "Firel — Eterna",
+  "subtitle.apothic_enchanting.music_disc.quanta": "Firel — Quanta",
+  "text.apothic_enchanting.star_prefix": "🌟 "
+}

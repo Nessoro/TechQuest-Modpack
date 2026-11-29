@@ -1,0 +1,9 @@
+{
+  "ae2.rei_jei_integration.flowing_fluid_name": "Текучая жидкость: %s",
+  "chat.ae2.ChannelModeCurrent": "Текущий режим каналов: %s",
+  "dimension.ae2.spatial_storage": "Пространственное хранилище",
+  "gui.ae2.Resume": "Возобновить",
+  "gui.ae2.Suspend": "Приостановить",
+  "gui.tooltips.ae2.CpuStatusSuspended": "Приостановлено",
+  "theoneprobe.ae2.channels": "Каналы: %d"
+}
