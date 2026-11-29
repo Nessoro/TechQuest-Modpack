@@ -1,0 +1,30 @@
+name: DragonRise assembly-path inspection (QA only)
+on:
+  push:
+    branches: [integration/verified-main-consolidation]
+    paths: ['.github/workflows/dragonrise-assembly-probe-inspection.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Inspect exact hash-pinned SBW table and server handlers
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 180 -o "$RUNNER_TEMP/sbw.jar" https://cdn.modrinth.com/data/Cd3DYqzn/versions/bl7W8fjU/superbwarfare-0.8.9.2-mc1.21.1-c22d98c2.jar
+          echo "c06b4da8258adbc7d623c5c8e36ffc642c28831ddf6c9aa9c05c10dd18997490  $RUNNER_TEMP/sbw.jar" | sha256sum -c
+          for class in inventory.menu.VehicleAssemblingMenu network.message.send.AssembleVehicleMessage network.message.receive.FinishAssemblingVehicleMessage block.entity.VehicleAssemblingTableBlockEntity recipe.vehicle.VehicleAssemblingIngredient; do
+            printf '\n===== %s =====\n' "$class"
+            javap -c -p -classpath "$RUNNER_TEMP/sbw.jar" "com.atsuishio.superbwarfare.$class"
+          done
+          echo '=== assembly-related utility classes ==='
+          unzip -Z1 "$RUNNER_TEMP/sbw.jar" | grep -E '/(util|network)/.*(Inventory|Craft|Assemb|ItemStack).*\.class$' || true
