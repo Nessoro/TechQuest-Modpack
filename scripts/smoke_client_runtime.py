@@ -307,14 +307,20 @@ def main():
         replacements.update({"lang": "ru_ru", "onboardAccessibility": "false"})
         lines = [line for line in options.read_text().splitlines() if line.split(":", 1)[0] not in replacements]
         options.write_text("\n".join(lines + [k + ":" + v for k, v in replacements.items()]) + "\n")
-        for path in ("saves/upgrade-fixture/keep.txt", "XaeroWaypoints/upgrade-fixture.txt", "config/upgrade-fixture.toml"):
-            dest = game / path
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text("personal = true\n")
         baseline = report / "before"
         baseline.mkdir()
         observe(profile, parent, launcher, game, baseline, expected_keys=wanted)
-        protected = ["options.txt", "saves/upgrade-fixture/keep.txt", "XaeroWaypoints/upgrade-fixture.txt", "config/upgrade-fixture.toml"]
+        # Seed disposable file-preservation fixtures after the original client
+        # exits: Xaero may delete unrecognized waypoint files at startup.
+        # These hashes test the installer transaction, not Xaero's parser.
+        protected = ["options.txt", "saves/upgrade-fixture/keep.txt",
+                     "XaeroWaypoints/upgrade-fixture.txt",
+                     "XaeroWorldMap/upgrade-fixture/keep.txt",
+                     "config/upgrade-fixture.toml"]
+        for path in protected[1:]:
+            dest = game / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text("personal = true\n")
         before = {p: hashlib.sha256((game / p).read_bytes()).hexdigest() for p in protected}
         install(new_pack, game)
         after = {p: hashlib.sha256((game / p).read_bytes()).hexdigest() for p in protected}
