@@ -72,14 +72,17 @@ def audit(mods_dir):
                     except (UnicodeError, ValueError) as error:
                         warnings.append(f"{jar_path.name}: {info.filename}: {error}")
                         continue
-                    if not isinstance(data, dict) or any(
-                            not isinstance(k, str) or not isinstance(v, str)
-                            for k, v in data.items()):
-                        warnings.append(f"{jar_path.name}: invalid key/value pairs in {info.filename}")
+                    if not isinstance(data, dict):
+                        warnings.append(f"{jar_path.name}: invalid locale root in {info.filename}")
                         continue
-                    # Build tools may add metadata such as _comment; this is not player text.
+                    # Exclude metadata before validating player-facing strings.
                     data = {key: value for key, value in data.items()
                             if not key.startswith("_")}
+                    invalid = sorted(key for key, value in data.items() if not isinstance(value, str))
+                    if invalid:
+                        warnings.append(f"{jar_path.name}: non-string locale values in {info.filename}: {invalid}")
+                    # One malformed upstream entry must not hide every valid string.
+                    data = {key: value for key, value in data.items() if isinstance(value, str)}
                     target = english if locale == "en_us" else russian
                     target[namespace].update(data)
                     origins[namespace].add(jar_path.name)

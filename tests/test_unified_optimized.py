@@ -43,7 +43,8 @@ class UnifiedOptimizedTests(unittest.TestCase):
             self.assertEqual(builder.make_mrpack(cfg, [], archive), 0)
             with zipfile.ZipFile(archive) as z:
                 index = json.loads(z.read("modrinth.index.json"))
-                settings = z.read("overrides/options.txt").decode("utf-8")
+                self.assertNotIn("overrides/options.txt", z.namelist())
+                settings = z.read("overrides/TECHQUEST_DEFAULT_OPTIONS.txt").decode("utf-8")
                 guide = z.read("overrides/TECHQUEST_OPTIMIZED.txt").decode("utf-8")
             self.assertEqual(index["versionId"], self.cfg["version"])
             self.assertIn("renderDistance:16", settings)

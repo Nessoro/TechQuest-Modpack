@@ -615,7 +615,7 @@ def make_mrpack(cfg, mods, output, manual_files=(), external_files=(), hybrid_da
         archive.writestr("modrinth.index.json", json.dumps(idx, ensure_ascii=False, indent=2))
         settings = client_options(cfg)
         if settings:
-            archive.writestr("overrides/options.txt", settings)
+            archive.writestr("overrides/TECHQUEST_DEFAULT_OPTIONS.txt", settings)
             archive.writestr("overrides/TECHQUEST_OPTIMIZED.txt",
                 "Unified optimized TechQuest client. Iris shaders are not included. "
                 "Gameplay mods are preserved. Set graphics Fast, view distance 16, "
@@ -655,7 +655,7 @@ def make_mrpack(cfg, mods, output, manual_files=(), external_files=(), hybrid_da
 
 
 def client_options(cfg):
-    """One options.txt source for .mrpack, generated client and Windows GUI."""
+    """Defaults for fresh profiles; never ship options.txt as an unconditional .mrpack override."""
     profile = cfg.get("performance_profile", {})
     lines = ["%s:%s" % item for item in profile.get("video_defaults", {}).items()]
     for name, value in profile.get("key_defaults", {}).items():

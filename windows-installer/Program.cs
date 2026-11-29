@@ -27,7 +27,7 @@ internal static class Program
 internal sealed class InstallerForm : Form
 {
     private const string NeoForgeVersion = "21.1.264";
-    private const string PackVersion = "0.3.3.14";
+    private const string PackVersion = "0.3.3.15";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     private readonly TextBox location = new() { Width = 540 };
@@ -324,6 +324,22 @@ internal sealed class InstallerForm : Form
             string staged = Path.Combine(updateProbe, ".staged");
             Directory.CreateDirectory(staged);
             File.WriteAllText(Path.Combine(staged, "fresh.jar"), "fresh");
+            // Synthetic fixture: exercise the same pinned-copy and rollback path without upstream JAR bytes.
+            string activeMods = Path.Combine(updateProbe, "mods");
+            string originalDragon = Path.Combine(activeMods, DragonRiseName);
+            byte[] dragonFixture = Encoding.UTF8.GetBytes("synthetic DragonRise fixture");
+            byte[] sbwFixture = Encoding.UTF8.GetBytes("synthetic Superb Warfare fixture");
+            string dragonPin = Convert.ToHexString(SHA256.HashData(dragonFixture));
+            string sbwPin = Convert.ToHexString(SHA256.HashData(sbwFixture));
+            File.WriteAllBytes(originalDragon, dragonFixture);
+            File.WriteAllBytes(Path.Combine(staged, "superbwarfare-fixture.jar"), sbwFixture);
+            try
+            {
+                RetainDragonRise(activeMods, staged, new string('0', 64), sbwPin);
+                return 42;
+            }
+            catch (InvalidDataException) { }
+            if (!RetainDragonRise(activeMods, staged, dragonPin, sbwPin)) return 43;
             StageFirstPartyCompatibilityJar(staged);
             ActivateStagedMods(updateProbe, staged, () => { });
             if (!File.Exists(Path.Combine(updateProbe, "mods", "fresh.jar")) ||
@@ -342,9 +358,12 @@ internal sealed class InstallerForm : Form
             InstallGuideOverrides(updateProbe, applyPlayerDefaults: false);
             if (File.Exists(Path.Combine(updateProbe, "options.txt"))) return 41;
             File.WriteAllText(Path.Combine(updateProbe, "options.txt"), personalOptions);
+            if (!MatchesOriginalHash(originalDragon, dragonPin)) return 44;
             // Second successful update replaces (not multiplies) the backup.
             Directory.CreateDirectory(staged);
             File.WriteAllText(Path.Combine(staged, "newer.jar"), "newer");
+            File.WriteAllBytes(Path.Combine(staged, "superbwarfare-fixture.jar"), sbwFixture);
+            if (!RetainDragonRise(activeMods, staged, dragonPin, sbwPin)) return 45;
             StageFirstPartyCompatibilityJar(staged);
             ActivateStagedMods(updateProbe, staged, () => { });
             if (!File.Exists(Path.Combine(updateProbe, "mods", "newer.jar")) ||
@@ -354,6 +373,8 @@ internal sealed class InstallerForm : Form
             // A failed update must restore BOTH the current mods and prior backup.
             Directory.CreateDirectory(staged);
             File.WriteAllText(Path.Combine(staged, "failed.jar"), "bad");
+            File.WriteAllBytes(Path.Combine(staged, "superbwarfare-fixture.jar"), sbwFixture);
+            if (!RetainDragonRise(activeMods, staged, dragonPin, sbwPin)) return 46;
             try
             {
                 ActivateStagedMods(updateProbe, staged, () => throw new IOException("rollback-test"));
@@ -365,6 +386,8 @@ internal sealed class InstallerForm : Form
                 !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "fresh.jar")) ||
                 Directory.Exists(Path.Combine(updateProbe, ".techquest-backup-rotation")) ||
                 File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != personalOptions) return 23;
+            if (!MatchesOriginalHash(originalDragon, dragonPin) ||
+                !MatchesOriginalHash(Path.Combine(updateProbe, ".techquest-previous-mods", DragonRiseName), dragonPin)) return 47;
             // Caching is only allowed after checking BOTH file size and SHA;
             // stale or tampered JARs are never reused.
             byte[] sample = Encoding.UTF8.GetBytes("verified-existing-jar");
@@ -540,6 +563,7 @@ internal sealed class InstallerForm : Form
             if (!entry.FullName.StartsWith("overrides/", StringComparison.Ordinal))
                 continue;
             string relative = entry.FullName["overrides/".Length..];
+            if (relative == "TECHQUEST_DEFAULT_OPTIONS.txt") relative = "options.txt";
             if (relative == "options.txt" && !applyPlayerDefaults)
                 continue;
             bool allowed =

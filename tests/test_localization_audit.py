@@ -132,6 +132,18 @@ class LocalizationAuditTests(unittest.TestCase):
                     self.assertEqual(report["total_missing_keys"], 0)
                     self.assertEqual(report["total_placeholder_mismatches"], 1)
 
+    def test_mixed_locale_values_keep_valid_strings_and_report_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with zipfile.ZipFile(root / "mixed.jar", "w") as jar:
+                jar.writestr("assets/example/lang/en_us.json", '{"good":"Good","_comment":42,"bad":{"nested":1}}')
+                jar.writestr("assets/example/lang/ru_ru.json", '{"good":"Хорошо"}')
+            report = audit_mod.audit(root)
+            self.assertEqual(report["total_english_keys"], 1)
+            self.assertEqual(report["total_missing_keys"], 0)
+            self.assertEqual(report["warning_count"], 1)
+            self.assertIn("bad", report["warnings"][0])
+
     def test_empty_directory_must_not_look_like_full_translation(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "No JARs"):

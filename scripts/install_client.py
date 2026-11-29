@@ -64,6 +64,8 @@ def install_guide_overrides(archive, game_dir, apply_player_defaults=True):
         if not info.filename.startswith("overrides/"):
             continue
         relative = info.filename[len("overrides/"):]
+        if relative == "TECHQUEST_DEFAULT_OPTIONS.txt":
+            relative = "options.txt"
         if relative == "options.txt" and not apply_player_defaults:
             continue
         if relative.endswith("/"):
