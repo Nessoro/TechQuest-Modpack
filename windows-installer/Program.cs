@@ -867,8 +867,8 @@ internal sealed class InstallerForm : Form
         if (Directory.Exists(interrupted) || File.Exists(interrupted))
         {
             if (MessageBox.Show(this,
-                    "Обнаружена незавершённая замена резервной копии.\\n\\n" +
-                    "Если текущие и предыдущие моды сохранены, установщик переместит оставшуюся копию в .techquest-recovered-backup без удаления.\\n" +
+                    "Обнаружена незавершённая замена резервной копии.\n\n" +
+                    "Если текущие и предыдущие моды сохранены, установщик переместит оставшуюся копию в .techquest-recovered-backup без удаления.\n" +
                     "Закройте Minecraft и Launcher, сохраните важные миры. Продолжить?",
                     "Восстановление обновления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                     MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
