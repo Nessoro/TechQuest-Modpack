@@ -52,7 +52,7 @@ def client_records(index):
         raise build_pack.BuildError("Modrinth package contains no client JARs")
     return result
 
-def install_guide_overrides(archive, game_dir):
+def install_guide_overrides(archive, game_dir, apply_player_defaults=True):
     """Extract first-party guide data only, never arbitrary archive paths."""
     allowed_prefix = "patchouli_books/techquest_guide/"
     allowed_datapacks = {
@@ -63,6 +63,8 @@ def install_guide_overrides(archive, game_dir):
         if not info.filename.startswith("overrides/"):
             continue
         relative = info.filename[len("overrides/"):]
+        if relative == "options.txt" and not apply_player_defaults:
+            continue
         if relative.endswith("/"):
             continue
         if not (relative.startswith(allowed_prefix)
@@ -87,7 +89,11 @@ def install_guide_overrides(archive, game_dir):
         target = game_dir.joinpath(*parts)
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
-            target.write_bytes(archive.read(info.filename))
+            try:
+                with target.open("xb") as output:
+                    output.write(archive.read(info.filename))
+            except FileExistsError:
+                pass  # Another writer created player data; never overwrite it.
 
 
 def install(pack: Path, game_dir: Path, dry_run=False):
@@ -130,7 +136,7 @@ def install(pack: Path, game_dir: Path, dry_run=False):
 
         def finish():
             with zipfile.ZipFile(pack) as archive:
-                install_guide_overrides(archive, destination)
+                install_guide_overrides(archive, destination, apply_player_defaults=not (managed or has_old_mods))
             patch_existing_mi_worlds(destination)
             (destination / "TECHQUEST_LAUNCHER_README.txt").write_text(
                 "TechQuest " + index["versionId"] + ": client mods installed with SHA verification.\n"

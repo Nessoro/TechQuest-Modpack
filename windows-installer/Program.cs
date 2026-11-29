@@ -142,7 +142,7 @@ internal sealed class InstallerForm : Form
             "1. Выберите одну папку TechQuest и нажмите «Установить / обновить»; Python не нужен.\n" +
             "2. При обновлении существующего TechQuest сохранения и настройки остаются;\n" +
             "   предыдущие JAR сохраняются в .techquest-previous-mods (одна копия).\n" +
-            "   Дополнительные сторонние JAR (DragonRise) нужно импортировать повторно.\n" +
+            "   Оригинальный DragonRise 1.5.1 сохраняется после проверки SHA-256; другие сторонние JAR не переносятся.\n" +
             "3. Установите Java 21, если её нет на компьютере.\n" +
             "3. Нажмите «Установить NeoForge», в его окне выберите Install client.\n" +
             "4. Откройте официальный Minecraft Launcher → Установки → NeoForge 21.1.264 → Изменить.\n" +
@@ -295,7 +295,8 @@ internal sealed class InstallerForm : Form
             File.WriteAllText(Path.Combine(updateProbe, "mods", "pmmo-legacy.jar"), "old-pmmo");
             Directory.CreateDirectory(Path.Combine(updateProbe, "saves", "world1"));
             File.WriteAllText(Path.Combine(updateProbe, "saves", "world1", "level.dat"), "world");
-            File.WriteAllText(Path.Combine(updateProbe, "options.txt"), "controls");
+            const string personalOptions = "key_key.jump:key.keyboard.unknown\nkey_mod.action:key.keyboard.k\nmasterVolume:0.35\ngraphicsMode:1\n";
+            File.WriteAllText(Path.Combine(updateProbe, "options.txt"), personalOptions);
             string staged = Path.Combine(updateProbe, ".staged");
             Directory.CreateDirectory(staged);
             File.WriteAllText(Path.Combine(staged, "fresh.jar"), "fresh");
@@ -308,9 +309,15 @@ internal sealed class InstallerForm : Form
                 !File.Exists(Path.Combine(updateProbe, "mods", "techquest-hybrid-warfare-0.2.9-SNAPSHOT.jar")) ||
                 File.Exists(Path.Combine(updateProbe, "mods", "techquest-rpg-core-0.1.0.jar")) ||
                 File.Exists(Path.Combine(updateProbe, "mods", "pmmo-legacy.jar"))) return 20;
-            if (File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != "controls" ||
+            if (File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != personalOptions ||
                 File.ReadAllText(Path.Combine(updateProbe, "saves", "world1", "level.dat")) != "world")
                 return 21;
+            InstallGuideOverrides(updateProbe, applyPlayerDefaults: false);
+            if (File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != personalOptions) return 40;
+            File.Delete(Path.Combine(updateProbe, "options.txt"));
+            InstallGuideOverrides(updateProbe, applyPlayerDefaults: false);
+            if (File.Exists(Path.Combine(updateProbe, "options.txt"))) return 41;
+            File.WriteAllText(Path.Combine(updateProbe, "options.txt"), personalOptions);
             // Second successful update replaces (not multiplies) the backup.
             Directory.CreateDirectory(staged);
             File.WriteAllText(Path.Combine(staged, "newer.jar"), "newer");
@@ -333,7 +340,7 @@ internal sealed class InstallerForm : Form
                 File.Exists(Path.Combine(updateProbe, "mods", "failed.jar")) ||
                 !File.Exists(Path.Combine(updateProbe, ".techquest-previous-mods", "fresh.jar")) ||
                 Directory.Exists(Path.Combine(updateProbe, ".techquest-backup-rotation")) ||
-                File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != "controls") return 23;
+                File.ReadAllText(Path.Combine(updateProbe, "options.txt")) != personalOptions) return 23;
             // Caching is only allowed after checking BOTH file size and SHA;
             // stale or tampered JARs are never reused.
             byte[] sample = Encoding.UTF8.GetBytes("verified-existing-jar");
@@ -496,7 +503,7 @@ internal sealed class InstallerForm : Form
         }
     }
 
-    private static void InstallGuideOverrides(string gameDirectory)
+    private static void InstallGuideOverrides(string gameDirectory, bool applyPlayerDefaults = true)
     {
         // The .mrpack is a trusted embedded build artifact. Still restrict every
         // extracted path to a narrow first-party allowlist to avoid ZIP traversal.
@@ -509,6 +516,8 @@ internal sealed class InstallerForm : Form
             if (!entry.FullName.StartsWith("overrides/", StringComparison.Ordinal))
                 continue;
             string relative = entry.FullName["overrides/".Length..];
+            if (relative == "options.txt" && !applyPlayerDefaults)
+                continue;
             bool allowed =
                 relative.StartsWith("patchouli_books/techquest_guide/", StringComparison.Ordinal) ||
                 relative == "config/openloader/packs/techquest_starter_guide.zip" ||
@@ -542,7 +551,7 @@ internal sealed class InstallerForm : Form
             if (File.Exists(destination))
                 continue;
             using var source = entry.Open();
-            using var output = File.Create(destination);
+            using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             source.CopyTo(output);
         }
         DisableMiRespawnGuideInExistingWorlds(gameDirectory);
@@ -683,6 +692,45 @@ internal sealed class InstallerForm : Form
                File.Exists(Path.Combine(target, "TECHQUEST_OPTIMIZED.txt"));
     }
 
+    private const string DragonRiseName = "dragonrise_reforge-1.5.1-release.jar";
+    private const string DragonRiseSha256 = "80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9";
+    private const string DragonRiseSbwSha256 = "c06b4da8258adbc7d623c5c8e36ffc642c28831ddf6c9aa9c05c10dd18997490";
+
+    private static bool MatchesOriginalHash(string path, string expected)
+    {
+        if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            return false;
+        using var input = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(input)).Equals(expected, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Only the reviewed original JAR and its pinned dependency are accepted.
+    // Copy into staging, not the live mods folder; activation owns rollback.
+    private static bool RetainDragonRise(string active, string staging,
+        string dragonHash = DragonRiseSha256, string sbwHash = DragonRiseSbwSha256)
+    {
+        string source = Path.Combine(active, DragonRiseName);
+        if (!Directory.Exists(active))
+            return false;
+        if ((File.GetAttributes(active) & FileAttributes.ReparsePoint) != 0 ||
+            (File.GetAttributes(staging) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("DragonRise: symlink/reparse point is not supported.");
+        if (!Directory.EnumerateFileSystemEntries(active).Any(p =>
+                Path.GetFileName(p).Equals(DragonRiseName, StringComparison.OrdinalIgnoreCase)))
+            return false;
+        if (!MatchesOriginalHash(source, dragonHash))
+            throw new InvalidDataException("DragonRise: SHA-256 не совпадает; обновление отменено.");
+        var dependencies = Directory.EnumerateFiles(staging, "*.jar").Where(p =>
+            Path.GetFileName(p).StartsWith("superbwarfare-", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (dependencies.Length != 1 || !MatchesOriginalHash(dependencies[0], sbwHash))
+            throw new InvalidDataException("DragonRise: несовместимая версия Superb Warfare; обновление отменено.");
+        string destination = Path.Combine(staging, DragonRiseName);
+        File.Copy(source, destination, overwrite: false);
+        if (!MatchesOriginalHash(destination, dragonHash))
+            throw new InvalidDataException("DragonRise: ошибка проверки скопированного JAR.");
+        return true;
+    }
+
     // Verified downloads are staged before swapping mods. Keep exactly one
     // rolling backup, and park any older backup until activation succeeds.
     private static void ActivateStagedMods(string target, string staging, Action finishInstall)
@@ -800,7 +848,7 @@ internal sealed class InstallerForm : Form
                 "Миры, карты, конфиги и настройки управления останутся на месте.\n" +
                 "Предыдущие JAR перейдут в одну резервную папку .techquest-previous-mods.\n" +
                 "Предыдущая резервная папка (если есть) будет заменена.\n" +
-                "Дополнительные JAR (DragonRise) потребуется добавить снова.\n\n" +
+                "Проверенный DragonRise 1.5.1 сохраняется автоматически. При несовпадении SHA-256 обновление отменяется.\n\n" +
                 "Перед обновлением закройте Minecraft и сделайте копию важного мира.",
                 "Обновление TechQuest", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 != DialogResult.Yes) return;
@@ -845,12 +893,13 @@ internal sealed class InstallerForm : Form
                 }
                 updates.Report((Interlocked.Increment(ref completed), mod.Name, fromCache));
             });
+            RetainDragonRise(mods, staging);
             // Stage both verified first-party mods; do not stage RPG Core.
             StageFirstPartyCompatibilityJar(staging);
             cancellation.Token.ThrowIfCancellationRequested();
             ActivateStagedMods(target, staging, () =>
             {
-                InstallGuideOverrides(target); // existing saves/config/options are untouched
+                InstallGuideOverrides(target, applyPlayerDefaults: !updating && !IsManagedProfile(target));
                 File.WriteAllText(Path.Combine(target, "TechQuest_НАСТРОЙКА.txt"),
                     "TechQuest " + PackVersion + "\n" +
                     "Minecraft Java 1.21.1, NeoForge 21.1.264.\n" +
@@ -866,7 +915,7 @@ internal sealed class InstallerForm : Form
                 target + "\n\n" +
                 (updating ? "Старые моды: .techquest-previous-mods.\n" +
                             "Ваши миры, настройки и Game Directory сохранены.\n" +
-                            "При необходимости повторно импортируйте дополнительные JAR." :
+                            "Проверенный DragonRise сохранён, если был установлен. Другие дополнительные JAR не переносятся." :
                             "Установите NeoForge 21.1.264 и укажите эту папку в Launcher."),
                 "TechQuest " + PackVersion, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
