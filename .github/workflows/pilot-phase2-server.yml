@@ -1,0 +1,72 @@
+name: PR 85 Phase 2 dedicated server smoke
+on:
+  push:
+    branches: [experiment/touhou-little-maid-pilot-test]
+    paths:
+      - modlist.json
+      - build_pack.py
+      - .github/workflows/pilot-phase2-server.yml
+      - scripts/pilot_phase2_server.py
+  workflow_dispatch:
+    inputs:
+      accept_minecraft_eula:
+        description: 'I have read and agree to the Minecraft EULA for this temporary test server'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  smoke:
+    # Existing owner acceptance of project temporary CI servers documented in PR #71.
+    if: github.repository == 'Nessoro/TechQuest-Modpack' && github.ref == 'refs/heads/experiment/touhou-little-maid-pilot-test' && (github.event_name == 'push' || inputs.accept_minecraft_eula == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build Hybrid Warfare from source
+        working-directory: addons/hybrid-warfare-armor
+        run: |
+          python scripts/generate_assets.py
+          gradle build --no-daemon --stacktrace
+      - name: Assemble exact server mod set and audit metadata
+        run: |
+          python build_pack.py
+          python scripts/audit_jar_metadata.py
+      - name: Install hash-verified NeoForge and retrieve optional DragonRise
+        run: |
+          set -euo pipefail
+          mkdir -p pilot-server
+          cp -r output/server/mods output/server/config output/server/patchouli_books pilot-server/
+          cp output/server/server.properties pilot-server/
+          cd pilot-server
+          url="https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.264/neoforge-21.1.264-installer.jar"
+          curl -fsSL --retry 3 "$url" -o installer.jar
+          curl -fsSL --retry 3 "$url.sha512" -o installer.jar.sha512
+          echo "$(cut -d ' ' -f1 installer.jar.sha512)  installer.jar" | sha512sum --check
+          java -jar installer.jar --installServer
+          printf '\n-Xms2G\n-Xmx5G\n' >> user_jvm_args.txt
+          curl --fail --location --retry 2 --max-time 180 --max-filesize 150000000 -o "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" https://mediafilez.forgecdn.net/files/9208/25/dragonrise_reforge-1.5.1-release.jar
+      - name: Boot Phase 2 without and with original DragonRise
+        run: python scripts/pilot_phase2_server.py --server pilot-server --dragonrise "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" --report pilot-server-reports
+      - name: Upload startup reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TechQuest-pilot-phase2-server-logs
+          path: |
+            pilot-server-reports/
+            pilot-server/logs/latest.log
+            pilot-server/crash-reports/
+          if-no-files-found: warn
+          retention-days: 14

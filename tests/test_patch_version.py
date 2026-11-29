@@ -1,7 +1,7 @@
-"""Regression: a TechQuest patch must have one version across all deliverables.
+"""Regression: the embedded TechQuest version stays consistent across deliverables.
 
-The release-facing EXE and .mrpack filenames are always TechQuest_<version>;
-no mod name, platform/channel suffix, or stale micro-patch label.
+Ordinary release-facing files use TechQuest_<version>. PR #85 alone uses the
+owner-assigned experimental EXE number 0.3.3.12_T, without changing the pack.
 """
 import json
 import re
@@ -46,8 +46,27 @@ class TechQuestPatchVersionTests(unittest.TestCase):
     def test_ci_creates_and_checks_versioned_artifacts(self):
         workflow = (ROOT / ".github" / "workflows" / "build-alpha.yml").read_text(encoding="utf-8")
         self.assertIn("TechQuest_" + self.version + ".mrpack", workflow)
-        self.assertIn("dist/TechQuest_" + self.version + ".exe", workflow)
-        self.assertIn("security-work/installer/TechQuest_" + self.version + ".exe", workflow)
+        # PR #85 explicitly separates the experimental installer number from
+        # the unchanged numeric version embedded in the modpack.
+        branch = "experiment/touhou-little-maid-pilot-test"
+        normal = "TechQuest_" + self.version + ".exe"
+        experimental = "TechQuest_0.3.3.12_T.exe"
+        expected = (
+            "INSTALLER_FILENAME: ${{ (github.head_ref == '" + branch
+            + "' || github.ref_name == '" + branch + "') && '"
+            + experimental + "' || '" + normal + "' }}"
+        )
+        self.assertIn(expected, workflow)
+        self.assertIn("$target = Join-Path dist $env:INSTALLER_FILENAME", workflow)
+        self.assertIn("Move-Item dist/TechQuestInstaller.exe $target", workflow)
+        self.assertIn("(Resolve-Path (Join-Path dist $env:INSTALLER_FILENAME)).Path", workflow)
+        self.assertIn("path: dist/${{ env.INSTALLER_FILENAME }}", workflow)
+        self.assertIn('test -s "security-work/installer/$INSTALLER_FILENAME"', workflow)
+        self.assertIn('sha256sum "security-work/installer/$INSTALLER_FILENAME"', workflow)
+        self.assertIn('security-work/mods "security-work/installer/$INSTALLER_FILENAME"', workflow)
+        self.assertIn('readme.replace("__INSTALLER_FILENAME__", os.environ["INSTALLER_FILENAME"])', workflow)
+        # The historical publication job must remain inaccessible to PR #85.
+        self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/feat/micro2-rpg-core-033'", workflow)
         self.assertIn("if($index.versionId -ne '" + self.version + "')", workflow)
         self.assertNotIn("TechQuest_1.21.1_0.3.3_ALPHA.mrpack", workflow)
         builder = (ROOT / "build_pack.py").read_text(encoding="utf-8")

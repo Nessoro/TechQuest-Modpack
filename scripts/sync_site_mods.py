@@ -50,6 +50,7 @@ NAMES = {
     "dynamic-fps": "Dynamic FPS",
     "spark": "spark",
     "superb-warfare": "Superb Warfare",
+    "touhou-little-maid": "Touhou Little Maid",
     "burnt": "Burnt + Additions",
     "explosion-overhaul-a-new-level-of-destruction": "Explosion Overhaul",
     "lithostitched": "Lithostitched",
@@ -79,6 +80,7 @@ NAMES = {
     "iskander-rocket-mod": "Iskander Rocket Mod",
 }
 DESCRIPTIONS = {
+    "touhou-little-maid": "Только эксперимент PR #85: NPC и посадка в технику Superb Warfare; самостоятельное пилотирование не подтверждено.",
     "trash-cans": "Раздельные предметные, жидкостные и энергетические мусорки. Только в изолированной сети отходов и с проверенными фильтрами.",
     "pretty-pipes": "Только предметы (включая блоки как вещи), без двигателей. Не передаёт жидкости, энергию или установленные блоки.",
     "iskander-rocket-mod": "Баллистическая ракета с пультом координат и дальностью до 10 000 блоков. Большие взрывы разрушают мир — тестируйте вне основной базы.",
@@ -166,6 +168,7 @@ for row in reversed(cfg.get("external_mods", [])):
         "required": row.get("required", False),
         "description": ("Авиаудары, ПВО, ракеты и ядерные взрывы. Может сильно нагружать сервер."
                         if row["name"].startswith("Incoming") else
+                        "Только эксперимент PR #85, фаза 2: управление авиацией Superb Warfare; реальный полёт требует проверки." if row["name"] == "Promaid" else
                         "Библиотека или инструмент FTB Ultimine для NeoForge 1.21.1."),
         "url": row["source"],
     })
