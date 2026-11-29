@@ -37,7 +37,8 @@ class BossDamageTests(unittest.TestCase):
             build_pack.make_mrpack(cfg, [], pack)
             with zipfile.ZipFile(pack) as archive:
                 data = archive.read("overrides/config/cataclysm-common.toml")
-                self.assertIn(b"renderDistance:16", archive.read("overrides/options.txt"))
+                self.assertNotIn("overrides/options.txt", archive.namelist())
+                self.assertIn(b"renderDistance:16", archive.read("overrides/TECHQUEST_DEFAULT_OPTIONS.txt"))
                 self.assertNotIn("overrides/config/high-impact-experimental.toml", archive.namelist())
                 install_client.install_guide_overrides(archive, root / "client")
                 config = root / "client/config/cataclysm-common.toml"

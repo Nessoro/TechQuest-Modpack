@@ -10,7 +10,7 @@
 
 TechQuest — большая комплексная сборка вокруг **BuildCraft Community Edition** и **Industrial Craft 2: Nostalgia**. Дополнительно в план включены Create, Mekanism, Modern Industrialization, AE2, магия, развитие, новые мобы и миры.
 
-**Версия: `0.3.3.15` — интеграционный кандидат.** Согласованы исходники main и протестированного владельцем 0.3.3.14 (#83, включая #73, #81 и 196 рецептов #71), сохранены Hybrid Warfare, Building Wands и Inventory Essentials. Добавлены сохранение оригинального DragonRise при обновлении, защита options.txt и русские локализационные наложения #59. Предыдущие пользовательские проверки 0.3.3.14 сохраняются как историческое подтверждение, не как приёмка нового SHA. Building Gadgets 2 остаётся необязательным: [официальный файл CurseForge](https://www.curseforge.com/minecraft/mc-mods/building-gadgets/files/9310471). [Проверки 0.3.3](QA_0.3.3_RU.md), [приёмка 0.3.3.14](docs/DRAGONRISE_03314_TEST_CANDIDATE.md). Кандидат не является релизом; перед обновлением сохраните резервную копию мира.
+**Версия: `0.3.3.16` — интеграционный кандидат.** Согласованы исходники main и протестированного владельцем 0.3.3.14 (#83, включая #73, #81 и 196 рецептов #71), сохранены Hybrid Warfare, Building Wands и Inventory Essentials. Добавлены сохранение оригинального DragonRise при обновлении, защита options.txt и русские локализационные наложения #59. Предыдущие пользовательские проверки 0.3.3.14 сохраняются как историческое подтверждение, не как приёмка нового SHA. Building Gadgets 2 остаётся необязательным: [официальный файл CurseForge](https://www.curseforge.com/minecraft/mc-mods/building-gadgets/files/9310471). [Проверки 0.3.3](QA_0.3.3_RU.md), [приёмка 0.3.3.14](docs/DRAGONRISE_03314_TEST_CANDIDATE.md). Кандидат не является релизом; перед обновлением сохраните резервную копию мира.
 
 **Единая тестовая сборка 0.3.3 — изменения PR #5 и #15.** В неё объединены PR #10/#11/#19/#20: Physics Mod Lite с ограниченными обломками, резерв установки NeoForge, зум **Z + колесо**, Controlling, Aquamirae из PR #15. Отдельные ветки этих PR — сохранённые этапы работы, а не разные редакции модпака.
 
@@ -86,13 +86,13 @@ GUI устанавливает единый Optimized-профиль без Pyth
 
 На странице [Build TechQuest alpha](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml) откройте самый новый **успешный** запуск и скачайте из Artifacts:
 
-- **TechQuest_0.3.3.15** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.15.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
-- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.15.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
+- **TechQuest_0.3.3.16** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.16.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
+- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.16.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
 - **TechQuest-Security-Audit** — отчёт проверки хешей, ZIP и ClamAV, если этап безопасности завершился успешно. Проверка антивирусом не гарантирует отсутствие всех угроз.
 
 ### Установка через официальный Minecraft Launcher (без Prism)
 
-1. Запустите графический `TechQuest_0.3.3.15.exe`; отдельного выбора Full/Lite больше нет.
+1. Запустите графический `TechQuest_0.3.3.16.exe`; отдельного выбора Full/Lite больше нет.
 2. Выберите **НОВУЮ пустую папку**, например `C:\\Games\\TechQuest-Optimized`, и нажмите «Установить моды». Старые `mods` не смешивайте с новыми.
 3. Установите **Java 21** и **NeoForge 21.1.264** для Minecraft Java 1.21.1. В GUI есть кнопка запуска официального NeoForge Installer. Для установки NeoForge требуется соединение с Maven.
 4. В Minecraft Launcher: **Установки → NeoForge 21.1.264 → Изменить → Папка игры**; укажите ту же папку, затем запустите NeoForge.
