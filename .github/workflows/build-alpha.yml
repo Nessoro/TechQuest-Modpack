@@ -59,16 +59,18 @@ jobs:
           python - <<'PY'
           import hashlib, json, re, urllib.request, zipfile, io
           from pathlib import Path
-          project, vid = "R0bDWFAW", "X9LKPySd"
-          filename = "touhoulittlemaid-1.4.6-neoforge+mc1.21.1.jar"
-          version = "1.4.6-neoforge+mc1.21.1"
+          project, vid = "R0bDWFAW", "tXG1TkGx"
+          filename = "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar"
+          version = "1.5.3-neoforge+mc1.21.1"
           sides = {"client":"required","server":"required"}
           path = Path("modlist.json")
           cfg = json.loads(path.read_text(encoding="utf-8"))
           assert (cfg["version"], cfg["minecraft"], cfg["loader"], cfg["loader_version"]) == ("0.3.3.1","1.21.1","neoforge","21.1.264")
           rows = [m for m in cfg["mods"] if m["project"] == "touhou-little-maid"]
           assert len(rows) == 1 and rows[0]["version_id"] == vid and rows[0]["required"] and rows[0]["environment"] == sides
-          assert not any(m["project"] in ("promaid","doggies-new-vehicle") for m in cfg["mods"])
+          assert not any("doggie" in m["project"].lower() for m in cfg["mods"])
+          pro = next(m for m in cfg["external_mods"] if m["name"] == "Promaid")
+          assert pro["version"] == "1.3.4.1" and pro["required"]
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent":"Nessoro/TechQuest-Modpack (PR 85 pilot)"})
               with urllib.request.urlopen(req, timeout=120) as response:
@@ -102,7 +104,18 @@ jobs:
               print(jar.read("META-INF/neoforge.mods.toml").decode("utf-8"))
           pin = {"title":"Touhou Little Maid","version":version,"version_id":vid,"filename":filename,"sha512":sha,"environment":sides}
           assert cfg["modrinth_lock"][project] == pin, "Committed lock differs from official metadata"
-          Path("touhou-pilot-lock.json").write_text(json.dumps({project:pin},indent=2)+"\n",encoding="utf-8")
+          pdata = get(pro["download_url"])
+          assert len(pdata) == pro["file_size"] and hashlib.sha256(pdata).hexdigest() == pro["sha256"]
+          assert hashlib.sha1(pdata).hexdigest() == "1e78a83dc97f4aea250d2264a3c4ede641b5ee29"
+          assert hashlib.sha512(pdata).hexdigest() == "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1"
+          import tomllib
+          with zipfile.ZipFile(io.BytesIO(pdata)) as jar:
+              assert jar.testzip() is None
+              md = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())
+              assert any(m["modId"] == "promaid" and m["version"] == "1.3.4.1" for m in md["mods"])
+              required = [d for d in md["dependencies"]["promaid"] if d["type"] == "required"]
+              assert len(required) == 1 and required[0]["modId"] == "touhou_little_maid" and required[0]["versionRange"] == "[1.5.0,)" and required[0]["side"] == "BOTH"
+          Path("touhou-pilot-lock.json").write_text(json.dumps({project:pin,"promaid":{"filename":pro["file_name"],"sha512":hashlib.sha512(pdata).hexdigest(),"environment":sides}},indent=2)+"\n",encoding="utf-8")
           print("PR 85 verified original JAR and lock:",json.dumps({project:pin}))
           PY
       - name: Validate pack builder and server installer
@@ -153,16 +166,18 @@ jobs:
           python - <<'PY'
           import hashlib,json,zipfile
           from pathlib import Path
-          pin=json.loads(Path("touhou-pilot-lock.json").read_text())["R0bDWFAW"]
-          name=pin["filename"]
-          for side in ("client","server"):
-              jar=Path("output")/side/"mods"/name
-              assert hashlib.sha512(jar.read_bytes()).hexdigest()==pin["sha512"]
-          with zipfile.ZipFile("output/TechQuest_0.3.3.1.mrpack") as z:
-              rows=json.loads(z.read("modrinth.index.json"))["files"]
-              hits=[r for r in rows if r["path"]=="mods/"+name]
-              assert len(hits)==1 and hits[0]["hashes"]["sha512"]==pin["sha512"] and hits[0]["env"]==pin["environment"]
-              assert "overrides/mods/"+name not in z.namelist()
+          pins=json.loads(Path("touhou-pilot-lock.json").read_text())
+          for pin in pins.values():
+              name=pin["filename"]
+              for side in ("client","server"):
+                  jar=Path("output")/side/"mods"/name
+                  assert hashlib.sha512(jar.read_bytes()).hexdigest()==pin["sha512"]
+              with zipfile.ZipFile("output/TechQuest_0.3.3.1.mrpack") as z:
+                  rows=json.loads(z.read("modrinth.index.json"))["files"]
+                  hits=[r for r in rows if r["path"]=="mods/"+name]
+                  assert len(hits)==1 and hits[0]["hashes"]["sha512"]==pin["sha512"] and hits[0]["env"]==pin["environment"]
+                  assert "overrides/mods/"+name not in z.namelist()
+                  assert not any("doggie" in r["path"].lower() or "touhoulittlemaid-1.4.6" in r["path"].lower() for r in rows)
           print("Verified pilot client/server/installer manifest; gameplay not tested")
           PY
       - name: Verify Hybrid Warfare JAR and identical client/server/installer payload

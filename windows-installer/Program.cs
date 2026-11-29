@@ -404,6 +404,10 @@ internal sealed class InstallerForm : Form
                    (url.AbsolutePath == "/releases/dev/ftb/mods/ftb-library-neoforge/2101.1.39/ftb-library-neoforge-2101.1.39.jar" ||
                     url.AbsolutePath == "/releases/dev/ftb/mods/ftb-ultimine-neoforge/2101.1.15/ftb-ultimine-neoforge-2101.1.15.jar") &&
                    string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment)) &&
+                 !(url.Host == "mediafilez.forgecdn.net" &&
+                   name == "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" &&
+                   url.AbsolutePath == "/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" &&
+                   string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment)) &&
                  !(url.Host == "github.com" &&
                    url.AbsolutePath == "/zentixua/incoming/releases/download/v3.10.4/incoming-3.10.4.jar" &&
                    string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment))))
@@ -411,6 +415,8 @@ internal sealed class InstallerForm : Form
             var hashes = file.GetProperty("hashes");
             string? sha512 = hashes.TryGetProperty("sha512", out var h512) ? h512.GetString() : null;
             string? sha1 = hashes.TryGetProperty("sha1", out var h1) ? h1.GetString() : null;
+            if (url.Host == "mediafilez.forgecdn.net" && (sha512 != "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1" || sha1 != "1e78a83dc97f4aea250d2264a3c4ede641b5ee29"))
+                throw new InvalidDataException("Promaid: неверная контрольная сумма");
             if (sha512 is null && sha1 is null)
                 throw new InvalidDataException("Нет контрольной суммы для " + name);
             long size = file.TryGetProperty("fileSize", out var sizeValue) ? sizeValue.GetInt64() : 0;

@@ -168,6 +168,7 @@ for row in reversed(cfg.get("external_mods", [])):
         "required": row.get("required", False),
         "description": ("Авиаудары, ПВО, ракеты и ядерные взрывы. Может сильно нагружать сервер."
                         if row["name"].startswith("Incoming") else
+                        "Только эксперимент PR #85, фаза 2: управление авиацией Superb Warfare; реальный полёт требует проверки." if row["name"] == "Promaid" else
                         "Библиотека или инструмент FTB Ultimine для NeoForge 1.21.1."),
         "url": row["source"],
     })

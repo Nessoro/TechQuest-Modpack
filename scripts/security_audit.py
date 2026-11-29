@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_pack
 
 USER_AGENT = "TechQuest-SecurityAudit/0.1"
-HOSTS = {"cdn.modrinth.com", "raw.githubusercontent.com", "github.com", "maven.ftb.dev"}
+HOSTS = {"cdn.modrinth.com", "raw.githubusercontent.com", "github.com", "maven.ftb.dev", "mediafilez.forgecdn.net"}
 PINNED_FTB_MAVEN = {
     "/releases/dev/ftb/mods/ftb-library-neoforge/2101.1.39/ftb-library-neoforge-2101.1.39.jar",
     "/releases/dev/ftb/mods/ftb-ultimine-neoforge/2101.1.15/ftb-ultimine-neoforge-2101.1.15.jar",
@@ -72,7 +72,11 @@ def manifest_entries(paths):
             if url.hostname == "maven.ftb.dev" and (
                     url.path not in PINNED_FTB_MAVEN or url.query or url.fragment):
                 raise AuditError("Unexpected FTB Maven asset: " + urls[0])
+            if url.hostname == "mediafilez.forgecdn.net" and (url.path != "/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" or url.query or url.fragment or basename != "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar"):
+                raise AuditError("Unexpected Promaid release: " + urls[0])
             hashes = {x: item.get("hashes", {}).get(x) for x in ("sha512", "sha1")}
+            if url.hostname == "mediafilez.forgecdn.net" and (hashes["sha512"] != "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1" or hashes["sha1"] != "1e78a83dc97f4aea250d2264a3c4ede641b5ee29"):
+                raise AuditError("Unexpected Promaid hash: " + dest)
             if not any(hashes.values()):
                 raise AuditError("Missing digest: " + dest)
             for key, value in hashes.items():
@@ -177,7 +181,7 @@ def audit(pack, directory, report_dir):
                     "status": "HASH_AND_ARCHIVE_OK"})
     result = {
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
-        "source_commit_audit": "Sources restricted to Modrinth, pinned IC2 commit, Incoming release, exact FTB Maven assets",
+        "source_commit_audit": "Sources restricted to Modrinth, pinned IC2 commit, Incoming release, exact FTB Maven assets, pinned Promaid CurseForge asset",
         "pack_mods": len(packs[pack.name]),
         "unique_jar_files": len(checked),
         "result": "HASH_AND_ARCHIVE_OK",

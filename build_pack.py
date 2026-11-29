@@ -285,6 +285,8 @@ def external_records(cfg):
         url = mod["download_url"]
         parsed = urllib.parse.urlsplit(url)
         trusted = {
+            "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar": (
+                "mediafilez.forgecdn.net", "/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar"),
             "incoming-3.10.4.jar": (
                 "github.com", "/zentixua/incoming/releases/download/v3.10.4/incoming-3.10.4.jar"),
             "ftb-library-neoforge-2101.1.39.jar": (
