@@ -593,6 +593,15 @@ jobs:
                                  cwd=root, env=env, check=True)
                   assert not target.exists(), "Dry-run modified the installation directory"
           PY
+      - name: Stage Touhou pilot lock alongside pack artifacts
+        if: always() && (github.head_ref == 'experiment/touhou-little-maid-pilot-test' || github.ref_name == 'experiment/touhou-little-maid-pilot-test')
+        shell: bash
+        run: |
+          # Keep every uploaded path under output/ so the ZIP root remains flat.
+          if [ -f touhou-pilot-lock.json ]; then
+            mkdir -p output
+            cp touhou-pilot-lock.json output/touhou-pilot-lock.json
+          fi
       - name: Publish downloadable manifests and bootstrap
         if: always()
         uses: actions/upload-artifact@v4
@@ -603,7 +612,7 @@ jobs:
             output/TechQuest_Server_Bootstrap.zip
             output/TechQuest_Client_Bootstrap.zip
             output/versions-lock.json
-            touhou-pilot-lock.json
+            output/touhou-pilot-lock.json
             output/BUILD_STATUS.json
             output/micro3-package-audit.json
             output/jar-metadata-audit.json
