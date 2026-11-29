@@ -38,6 +38,9 @@ on:
       - .github/workflows/build-alpha.yml
 permissions:
   contents: read
+env:
+  # Installer numbering is independent of the embedded modpack version.
+  INSTALLER_FILENAME: ${{ (github.head_ref == 'experiment/touhou-little-maid-pilot-test' || github.ref_name == 'experiment/touhou-little-maid-pilot-test') && 'TechQuest_0.3.3.12_T.exe' || 'TechQuest_0.3.3.1.exe' }}
 jobs:
   pack:
     name: Build pack and verify file hashes
@@ -546,11 +549,11 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import zipfile
+          import os, zipfile
           out=Path("output")
           readme="""TECHQUEST 0.3.3.1 — Minecraft Official Launcher
 
-          Non-technical Windows players should use TechQuest_0.3.3.1.exe GUI
+          Non-technical Windows players should use __INSTALLER_FILENAME__ GUI
           from the Windows GUI artifact instead. This ZIP is an optional
           backup for developers using Python, not needed by ordinary players.
 
@@ -570,7 +573,7 @@ jobs:
               z.write("scripts/guide_assets.py")
               z.write("scripts/boss_checklist.py")
               z.write(out/"TechQuest_0.3.3.1.mrpack",arcname="TechQuest_0.3.3.1.mrpack")
-              z.writestr("OFFICIAL_LAUNCHER_INSTALL.txt", readme)
+              z.writestr("OFFICIAL_LAUNCHER_INSTALL.txt", readme.replace("__INSTALLER_FILENAME__", os.environ["INSTALLER_FILENAME"]))
           PY
       - name: Test both extracted bootstrap archives in isolation
         run: |
@@ -709,12 +712,13 @@ jobs:
           dotnet publish windows-installer/TechQuestInstaller.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=false --output dist
           if($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
           if(-not (Test-Path dist/TechQuestInstaller.exe)) { throw 'Missing GUI executable' }
-          Move-Item dist/TechQuestInstaller.exe dist/TechQuest_0.3.3.1.exe
-          Get-Item dist/TechQuest_0.3.3.1.exe | Select-Object Name,Length
+          $target = Join-Path dist $env:INSTALLER_FILENAME
+          Move-Item dist/TechQuestInstaller.exe $target
+          Get-Item $target | Select-Object Name,Length
       - name: Smoke-test compiled GUI EXE and optimized pack
         shell: pwsh
         run: |
-          $exe = (Resolve-Path dist/TechQuest_0.3.3.1.exe).Path
+          $exe = (Resolve-Path (Join-Path dist $env:INSTALLER_FILENAME)).Path
           $run = Start-Process -FilePath $exe -ArgumentList '--self-test' -Wait -PassThru
           if($run.ExitCode -ne 0) { throw "GUI packaged resource self-test failed: $($run.ExitCode)" }
           Write-Host "Native installer unified optimized manifest verified"
@@ -722,7 +726,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TechQuest-Windows-GUI-Installer
-          path: dist/TechQuest_0.3.3.1.exe
+          path: dist/${{ env.INSTALLER_FILENAME }}
           if-no-files-found: error
           retention-days: 30
 
@@ -755,8 +759,8 @@ jobs:
           python scripts/security_audit.py \
             --pack security-work/manifests/TechQuest_0.3.3.1.mrpack \
             --mods-dir security-work/mods --reports security-work/reports
-          test -s security-work/installer/TechQuest_0.3.3.1.exe
-          sha256sum security-work/installer/TechQuest_0.3.3.1.exe | tee security-work/reports/windows-installer-sha256.txt
+          test -s "security-work/installer/$INSTALLER_FILENAME"
+          sha256sum "security-work/installer/$INSTALLER_FILENAME" | tee security-work/reports/windows-installer-sha256.txt
       - name: Install ClamAV antivirus and update signatures
         run: |
           sudo apt-get update -qq
@@ -772,7 +776,7 @@ jobs:
           clamscan --recursive --infected \
             --max-filesize=512M --max-scansize=2048M --max-recursion=20 \
             --max-files=10000 --log=security-work/reports/clamav-results.txt \
-            security-work/mods security-work/installer/TechQuest_0.3.3.1.exe
+            security-work/mods "security-work/installer/$INSTALLER_FILENAME"
           code=$?
           set -e
           printf 'ClamAV exit code: %s\n' "$code" | tee security-work/reports/clamav-exit-code.txt
