@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_pack
 from scripts.mods_transaction import activate_staged_mods
+from scripts.optional_mod_retention import retain_dragonrise
 from scripts.mi_guide_config import patch_existing_mi_worlds
 
 def client_records(index):
@@ -122,6 +123,7 @@ def install(pack: Path, game_dir: Path, dry_run=False):
         for i, item in enumerate(records, 1):
             print(f"[{i}/{len(records)}] {item['file']['filename']}", flush=True)
             build_pack.download_checked(item, staging)
+        retain_dragonrise(mods, staging)
         (staging / build_pack.COMPAT_JAR_NAME).write_bytes(compat_data)
         if hybrid_data is not None:
             (staging / build_pack.HYBRID_JAR_NAME).write_bytes(hybrid_data)

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_pack as packbuilder
 from scripts.mods_transaction import activate_staged_mods
+from scripts.optional_mod_retention import retain_dragonrise
 from scripts.mi_guide_config import patch_existing_mi_worlds
 
 NEOFORGE_MAVEN = "https://maven.neoforged.net/releases/net/neoforged/neoforge"
@@ -154,6 +155,7 @@ def install_pack(pack, target, dry_run=False, skip_neoforge=False):
         for i, info in enumerate(files, 1):
             print(f"[{i}/{len(files)}] {info['file']['filename']}", flush=True)
             packbuilder.download_checked(info, staging)
+        retain_dragonrise(mods, staging)
         # Patch only the staged Superb Warfare server JAR, never the live one.
         install_compatibility(pack, staging)
         if not skip_neoforge:
