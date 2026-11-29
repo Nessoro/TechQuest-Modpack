@@ -120,7 +120,7 @@ jobs:
           if [ -f previous-upgrade/TechQuest_0.3.3.16.mrpack ]; then
             upgrade=(--upgrade-pack "$(find output -maxdepth 1 -name '*.mrpack' -print -quit)")
           fi
-          python scripts/smoke_dragonrise_server.py --server smoke-dragonrise --dragonrise "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" --reports dragonrise-runtime-reports --accept-minecraft-eula "${upgrade[@]}"
+          python scripts/smoke_dragonrise_server.py --server smoke-dragonrise --dragonrise "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" --reports dragonrise-runtime-reports --accept-minecraft-eula --exercise-recipes "${upgrade[@]}"
       - name: Upload reports only
         if: always()
         uses: actions/upload-artifact@v4

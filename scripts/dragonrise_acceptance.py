@@ -4,7 +4,7 @@ import json
 import tempfile
 import zipfile
 from pathlib import Path
-from scripts.smoke_dragonrise_server import expected_recipes, recipe_fingerprint, validate_report
+from scripts.smoke_dragonrise_server import expected_recipes, recipe_fingerprint, validate_report, validate_recipe_exercise
 
 CHECKS = {
     "client_with_dragonrise", "workstation_and_jei", "survival_each_tier",
@@ -46,6 +46,12 @@ def validate_acceptance(directory, expected, fingerprint):
         server_ok = True
     except (OSError, ValueError, KeyError, TypeError) as exc:
         blockers.append("Server decoding: " + str(exc))
+    execution_count = None
+    if server_ok and "recipe_exercise" in reports["present_restart"]:
+        try:
+            execution_count = validate_recipe_exercise(reports["present_restart"], expected)
+        except (ValueError, KeyError, TypeError) as exc:
+            blockers.append("Automated recipe execution: " + str(exc))
     proven = set()
     try:
         manual = read(directory / "manual-acceptance.json")
@@ -66,6 +72,9 @@ def validate_acceptance(directory, expected, fingerprint):
     complete = server_ok and not blockers and proven == set(expected)
     return {"server_decode_verified": server_ok, "runtime_verified": complete,
             "obtainable_coverage_percent": 100.0 * len(proven) / len(expected) if server_ok and proven else None,
+            "craft_execution_verified_count": execution_count,
+            "craft_execution_coverage_percent": (100.0 * execution_count / len(expected)
+                                                  if execution_count is not None else None),
             "acceptance_blockers": blockers}
 
 

@@ -75,7 +75,26 @@ def validate_report(report, present, expected):
         raise ValueError("Missing original SBW recipes")
 
 
-def boot(server, reports, label, present, expected):
+def validate_recipe_exercise(report, expected):
+    """Validate actual executed recipe contracts, not survival progression."""
+    exercises = report.get("recipe_exercise")
+    if not isinstance(exercises, dict) or set(exercises) != set(expected):
+        raise ValueError("Executed recipe IDs differ from inventory")
+    for rid, row in exercises.items():
+        wanted = expected[rid]
+        is_sbw = wanted["serializer"] == "superbwarfare:vehicle_assembling"
+        method = "sbw_server_menu_survival" if is_sbw else "vanilla_recipe_matches_assemble"
+        observed = report["observations"][rid]
+        if (row.get("method") != method or row.get("inputs_before") != wanted["ingredients"]
+                or row.get("output_item") != observed["item"] or row.get("output_count") != wanted["count"]
+                or row.get("output_components_match") is not True or row.get("missing_input_rejected") is not True):
+            raise ValueError("Executed recipe contract mismatch: " + rid)
+        if is_sbw and row.get("inputs_after") != {}:
+            raise ValueError("SBW input consumption mismatch: " + rid)
+    return len(exercises)
+
+
+def boot(server, reports, label, present, expected, exercise=False):
     dest = reports / (label + ".json")
     log = reports / (label + ".log")
     dest.unlink(missing_ok=True)
@@ -92,6 +111,8 @@ def boot(server, reports, label, present, expected):
                         time.sleep(1)
                         continue
                     validate_report(report, present, expected)
+                    if exercise:
+                        validate_recipe_exercise(report, expected)
                     break
                 if process.poll() is not None:
                     raise RuntimeError("Server exited before observer: " + label)
@@ -120,6 +141,7 @@ def main():
     parser.add_argument("--dragonrise", type=Path, required=True)
     parser.add_argument("--reports", type=Path, required=True)
     parser.add_argument("--upgrade-pack", type=Path, help="Successor pack for disposable real upgrade before restart")
+    parser.add_argument("--exercise-recipes", action="store_true", help="Execute actual recipe paths after upgrade/restart")
     parser.add_argument("--accept-minecraft-eula", action="store_true", required=True)
     args = parser.parse_args()
     server, reports = args.server.resolve(), args.reports.resolve()
@@ -177,13 +199,18 @@ def main():
         jvm.write_text(original + "\n-Xms2G\n-Xmx5G\n"
             + "-Dtechquest.dragonrise.expected=" + str(expected_path) + "\n"
             + "-Dtechquest.dragonrise.report=" + str(reports / (label + ".json")) + "\n"
-            + "-Dtechquest.dragonrise.present=" + str(present).lower() + "\n", encoding="utf-8")
-        results[label] = boot(server, reports, label, present, expected)
+            + "-Dtechquest.dragonrise.present=" + str(present).lower() + "\n"
+            + "-Dtechquest.dragonrise.exercise=" + str(args.exercise_recipes and label == "present_restart").lower() + "\n", encoding="utf-8")
+        results[label] = boot(server, reports, label, present, expected,
+                              exercise=args.exercise_recipes and label == "present_restart")
     before = set(results["absent"]["original_sbw_recipe_ids"])
     for label in ("present_existing_world", "present_restart"):
         if not before <= set(results[label]["original_sbw_recipe_ids"]):
             raise ValueError("Original SBW recipes disappeared: " + label)
-    print("All real server recipe loading phases passed; crafting and JEI remain unverified.")
+    if args.exercise_recipes:
+        count = validate_recipe_exercise(results["present_restart"], expected)
+        print(f"Executed {count}/{len(expected)} real recipe paths with supplied inputs; survival progression, deployment and JEI remain separate.")
+    print("All real server recipe loading phases passed.")
 
 
 if __name__ == "__main__":

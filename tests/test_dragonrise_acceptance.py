@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from scripts.dragonrise_acceptance import CHECKS, current_acceptance, validate_acceptance
-from scripts.smoke_dragonrise_server import expected_recipes, validate_report
+from scripts.smoke_dragonrise_server import expected_recipes, validate_report, validate_recipe_exercise
 
 
 class DragonRiseAcceptanceTests(unittest.TestCase):
@@ -37,6 +37,28 @@ class DragonRiseAcceptanceTests(unittest.TestCase):
                     "count":1, "decoded_ingredients":{"minecraft:iron_ingot":1}}}}
         with self.assertRaisesRegex(ValueError, "ingredient"):
             validate_report(report, True, expected)
+
+    def test_execution_requires_real_method_contract_and_negative_case(self):
+        expected = {"r": {"serializer": "superbwarfare:vehicle_assembling", "count": 1,
+                           "ingredients": {"minecraft:iron_ingot": 2}}}
+        report = {"observations": {"r": {"item": "superbwarfare:container"}},
+                  "recipe_exercise": {"r": {"method": "sbw_server_menu_survival",
+                      "inputs_before": {"minecraft:iron_ingot": 2}, "inputs_after": {},
+                      "output_item": "superbwarfare:container", "output_count": 1,
+                      "output_components_match": True, "missing_input_rejected": True}}}
+        self.assertEqual(validate_recipe_exercise(report, expected), 1)
+        for field, bad in (("inputs_after", {"minecraft:iron_ingot": 1}),
+                           ("missing_input_rejected", False),
+                           ("output_components_match", False),
+                           ("method", "decoder_only")):
+            with self.subTest(field=field):
+                altered = json.loads(json.dumps(report))
+                altered["recipe_exercise"]["r"][field] = bad
+                with self.assertRaises(ValueError):
+                    validate_recipe_exercise(altered, expected)
+        report["recipe_exercise"].clear()
+        with self.assertRaises(ValueError):
+            validate_recipe_exercise(report, expected)
 
     def test_synthetic_evidence_requires_all_phases_and_every_recipe(self):
         expected = {"r": {"kind":"item", "target":"dragonrise_reforge:test",

@@ -17,8 +17,11 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 /** Observer of real server recipe decoding. No crafting, spawning or player simulation. */
 @Mod("techquest_dragonrise_probe")
 public final class DragonRiseProbe {
+    private final DragonRiseRecipeExercise exercise = new DragonRiseRecipeExercise();
+
     public DragonRiseProbe() {
         NeoForge.EVENT_BUS.addListener(this::onStarted);
+        NeoForge.EVENT_BUS.addListener(exercise::onEntityJoin);
     }
 
     private static boolean containsExact(Tag tag, String expected) {
@@ -68,6 +71,8 @@ public final class DragonRiseProbe {
             var expected = JsonParser.parseString(Files.readString(expectedFile)).getAsJsonObject();
             var errors = new JsonArray();
             var observations = new JsonObject();
+            var exercises = new JsonObject();
+            boolean exerciseRecipes = present && Boolean.getBoolean("techquest.dragonrise.exercise");
             var recipes = new TreeMap<String, RecipeHolder<?>>();
             var sbw = new TreeSet<String>();
             for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -130,6 +135,8 @@ public final class DragonRiseProbe {
                             observation.addProperty("deployment_entity", target);
                         observation.add("decoded_ingredients", new Gson().toJsonTree(decoded));
                         observations.add(id, observation);
+                        if (exerciseRecipes)
+                            exercises.add(id, exercise.execute(server.overworld(), holder, serializer, expectedCounts, stack));
                     } catch (Exception ex) {
                         errors.add("Exception evaluating " + id + ": " + ex);
                     }
@@ -143,6 +150,7 @@ public final class DragonRiseProbe {
             report.addProperty("loaded", recipes.size());
             report.add("observations", observations);
             report.add("errors", errors);
+            if (exerciseRecipes) report.add("recipe_exercise", exercises);
             var original = new JsonArray();
             sbw.forEach(original::add);
             report.add("original_sbw_recipe_ids", original);
