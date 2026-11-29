@@ -50,7 +50,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Prepare exact Touhou Little Maid pilot manifest (PR 85 only)
+      - name: Verify exact Touhou Little Maid pilot lock (PR 85 only)
         if: github.head_ref == 'experiment/touhou-little-maid-pilot-test' || github.ref_name == 'experiment/touhou-little-maid-pilot-test'
         run: |
           python - <<'PY'
@@ -63,8 +63,9 @@ jobs:
           path = Path("modlist.json")
           cfg = json.loads(path.read_text(encoding="utf-8"))
           assert (cfg["version"], cfg["minecraft"], cfg["loader"], cfg["loader_version"]) == ("0.3.3.1","1.21.1","neoforge","21.1.264")
-          assert not any(m["project"] in ("touhou-little-maid",project,"promaid","doggies-new-vehicle") for m in cfg["mods"])
-          assert project not in cfg["modrinth_lock"]
+          rows = [m for m in cfg["mods"] if m["project"] == "touhou-little-maid"]
+          assert len(rows) == 1 and rows[0]["version_id"] == vid and rows[0]["required"] and rows[0]["environment"] == sides
+          assert not any(m["project"] in ("promaid","doggies-new-vehicle") for m in cfg["mods"])
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent":"Nessoro/TechQuest-Modpack (PR 85 pilot)"})
               with urllib.request.urlopen(req, timeout=120) as response:
@@ -97,9 +98,7 @@ jobs:
               assert "META-INF/neoforge.mods.toml" in jar.namelist()
               print(jar.read("META-INF/neoforge.mods.toml").decode("utf-8"))
           pin = {"title":"Touhou Little Maid","version":version,"version_id":vid,"filename":filename,"sha512":sha,"environment":sides}
-          cfg["mods"].append({"project":"touhou-little-maid","group":"NPC","required":True,"version_id":vid,"environment":sides,"note":"PR 85 experiment only; no recipe or balance changes."})
-          cfg["modrinth_lock"][project] = pin
-          path.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          assert cfg["modrinth_lock"][project] == pin, "Committed lock differs from official metadata"
           Path("touhou-pilot-lock.json").write_text(json.dumps({project:pin},indent=2)+"\n",encoding="utf-8")
           print("PR 85 verified original JAR and lock:",json.dumps({project:pin}))
           PY

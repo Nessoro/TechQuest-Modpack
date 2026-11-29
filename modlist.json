@@ -599,6 +599,17 @@
         "server": "required"
       },
       "note": "Iskander Rocket Mod 2.0.1 (rcatlab, MIT) для NeoForge 1.21.1: баллистическая ракета дальностью до 10 000 блоков; огромный кратер и ударная волна, сначала проверять только в отдельном тестовом мире; мод нужен и клиенту, и серверу. Не зависит от Iskandert's Library."
+    },
+    {
+      "project": "touhou-little-maid",
+      "group": "NPC",
+      "required": true,
+      "version_id": "X9LKPySd",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      },
+      "note": "PR #85 experiment only. Official 1.4.6 NeoForge 1.21.1; original JAR SHA-512 and metadata verified in Actions run 46246398091. No new mandatory libraries; autonomous vehicle control untested."
     }
   ],
   "manual_mods": [
@@ -1855,6 +1866,17 @@
       "version_id": "7E52UnH3",
       "filename": "betterblockz-0.2.10-1.21.1-neoforge.jar",
       "sha512": "aa68aea80c5ab0c3d02ea41bb3eaafc3d29e23502dbfb24e7fd470a920ccf07f1fc91acc7c29268324a8ba9f4b09ce48b140ed053f9570982cbefbf55807b8f3",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      }
+    },
+    "R0bDWFAW": {
+      "title": "Touhou Little Maid",
+      "version": "1.4.6-neoforge+mc1.21.1",
+      "version_id": "X9LKPySd",
+      "filename": "touhoulittlemaid-1.4.6-neoforge+mc1.21.1.jar",
+      "sha512": "8ac0bc57ec419abfb0baf523a56ede0c76c8bd22e84d242cf7fef08a3d0b0896bddcf933afa6a58a2b5ee2777e4f2ed7f5caafc9ecfc44ed3cd945675f87523d",
       "environment": {
         "client": "required",
         "server": "required"
