@@ -144,6 +144,40 @@ class LocalizationAuditTests(unittest.TestCase):
             self.assertEqual(report["warning_count"], 1)
             self.assertIn("bad", report["warnings"][0])
 
+    def test_first_party_locale_priority_is_not_filename_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with zipfile.ZipFile(root / "waystones-fixture.jar", "w") as jar:
+                jar.writestr("assets/waystones/lang/en_us.json", '{"edit":"Edit %s"}')
+                jar.writestr("assets/waystones/lang/ru_ru.json", '{"edit":"Настройки"}')
+            with zipfile.ZipFile(root / "techquest-compat-1.0.0.jar", "w") as jar:
+                jar.writestr("assets/waystones/lang/ru_ru.json", '{"edit":"Настройки %s"}')
+            report = audit_mod.audit(root)
+            self.assertEqual(report["total_placeholder_mismatches"], 0)
+
+    def test_owo_rich_components_preserve_indices_and_styles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            en = [{"text":"Model: ","color":"yellow"},{"index":0,"color":"gray"}]
+            ru = [{"text":"Модель: ","color":"yellow"},{"index":0,"color":"gray"}]
+            def write(russian):
+                with zipfile.ZipFile(root / "owo.jar", "w") as jar:
+                    jar.writestr("assets/owo/lang/en_us.json", json.dumps({"k":en}))
+                    jar.writestr("assets/owo/lang/ru_ru.json", json.dumps({"k":russian}))
+            write(ru)
+            result = audit_mod.audit(root)
+            self.assertEqual(result["total_english_keys"], 1)
+            self.assertEqual(result["total_missing_keys"], 0)
+            self.assertEqual(result["total_placeholder_mismatches"], 0)
+            self.assertEqual(result["warning_count"], 0)
+            ru[1]["index"] = 1
+            write(ru)
+            self.assertEqual(audit_mod.audit(root)["total_placeholder_mismatches"], 1)
+            write({"unknown": True})
+            result = audit_mod.audit(root)
+            self.assertEqual(result["total_missing_keys"], 1)
+            self.assertEqual(result["warning_count"], 1)
+
     def test_empty_directory_must_not_look_like_full_translation(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "No JARs"):

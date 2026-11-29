@@ -14,5 +14,98 @@
   "text.owo.configure_hot_reload.choose_file": "Выбрать файл",
   "text.owo.configure_hot_reload.reload_from.unset": "Не задано",
   "text.owo.configure_hot_reload.save": "Сохранить",
-  "text.owo.configure_hot_reload.title": "Настроить горячую перезагрузку"
+  "text.owo.configure_hot_reload.title": "Настроить горячую перезагрузку",
+  "text.owo.config.applies_after_restart": [
+    {
+      "text": "⏻ ",
+      "color": "#FAEA48"
+    },
+    {
+      "text": "Эта настройка применяется после перезапуска",
+      "color": "gray"
+    }
+  ],
+  "text.owo.config.boolean_toggle.disabled": [
+    "",
+    {
+      "text": "[",
+      "color": "gray"
+    },
+    {
+      "text": "❌",
+      "color": "#EB1D36"
+    },
+    {
+      "text": "]",
+      "color": "gray"
+    },
+    " Выключено"
+  ],
+  "text.owo.config.boolean_toggle.enabled": [
+    "",
+    {
+      "text": "[",
+      "color": "gray"
+    },
+    {
+      "text": "✔",
+      "color": "#28FFBF"
+    },
+    {
+      "text": "]",
+      "color": "gray"
+    },
+    " Включено"
+  ],
+  "text.owo.config.managed_by_server": [
+    {
+      "text": "⚑ ",
+      "color": "#EB1D36"
+    },
+    {
+      "text": "Эта настройка управляется сервером\n   Отключитесь от сервера, чтобы изменить её",
+      "color": "gray"
+    }
+  ],
+  "text.owo.config.sections": {
+    "text": "Разделы",
+    "underlined": true
+  },
+  "text.owo.configure_hot_reload.model": [
+    {
+      "text": "Модель: ",
+      "color": "yellow"
+    },
+    {
+      "index": 0,
+      "color": "gray"
+    }
+  ],
+  "text.owo.configure_hot_reload.reload_from": [
+    {
+      "text": "Перезагрузить из: ",
+      "color": "yellow"
+    },
+    {
+      "index": 0,
+      "color": "gray"
+    }
+  ],
+  "text.owo.itemGroup.select_hint": {
+    "text": "Нажмите с Shift, чтобы выбрать несколько",
+    "color": "gray"
+  },
+  "text.owo.itemGroup.tab_template": [
+    {
+      "index": 0
+    },
+    {
+      "text": " > ",
+      "color": "gray"
+    },
+    {
+      "index": 1,
+      "color": "dark_gray"
+    }
+  ]
 }

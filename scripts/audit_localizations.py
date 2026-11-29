@@ -48,14 +48,46 @@ def placeholder_signature(value):
 
 
 
+def component_signature(value):
+    """Reviewed oωo rich-language format: preserve layout, styles and argument indices."""
+    if isinstance(value, str):
+        return ("text", placeholder_signature(value))
+    if isinstance(value, list) and value:
+        return ("list", tuple(component_signature(child) for child in value))
+    if isinstance(value, dict):
+        if set(value) - {"text", "index", "color", "underlined"}:
+            raise ValueError("Unknown rich-text component fields")
+        if ("text" in value) == ("index" in value):
+            raise ValueError("Rich-text component must have text or index")
+        if "text" in value and not isinstance(value["text"], str):
+            raise ValueError("Invalid component text")
+        if "index" in value and (type(value["index"]) is not int or value["index"] < 0):
+            raise ValueError("Invalid component index")
+        if "color" in value and not isinstance(value["color"], str):
+            raise ValueError("Invalid component color")
+        if "underlined" in value and type(value["underlined"]) is not bool:
+            raise ValueError("Invalid underline flag")
+        return ("component", tuple(sorted((key, component_signature(val) if key == "text" else val)
+                                           for key, val in value.items())))
+    raise ValueError("Unsupported rich-text component")
+
+
+def value_signature(value):
+    return placeholder_signature(value) if isinstance(value, str) else component_signature(value)
+
+
 def audit(mods_dir):
-    files = sorted(Path(mods_dir).glob("*.jar"))
+    # Model the explicit AFTER ordering of the first-party locale overlay.
+    # Runtime client checks remain mandatory; filename order is not resource precedence.
+    files = sorted(Path(mods_dir).glob("*.jar"),
+                   key=lambda p: (p.name == "techquest-compat-1.0.0.jar", p.name))
     if not files:
         raise ValueError(f"No JARs in {mods_dir}")
     english = defaultdict(dict)
     russian = defaultdict(dict)
     origins = defaultdict(set)
     warnings = []
+    rich_components = defaultdict(set)
     for jar_path in files:
         try:
             with zipfile.ZipFile(jar_path) as archive:
@@ -78,11 +110,23 @@ def audit(mods_dir):
                     # Exclude metadata before validating player-facing strings.
                     data = {key: value for key, value in data.items()
                             if not key.startswith("_")}
-                    invalid = sorted(key for key, value in data.items() if not isinstance(value, str))
+                    valid = {}
+                    invalid = []
+                    for key, value in data.items():
+                        if isinstance(value, str):
+                            valid[key] = value
+                        elif namespace == "owo":
+                            try:
+                                component_signature(value)
+                                valid[key] = value
+                                rich_components[locale].add(key)
+                            except ValueError:
+                                invalid.append(key)
+                        else:
+                            invalid.append(key)
                     if invalid:
-                        warnings.append(f"{jar_path.name}: non-string locale values in {info.filename}: {invalid}")
-                    # One malformed upstream entry must not hide every valid string.
-                    data = {key: value for key, value in data.items() if isinstance(value, str)}
+                        warnings.append(f"{jar_path.name}: non-string locale values in {info.filename}: {sorted(invalid)}")
+                    data = valid
                     target = english if locale == "en_us" else russian
                     target[namespace].update(data)
                     origins[namespace].add(jar_path.name)
@@ -97,10 +141,10 @@ def audit(mods_dir):
         # Compare formatter argument indices and types, not just the number
         # of placeholders. A dropped or reordered unindexed %s/%d is unsafe.
         mismatches = {
-            key: {"english": placeholder_signature(en[key]),
-                  "russian": placeholder_signature(ru[key])}
+            key: {"english": value_signature(en[key]),
+                  "russian": value_signature(ru[key])}
             for key in sorted(set(en) & set(ru))
-            if placeholder_signature(en[key]) != placeholder_signature(ru[key])
+            if value_signature(en[key]) != value_signature(ru[key])
         }
         results[namespace] = {
             "english_keys": len(en),
@@ -121,6 +165,7 @@ def audit(mods_dir):
         "total_english_keys": sum(x["english_keys"] for x in results.values()),
         "total_missing_keys": sum(x["missing_count"] for x in results.values()),
         "total_placeholder_mismatches": sum(x["placeholder_mismatch_count"] for x in results.values()),
+        "reviewed_owo_rich_components": {locale: sorted(keys) for locale, keys in rich_components.items()},
         "warning_count": len(warnings),
         "warnings": warnings,
         "namespaces": results,

@@ -40,6 +40,25 @@ jobs:
               report=current_acceptance(d)
               print("HISTORICAL_SERVER_VALIDATION",json.dumps(report))
               assert report["server_decode_verified"]
+          # Persist the exact historical report ZIP via verified blob export, not reconstructed data.
+          import base64, subprocess
+          archive=subprocess.check_output(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/15282774085/zip"])
+          assert hashlib.sha256(archive).hexdigest()=="c7b1fc88ff74246de0ab64403da778047e11f8f8f06df19d76a997ab6cfbe53d"
+          encoded=base64.b64encode(archive).decode()
+          for i in range(0,len(encoded),4000):
+              print("TQ_RUNTIME_ZIP",i//4000,encoded[i:i+4000])
+          # Check the exact missing-key inventory and original formatter signatures
+          # before a new version is built.
+          with artifact(15291242080,"be8c56ea752715c1f622e01ea2dd6a04712038b26bf38adf581b39018bed817d") as z:
+              report=json.loads(z.read("locale-report.json"))
+          from scripts.audit_localizations import placeholder_signature
+          for ns in ("wands","inventoryessentials","owo"):
+              row=report["namespaces"][ns]
+              overlay=json.loads(pathlib.Path(f"compat/techquest-compat/assets/{ns}/lang/ru_ru.json").read_text())
+              assert set(row["missing_keys"]) <= set(overlay), (ns, set(row["missing_keys"])-set(overlay))
+              for key, source in row["missing_english"].items():
+                  assert placeholder_signature(source)==placeholder_signature(overlay[key]), (ns,key)
+              print("EXACT_TRANSLATION_COVERAGE",ns,len(row["missing_keys"]))
           cfg=json.loads(pathlib.Path("modlist.json").read_text())
           namespaces={"forgematica":"litematica","oritech":"oritech","waystones":"waystones","mowziesmobs":"mowziesmobs","owo-lib":"owo"}
           keys={"litematica":["litematica.gui.label.schematic_verifier.status.done_errors"],"oritech":["tooltip.oritech.jetpack_fuel"],"waystones":["container.waystones.waystone_settings"],"owo":["text.owo.config.applies_after_restart","text.owo.config.boolean_toggle.disabled","text.owo.config.boolean_toggle.enabled","text.owo.config.managed_by_server","text.owo.config.sections","text.owo.configure_hot_reload.model","text.owo.configure_hot_reload.reload_from","text.owo.itemGroup.select_hint","text.owo.itemGroup.tab_template"]}
