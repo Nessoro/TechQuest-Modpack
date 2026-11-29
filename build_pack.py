@@ -7,6 +7,7 @@ JAR is read from manual-mods/ and referenced through its immutable GitHub URL.
 The .mrpack contains only a URL and verified hashes, not the third-party JAR.
 """
 import argparse
+import functools
 import hashlib
 import io
 import json
@@ -365,8 +366,36 @@ def hybrid_from_pack(archive, required=False):
     return validate_hybrid_jar(data)
 
 
+@functools.lru_cache(maxsize=1)
+def _compiled_incoming_lethal_mixin():
+    """Deterministically build our first-party Java21 Mixin; no redistributed upstream code."""
+    import subprocess
+    import tempfile
+    javac = shutil.which("javac")
+    if not javac:
+        raise BuildError("JDK 21 javac is required to build the TechQuest compatibility JAR")
+    sources = sorted((ROOT / "compat/hotfix-src/techquest/compat/mixin").glob("Incoming*Mixin.java"))
+    stubs = sorted((ROOT / "compat/hotfix-stubs").rglob("*.java"))
+    if len(stubs) != 12 or len(sources) != 3:
+        raise BuildError("Missing first-party Incoming Mixin sources or type-only Java stubs")
+    with tempfile.TemporaryDirectory(prefix="techquest-incoming-mixin-") as out:
+        cmd = [javac, "--release", "21", "-g:none", "-d", out,
+               *(str(p) for p in stubs), *(str(p) for p in sources)]
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if result.returncode:
+            raise BuildError("First-party Mixin compilation failed: " + result.stderr[-3000:])
+        compiled = {}
+        for source in sources:
+            name = "techquest/compat/mixin/" + source.stem + ".class"
+            content = (Path(out) / name).read_bytes()
+            if not content.startswith(bytes.fromhex("cafebabe")):
+                raise BuildError("Invalid compiled Incoming Mixin classfile: " + name)
+            compiled[name] = content
+        return compiled
+
+
 def compatibility_jar():
-    """Package our data-only NeoForge mod; no third-party binary is embedded."""
+    """Package our first-party NeoForge compatibility mod and compiled Mixin."""
     import io
     source = ROOT / "compat" / "techquest-compat"
     if not (source / "META-INF" / "neoforge.mods.toml").is_file():
@@ -379,6 +408,12 @@ def compatibility_jar():
                 info = zipfile.ZipInfo(path.relative_to(source).as_posix(), (2026, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 archive.writestr(info, path.read_bytes())
+        # Java 21 source is the source of truth; build inside CI/developer tools,
+        # never ask normal players to compile or install Python.
+        for name, content in sorted(_compiled_incoming_lethal_mixin().items()):
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, content)
     return buffer.getvalue()
 
 
@@ -474,6 +509,30 @@ def client_config_overrides(cfg):
     return result
 
 
+def construction_config_overrides(cfg):
+    """Common config: install for both sides; preserve existing configs."""
+    if not any(m["project"] == "inventory-essentials" for m in cfg.get("mods", [])):
+        return {}
+    lock = cfg.get("modrinth_lock", {}).get("Boon8xwi", {})
+    if (lock.get("version_id") != "MVsaPKmO" or
+            lock.get("filename") != "inventoryessentials-neoforge-1.21.1-21.1.14.jar"):
+        raise BuildError("Review Inventory Essentials common config before changing version")
+    return {"config/inventoryessentials-common.toml":
+            (ROOT / "compat" / "inventory-essentials" / "inventoryessentials-common.toml").read_bytes()}
+
+
+def boss_damage_overrides(cfg):
+    """Cataclysm range-only compatibility without bypassing boss mechanics."""
+    if not any(m.get("project") == "l_enders-cataclysm" for m in cfg.get("mods", [])):
+        return {}
+    if cfg.get("minecraft") != "1.21.1" or cfg.get("loader") != "neoforge":
+        raise BuildError("Review Cataclysm range preset for this game version/loader")
+    preset = ROOT / "compat/boss-damage/conditions-preserved.toml"
+    if not preset.is_file():
+        raise BuildError("Missing Cataclysm boss range preset")
+    return {"config/cataclysm-common.toml": preset.read_bytes()}
+
+
 def opac_config_overrides(cfg):
     """Seed a safe Open Parties and Claims config for NEW NeoForge worlds only.
 
@@ -559,11 +618,15 @@ def make_mrpack(cfg, mods, output, manual_files=(), external_files=(), hybrid_da
             archive.writestr("overrides/options.txt", settings)
             archive.writestr("overrides/TECHQUEST_OPTIMIZED.txt",
                 "Unified optimized TechQuest client. Iris shaders are not included. "
-                "Gameplay mods are preserved. Set graphics Fast, view distance 4-6, "
+                "Gameplay mods are preserved. Set graphics Fast, view distance 16, "
                 "particles minimal. The settings are not a guarantee of FPS gains.\n")
         for relative, data in guide_overrides().items():
             archive.writestr("overrides/" + relative, data)
         for relative, data in client_config_overrides(cfg).items():
+            archive.writestr("overrides/" + relative, data)
+        for relative, data in construction_config_overrides(cfg).items():
+            archive.writestr("overrides/" + relative, data)
+        for relative, data in boss_damage_overrides(cfg).items():
             archive.writestr("overrides/" + relative, data)
         for relative, data in opac_config_overrides(cfg).items():
             archive.writestr("overrides/" + relative, data)
@@ -675,6 +738,16 @@ def main():
         target = out / "client" / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+    for relative, data in construction_config_overrides(cfg).items():
+        for side in ("client", "server"):
+            target = out / side / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    for relative, data in boss_damage_overrides(cfg).items():
+        for side in ("client", "server"):
+            target = out / side / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
     for relative, data in opac_config_overrides(cfg).items():
         for side in ("client", "server"):
             target = out / side / relative
@@ -696,7 +769,7 @@ def main():
     (out / "server" / "server.properties").write_text(
         "motd=TechQuest Industrial Frontier\nmax-players=8\nonline-mode=true\n"
         "white-list=true\nenforce-whitelist=true\nenable-rcon=false\n"
-        "view-distance=6\nsimulation-distance=5\nallow-flight=true\n", encoding="utf-8")
+        "view-distance=14\nsimulation-distance=5\nallow-flight=true\n", encoding="utf-8")
     (out / "server" / "START_HERE.txt").write_text(
         "Install official NeoForge %s for Minecraft %s with Java 21; then "
         "review Mojang EULA and set eula=true only if you agree. Enable whitelist "

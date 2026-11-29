@@ -19,6 +19,7 @@ import build_pack
 from scripts.mods_transaction import activate_staged_mods
 from scripts.optional_mod_retention import retain_dragonrise
 from scripts.mi_guide_config import patch_existing_mi_worlds
+from scripts.cataclysm_range import migrate_default_boss_ranges
 
 def client_records(index):
     if index.get("game") != "minecraft":
@@ -74,6 +75,8 @@ def install_guide_overrides(archive, game_dir, apply_player_defaults=True):
                                 "config/physicsmod/physics_server_config.json",
                                 "config/betterzoom-client.toml",
                                 "config/incoming-client.toml",
+                                "config/cataclysm-common.toml",
+                                "config/inventoryessentials-common.toml",
                                 "config/explosionoverhaul/explosionoverhaul-client.toml",
                                 "config/jade/plugins.json",
                                 "config/healthindicatortxf.json5",
@@ -94,6 +97,7 @@ def install_guide_overrides(archive, game_dir, apply_player_defaults=True):
                     output.write(archive.read(info.filename))
             except FileExistsError:
                 pass  # Another writer created player data; never overwrite it.
+    migrate_default_boss_ranges(game_dir / "config" / "cataclysm-common.toml")
 
 
 def install(pack: Path, game_dir: Path, dry_run=False):

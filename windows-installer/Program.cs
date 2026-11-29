@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -25,7 +27,7 @@ internal static class Program
 internal sealed class InstallerForm : Form
 {
     private const string NeoForgeVersion = "21.1.264";
-    private const string PackVersion = "0.3.3.1";
+    private const string PackVersion = "0.3.3.14";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     private readonly TextBox location = new() { Width = 540 };
@@ -34,7 +36,7 @@ internal sealed class InstallerForm : Form
     private readonly Button neoforge = new() { Text = "2. Установить NeoForge", Width = 205, Height = 45 };
     private readonly Button openFolder = new() { Text = "Открыть папку", Width = 150, Height = 37 };
     private readonly Button help = new() { Text = "Инструкция", Width = 130, Height = 37 };
-    private readonly Button importDragonRise = new() { Text = "3. Добавить DragonRise", Width = 245, Height = 45 };
+    private readonly Button importDragonRise = new() { Text = "3. Добавить DragonRise", Width = 205, Height = 37 };
     private readonly Button cancel = new() { Text = "Отмена", Width = 100, Height = 37, Enabled = false };
     private readonly ProgressBar progress = new() { Width = 695, Height = 19 };
     private readonly Label status = new() { Text = "Готово к установке. Minecraft Launcher и Java 21 устанавливаются отдельно.", AutoSize = false, Width = 710, Height = 45 };
@@ -96,6 +98,7 @@ internal sealed class InstallerForm : Form
         openFolder.Location = new Point(32, 488);
         help.Location = new Point(190, 488);
         cancel.Location = new Point(330, 488);
+        importDragonRise.Location = new Point(462, 488);
         progress.Location = new Point(32, 535);
         status.Location = new Point(32, 557);
         install.BackColor = Color.FromArgb(168, 227, 117);
@@ -150,7 +153,7 @@ internal sealed class InstallerForm : Form
             "6. Запускайте профиль NeoForge, НЕ обычную ванильную Minecraft 1.21.1.\n" +
             "7. DragonRise (необязательно): скачайте официальный JAR 1.5.1 и нажмите «3. Добавить DragonRise».\n" +
             "   Проверьте самолёты на новом мире; серверу нужен тот же JAR.\n" +
-            "Оптимизированный профиль: графика Fast, 4–6 чанков, без шейдеров,\n" +
+            "Оптимизированный профиль: графика Fast, 16 чанков (сервер — 14), без шейдеров,\n" +
             "6 ГБ RAM при наличии 16 ГБ системной памяти.\n\n" +
             "В игре: Xaero Minimap/World Map, здоровье мобов Health Indicator TXF (HP цифрами),\n" +
             "книга «Путеводитель TechQuest» через Patchouli (в творческом режиме).\n" +
@@ -234,7 +237,28 @@ internal sealed class InstallerForm : Form
                 if (File.ReadAllText(miPath + ".techquest-original.bak") != miOriginal) return 30;
                 string options = File.ReadAllText(Path.Combine(probe, "options.txt"));
                 if (!options.Split('\n').Contains("graphicsMode:0") ||
-                    !options.Split('\n').Contains("maxFps:60")) return 8;
+                    !options.Split('\n').Contains("maxFps:60") ||
+                    !options.Split('\n').Contains("renderDistance:16")) return 8;
+                string bossPreset = File.ReadAllText(Path.Combine(probe, "config", "cataclysm-common.toml"));
+                if (!bossPreset.Contains("[mobs.ender_guardian.cap_config]") ||
+                    !bossPreset.Contains("range_cap = 256.0")) return 34;
+                // Test the EXE's conservative migration on an existing profile.
+                string rangeProbe = Path.Combine(probe, "boss-range-upgrade");
+                string rangeFolder = Path.Combine(rangeProbe, "config");
+                Directory.CreateDirectory(rangeFolder);
+                string rangePath = Path.Combine(rangeFolder, "cataclysm-common.toml");
+                const string oldRange = "[mobs.ender_golem.cap_config]\nrange_cap = 8.0\ndamage_cap = 333.0\n" +
+                                        "[mobs.ender_guardian.cap_config]\nrange_cap = 12.0\n" +
+                                        "[mobs.ignis.cap_config]\nrange_cap = 123.0\n";
+                File.WriteAllText(rangePath, oldRange);
+                MigrateCataclysmBossRangeCaps(rangeProbe);
+                string newRange = File.ReadAllText(rangePath);
+                if (!newRange.Contains("range_cap = 256.0") ||
+                    !newRange.Contains("damage_cap = 333.0") ||
+                    !newRange.Contains("range_cap = 123.0")) return 37;
+                if (File.ReadAllText(rangePath + ".techquest-before-0334.bak") != oldRange) return 38;
+                MigrateCataclysmBossRangeCaps(rangeProbe);
+                if (File.ReadAllText(rangePath + ".techquest-before-0334.bak") != oldRange) return 39;
                 File.WriteAllText(Path.Combine(probe, "options.txt"), "existing-player-settings");
                 InstallGuideOverrides(probe);
                 if (File.ReadAllText(Path.Combine(probe, "options.txt")) != "existing-player-settings") return 9;
@@ -530,6 +554,8 @@ internal sealed class InstallerForm : Form
                 relative == "config/betterzoom-client.toml" ||
                 
                 relative == "config/incoming-client.toml" ||
+                relative == "config/cataclysm-common.toml" ||
+                relative == "config/inventoryessentials-common.toml" ||
                 relative == "config/explosionoverhaul/explosionoverhaul-client.toml" ||
                 relative == "config/jade/plugins.json" ||
                 relative == "config/healthindicatortxf.json5" ||
@@ -554,6 +580,7 @@ internal sealed class InstallerForm : Form
             using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             source.CopyTo(output);
         }
+        MigrateCataclysmBossRangeCaps(gameDirectory);
         DisableMiRespawnGuideInExistingWorlds(gameDirectory);
     }
 
@@ -784,6 +811,65 @@ internal sealed class InstallerForm : Form
         }
     }
 
+    // Only migrate original Cataclysm defaults on a managed TechQuest profile.
+    // Other values and all other TOML sections remain unchanged; never change symlinks.
+    private static void MigrateCataclysmBossRangeCaps(string gameDirectory)
+    {
+        string configPath = Path.Combine(gameDirectory, "config", "cataclysm-common.toml");
+        if (!File.Exists(configPath) ||
+            (File.GetAttributes(configPath) & FileAttributes.ReparsePoint) != 0) return;
+        string backup = configPath + ".techquest-before-0334.bak";
+        if (File.Exists(backup)) return; // Migration already attempted; preserve that backup.
+        var defaults = new Dictionary<string, double>(StringComparer.Ordinal)
+        {
+            ["mobs.ender_golem.cap_config"] = 8.0,
+            ["mobs.ender_guardian.cap_config"] = 12.0,
+            ["mobs.netherite_monstrosity.cap_config"] = 18.0,
+            ["mobs.ignis.cap_config"] = 15.0,
+            ["mobs.harbinger.cap_config"] = 35.0,
+            ["mobs.leviathan.cap_config"] = 38.0,
+            ["mobs.ancient_remnant.cap_config"] = 14.0,
+            ["mobs.scylla.cap_config"] = 12.0,
+            ["mobs.clawdian.cap_config"] = 12.0,
+            ["mobs.maledictus.cap_config"] = 14.0,
+            ["mobs.prowler"] = 15.0
+        };
+        string original = File.ReadAllText(configPath);
+        string[] lines = original.Split('\n');
+        var rangeLine = new Regex(@"^(?<prefix>[ \t]*range_cap[ \t]*=[ \t]*)(?<value>[0-9]+(?:\.[0-9]+)?)(?<suffix>[ \t]*(?:#[^\r\n]*)?\r?)$");
+        string section = "";
+        bool changed = false;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string trimmed = lines[i].Trim();
+            if (trimmed.StartsWith('[') && trimmed.EndsWith(']'))
+            {
+                section = trimmed[1..^1];
+                continue;
+            }
+            if (!defaults.TryGetValue(section, out double expected)) continue;
+            var match = rangeLine.Match(lines[i]);
+            if (!match.Success ||
+                !double.TryParse(match.Groups["value"].Value, NumberStyles.Float,
+                                 CultureInfo.InvariantCulture, out double actual) || actual != expected)
+                continue;
+            lines[i] = match.Groups["prefix"].Value + "256.0" + match.Groups["suffix"].Value;
+            changed = true;
+        }
+        if (!changed) return;
+        File.Copy(configPath, backup, overwrite: false);
+        string tempFile = configPath + ".techquest-tmp-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.WriteAllText(tempFile, string.Join("\n", lines), new UTF8Encoding(false));
+            File.Move(tempFile, configPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
+        }
+    }
+
     private static void StageFirstPartyCompatibilityJar(string staging)
     {
         // Preserve the existing Create-IC2 recipes and Better Zoom startup Mixin.
@@ -845,7 +931,7 @@ internal sealed class InstallerForm : Form
         }
         if (updating && MessageBox.Show(this,
                 "Обновить существующий TechQuest в этой же папке?\n\n" +
-                "Миры, карты, конфиги и настройки управления останутся на месте.\n" +
+                "Миры и настройки сохраняются; стандартные ограничения дальности боссов Cataclysm обновятся с резервной копией.\n" +
                 "Предыдущие JAR перейдут в одну резервную папку .techquest-previous-mods.\n" +
                 "Предыдущая резервная папка (если есть) будет заменена.\n" +
                 "Проверенный DragonRise 1.5.1 сохраняется автоматически. При несовпадении SHA-256 обновление отменяется.\n\n" +

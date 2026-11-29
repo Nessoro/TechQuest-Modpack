@@ -23,6 +23,7 @@ import build_pack as packbuilder
 from scripts.mods_transaction import activate_staged_mods
 from scripts.optional_mod_retention import retain_dragonrise
 from scripts.mi_guide_config import patch_existing_mi_worlds
+from scripts.cataclysm_range import migrate_default_boss_ranges
 
 NEOFORGE_MAVEN = "https://maven.neoforged.net/releases/net/neoforged/neoforge"
 
@@ -69,7 +70,7 @@ def prepare_properties(target):
             "white-list=true\n"
             "enforce-whitelist=true\n"
             "enable-rcon=false\n"
-            "view-distance=6\n"
+            "view-distance=14\n"
             "simulation-distance=5\n"
             "allow-flight=true\n", encoding="utf-8")
 
@@ -98,7 +99,9 @@ def install_guide_overrides(pack_path, target):
             if not (relative.startswith("patchouli_books/techquest_guide/") or
                     relative in ("config/openloader/packs/techquest_starter_guide.zip",
                                 "config/openloader/packs/techquest_micropatch_033.zip",
-                                "defaultconfigs/openpartiesandclaims-server.toml",
+                                "config/cataclysm-common.toml",
+                                "config/inventoryessentials-common.toml",
+                                 "defaultconfigs/openpartiesandclaims-server.toml",
                                 "defaultconfigs/modern_industrialization-server.toml")):
                 continue
             if ".." in Path(relative).parts or any(c in relative for c in ("\\", "\x00", ":")):
@@ -107,6 +110,7 @@ def install_guide_overrides(pack_path, target):
             destination.parent.mkdir(parents=True, exist_ok=True)
             if not destination.exists():
                 destination.write_bytes(archive.read(entry))
+    migrate_default_boss_ranges(target / "config" / "cataclysm-common.toml")
 
 def install_neoforge(target, version):
     if not shutil.which("java"):
@@ -173,7 +177,7 @@ def install_pack(pack, target, dry_run=False, skip_neoforge=False):
                         dest.write_bytes(archive.read(entry))
             prepare_properties(target)
             (target / "TECHQUEST_README.txt").write_text(
-                "TechQuest 0.3.3.1: server JARs installed with hash checks.\n"
+                "TechQuest " + index["versionId"] + ": server JARs installed with hash checks.\n"
                 "TechQuest Compatibility retained; RPG Core and PMMO excluded.\n"
                 "Superb Warfare client mixin patched only in the server copy.\n"
                 "Existing worlds, config, properties and eula.txt are preserved.\n"
