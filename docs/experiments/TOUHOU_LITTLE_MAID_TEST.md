@@ -1,5 +1,7 @@
 # Touhou Little Maid — isolated experiment
 
+**Phase 1 below is historical; the active Phase 2 instructions are at the end.**
+
 **Тестирование, добавление в main пока нет необходимости.**
 
 TEST ONLY — do not merge into main or publish as a stable release without explicit owner approval.
@@ -41,3 +43,9 @@ Phase 1: owner reports gameplay worked; autonomous takeoff was not confirmed. Ph
 - Patrol Chart (`maid_smart:patrol_chart`): right-click chart, create route, bind maid, start marking, middle-click waypoints, close loop. JAR tooltip says broom/home mode only; upstream v1.3.3 release notes say driver seat 0 with bound closed loop supports aircraft. Test separately; do not assume tooltip or support proves aircraft patrol. See https://github.com/fadersketch/Promaid-mod/blob/main/RELEASE_NOTES_v1.3.3.md and https://github.com/fadersketch/Promaid-mod/blob/main/README.md. Record exact config/mode and whether autonomous cycle works without owner movement.
 - Repeat independently for SBW helicopter, SBW plane, DragonRise helicopter and DragonRise plane with identical original optional JAR on both sides. Record actual entity ID and result. Multiple pilots: 2, 5, 10 separate aircraft, separate takeoff areas, no passengers controlling them; record collisions, pathing, crash and dismount.
 - Dedicated server: use original Java 21/NeoForge 21.1.264 and accepted EULA via existing opt-in smoke workflow; run real in-world multiplayer tests afterwards. Baseline vs Phase 2 same settings/seed/hardware: F3 FPS (and frame time/1% lows if available), spark TPS/MSPT, CPU/RAM, 5 min each at 0/1/2/5/10 active aircraft. Separate idle and flying. PASS only if observed; report crash/logs and safe landing/repeat takeoff separately. CI menu launch alone does not satisfy gameplay or dedicated server testing.
+
+
+### Stationary-owner flight commands (primary test)
+Upstream v1.3.3 notes describe `/set goal <x> <y> <z> [maid]` and Patrol Chart target points separately from continuous route patrol. With the chart in hand, open target management, add/mark a target (middle-click records your current location), then use Fly there; alternatively use the command with coordinates and optionally the maid selected by command completion. Only owned, alive, same-dimension maids qualify. Give the maid a unique name; do not guess command argument syntax beyond the documented form. On failure read the chat reason (e.g. vehicle has no power). The chart's older item tooltip is not definitive for aircraft; test driver seat 0 and home mode with a closed route. Upstream says with no route home-mode aircraft hover, with a route they fly it without following the owner. This is distinct from a guaranteed unassisted landing. Keep owner stationary and outside aircraft during the goal test. Record whether reaching the target results in a genuine touchdown or only arrival/hover, and whether a second goal produces repeat takeoff after touchdown without any manual controls. Test realistic landing off and on separately. Landing with dismount, teleport or manual driving is FAIL for this primary objective.
+
+Server CI smoke covers startup of Phase 2 without and with the unchanged optional DragonRise 1.5.1 downloaded from its official CurseForge CDN. It uses the existing documented owner acceptance of Minecraft EULA for this project's temporary CI servers (see PR #71); automatic run limited to trusted pushes on this branch. Localhost only, isolated worlds, no public server or distributed third-party JARs. No client joins or flight tests claimed by startup checks.
