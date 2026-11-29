@@ -1,0 +1,3 @@
+{
+  "litematica.gui.label.schematic_verifier.status.done_errors": "Ошибки: §cБлоки: %s§r, §6Состояния: %s§r, §bОтсутствуют: %s§r, §dЛишние: %s§r, §eОтличаются: %s§r"
+}

@@ -1,5 +1,6 @@
 {
   "oritech.configuration.interaction": "Настройки взаимодействия",
   "tooltip.oritech.mode_sided_bottom": ": только вывод\n",
-  "tooltip.oritech.mode_sided_top": ": только ввод\n"
+  "tooltip.oritech.mode_sided_top": ": только ввод\n",
+  "tooltip.oritech.jetpack_fuel": "%f/%f мБ %s"
 }
