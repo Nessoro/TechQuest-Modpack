@@ -2,12 +2,41 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import time
 import tomllib
 import zipfile
 from pathlib import Path
+
+def inspect_dist_warnings(data):
+    """Recognize only the observed optional Legendary Monsters camera mixin warning.
+
+    The three adjacent lines identify the exact source and target. Other invalid
+    distribution warnings, including Superb Warfare regressions, remain failures.
+    Preserve the original log and record the known warning explicitly.
+    """
+    lines = re.sub(r"\x1b\[[0-9;]*m", "", data).splitlines()
+    known = []
+    unexpected = []
+    camera = "Attempted to load class net/minecraft/client/Camera for invalid dist DEDICATED_SERVER"
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if (camera in line and "[main/ERROR]" in line
+                and "RuntimeDistCleaner/DISTXFORM" in line
+                and i + 2 < len(lines)
+                and camera in lines[i+1] and "Error loading class: net/minecraft/client/Camera" in lines[i+1]
+                and "@Mixin target net.minecraft.client.Camera was not found legendary_monsters.mixins.json:CameraInvoker from mod legendary_monsters" in lines[i+2]):
+            known.extend(lines[i:i+3])
+            i += 3
+            continue
+        if "invalid dist DEDICATED_SERVER" in line or "ClientLevelMixin from mod superbwarfare" in line:
+            unexpected.append(line)
+        i += 1
+    return known, unexpected
+
 
 def boot(server, report, label):
     log = report / (label + ".log")
@@ -43,8 +72,10 @@ def boot(server, report, label):
                     proc.wait()
     result["exit_code"] = proc.returncode
     data = log.read_text(encoding="utf-8", errors="replace")
-    result["known_server_regression"] = any(x in data for x in (
-        "ClientLevelMixin from mod superbwarfare", "invalid dist DEDICATED_SERVER"))
+    known, unexpected = inspect_dist_warnings(data)
+    result["observed_legendary_monsters_camera_warning"] = known
+    result["unexpected_dist_errors"] = unexpected
+    result["known_server_regression"] = bool(unexpected)
     (report / (label + ".json")).write_text(json.dumps(result, indent=2)+"\n")
     print(json.dumps(result), flush=True)
     if not result["ready"] or not result["clean_shutdown"] or result["known_server_regression"]:
@@ -68,7 +99,11 @@ def main():
     lines += ["server-ip=127.0.0.1", "level-type=minecraft:flat"]
     (a.server / "eula.txt").write_text("eula=true\n")
     properties.write_text("\n".join(lines+["level-name=pilot_baseline"])+"\n")
-    boot(a.server, a.report, "without-dragonrise")
+    failures = []
+    try:
+        boot(a.server, a.report, "without-dragonrise")
+    except RuntimeError as exc:
+        failures.append(str(exc))
     with zipfile.ZipFile(a.dragonrise) as z:
         assert z.testzip() is None
         metadata = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
@@ -76,7 +111,12 @@ def main():
     (a.report / "dragonrise-original-sha512.txt").write_text(hashlib.sha512(a.dragonrise.read_bytes()).hexdigest()+"\n")
     shutil.copyfile(a.dragonrise, mods / "dragonrise_reforge-1.5.1-release.jar")
     properties.write_text("\n".join(lines+["level-name=pilot_dragonrise"])+"\n")
-    boot(a.server, a.report, "with-dragonrise")
+    try:
+        boot(a.server, a.report, "with-dragonrise")
+    except RuntimeError as exc:
+        failures.append(str(exc))
+    if failures:
+        raise RuntimeError("; ".join(failures))
 
 if __name__ == "__main__":
     main()
