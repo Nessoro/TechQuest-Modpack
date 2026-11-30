@@ -5,6 +5,8 @@ on:
     paths:
       - windows-installer/**
       - tests/neoforge-bootstrap/**
+      - tests/updater/**
+      - scripts/sign_release.py
       - scripts/check_neoforge_bootstrap.py
       - scripts/smoke_launcher_install.py
       - scripts/smoke_controller_native.py
@@ -28,6 +30,8 @@ jobs:
         run: python scripts/check_neoforge_bootstrap.py
       - name: Exercise GUI downloader with controlled failures
         run: dotnet run --project tests/neoforge-bootstrap/BootstrapTests.csproj --configuration Release
+      - name: Exercise secure Launcher installation, recovery and signatures
+        run: dotnet run --project tests/updater/UpdaterTests.csproj --configuration Release
       - name: Verify real official sources and every dependency hash
         run: dotnet run --project tests/neoforge-bootstrap/BootstrapTests.csproj --configuration Release --no-build -- --probe-primary
       - name: Verify real fallback with Maven deliberately unavailable
@@ -47,6 +51,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Exercise secure Launcher transactions on Windows
+        run: dotnet run --project tests/updater/UpdaterTests.csproj --configuration Release
       - name: Install real NeoForge client profile with primary Maven unavailable
         run: python scripts/smoke_launcher_install.py
       - name: Check research candidate SDL3 on Windows (not shipped; no flight test)

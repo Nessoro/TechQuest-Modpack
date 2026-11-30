@@ -40,13 +40,16 @@ class RemoveRPGCoreTests(unittest.TestCase):
     def test_windows_installer_requires_compatibility_and_rejects_rpg(self):
         text = (Path(__file__).resolve().parents[1] /
                 "windows-installer/Program.cs").read_text(encoding="utf-8")
-        self.assertIn("StageFirstPartyCompatibilityJar(staging)", text)
+        self.assertIn("TransactionalMods.InstallEmbeddedAsync", text)
         self.assertIn('relative == "mods/techquest-compat-1.0.0.jar"', text)
         self.assertNotIn('relative == "mods/' + RPG_JAR + '"', text)
         self.assertIn('archive.GetEntry("overrides/mods/techquest-compat-1.0.0.jar") is null', text)
         self.assertIn('e.FullName.StartsWith("overrides/mods/techquest-rpg-core"', text)
         self.assertIn('e.FullName.StartsWith("overrides/mods/pmmo-"', text)
-        self.assertIn('name.StartsWith("techquest-rpg-core"', text)
+        updater = (Path(__file__).resolve().parents[1] /
+                   "windows-installer/ReleaseUpdates.cs").read_text(encoding="utf-8")
+        self.assertIn('name.StartsWith("techquest-rpg-core"', updater)
+        self.assertIn('name.StartsWith("pmmo-"', updater)
 
 
 if __name__ == "__main__":

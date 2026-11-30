@@ -88,7 +88,9 @@ class CompatibilityTests(unittest.TestCase):
             gui = (ROOT / "windows-installer" / "Program.cs").read_text(encoding="utf-8")
             self.assertIn('relative == "mods/techquest-compat-1.0.0.jar"', gui)
             self.assertNotIn('relative == "mods/techquest-rpg-core-0.1.0.jar"', gui)
-            self.assertIn("StageFirstPartyCompatibilityJar(staging)", gui)
+            self.assertIn("TransactionalMods.InstallEmbeddedAsync", gui)
+            updater = (ROOT / "windows-installer" / "ReleaseUpdates.cs").read_text(encoding="utf-8")
+            self.assertIn('name is not ("techquest-compat-1.0.0.jar"', updater)
 
     def test_pack_uses_pinned_create_and_superb_warfare(self):
         cfg = json.loads((ROOT / "modlist.json").read_text(encoding="utf-8"))

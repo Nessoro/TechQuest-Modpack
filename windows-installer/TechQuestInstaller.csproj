@@ -8,7 +8,7 @@
     <AssemblyName>TechQuestInstaller</AssemblyName>
     <RootNamespace>TechQuestInstaller</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.3.3.22</Version>
+    <Version>0.3.3.23</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <PublishTrimmed>false</PublishTrimmed>
@@ -18,5 +18,7 @@
   <ItemGroup>
     <EmbeddedResource Include="assets/TechQuest_Optimized.mrpack" LogicalName="TechQuest.Optimized.mrpack" />
     <EmbeddedResource Include="assets/neoforge-21.1.264-bootstrap.json" LogicalName="TechQuest.NeoForge.bootstrap.json" />
+    <EmbeddedResource Include="assets/update-public-key.pem" LogicalName="TechQuest.Update.PublicKey.pem" />
+    <EmbeddedResource Include="assets/legacy-03322.json" LogicalName="TechQuest.Legacy.03322.json" />
   </ItemGroup>
 </Project>

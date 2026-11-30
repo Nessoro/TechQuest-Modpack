@@ -47,12 +47,13 @@ class DragonRiseImportTests(unittest.TestCase):
     def test_installer_wiring(self):
         source = (ROOT / "windows-installer/Program.cs").read_text(encoding="utf-8")
         for expected in (
-            "importDragonRise.Click += (_, _) => ImportDragonRise()",
-            "importDragonRise.Enabled = !busy",
+            "importDragonRise.Click += (_, _) =>",
+            "try { SelectedProfile(); ImportDragonRise(); }",
             "dragonrise_reforge-1.5.1-release.jar",
             "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025",
-            '"superbwarfare", "TECHQUEST_DRAGONRISE_IMPORT.txt"',
-            "File.Copy(source, destination, overwrite: false)",
+            "TransactionalMods.DragonRiseSbwPin",
+            "TransactionalMods.DragonRisePin",
+            "File.Move(temporary, destination, overwrite: false)",
         ):
             self.assertIn(expected, source)
 

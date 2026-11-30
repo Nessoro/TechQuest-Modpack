@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Security;
 using System.Text;
 using System.Text.Json;
 
@@ -24,10 +25,10 @@ internal static class Program
     }
 }
 
-internal sealed class InstallerForm : Form
+internal sealed partial class InstallerForm : Form
 {
     private const string NeoForgeVersion = "21.1.264";
-    private const string PackVersion = "0.3.3.22";
+    private const string PackVersion = "0.3.3.23";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     private readonly TextBox location = new() { Width = 540 };
@@ -43,109 +44,87 @@ internal sealed class InstallerForm : Form
     private CancellationTokenSource? cancellation;
     private readonly string baseDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TechQuest");
-    private string? installedGameDir;
+
+    private bool busy;
+    private bool checkingRelease;
+    private TrustedRelease? availableRelease;
+    private readonly Button checkUpdates = new();
+    private readonly Button applyUpdate = new();
+    private readonly Button rollback = new();
+    private readonly Button downloadExe = new();
+    private readonly CheckBox previewUpdates = new();
 
     internal InstallerForm()
     {
-        Text = "TechQuest " + PackVersion + " — установщик Minecraft 1.21.1";
-        Width = 800;
-        Height = 680;
-        MinimumSize = new Size(760, 660);
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(15, 22, 34);
-        ForeColor = Color.WhiteSmoke;
-        Font = new Font("Segoe UI", 10F);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-
-        var title = new Label { Text = "TECHQUEST  ·  INSTALLER", Left = 30, Top = 26,
-            Width = 715, Height = 43, ForeColor = Color.FromArgb(172, 236, 125),
-            Font = new Font("Segoe UI", 21F, FontStyle.Bold) };
-        var subtitle = new Label { Text = "Minecraft Java 1.21.1  •  NeoForge " + NeoForgeVersion +
-            "  •  BuildCraft + IndustrialCraft", Left = 32, Top = 78, Width = 710, Height = 30,
-            ForeColor = Color.FromArgb(175, 194, 212) };
-        var heading = new Label { Text = "TechQuest " + PackVersion + " — приключения, физика и оптимизация", Left = 32, Top = 126,
-            Width = 700, Height = 30, Font = new Font("Segoe UI", 12F, FontStyle.Bold) };
-        var liteDesc = new Label { Text = "Сохранены все игровые моды. Ускорение: Sodium, ImmediatelyFast, More Culling,",
-            Left = 36, Top = 168, Width = 706, Height = 30, ForeColor = Color.FromArgb(153, 172, 193) };
-        var moreDesc = new Label { Text = "BadOptimizations, Dynamic FPS, FerriteCore и ModernFix. Без Iris и шейдеров.",
-            Left = 36, Top = 197, Width = 706, Height = 30, ForeColor = Color.FromArgb(153, 172, 193) };
-        var pathHeading = new Label { Text = "Папка TechQuest (новая или существующая)", Left = 32, Top = 280,
-            Width = 690, Height = 26, Font = new Font("Segoe UI", 11F, FontStyle.Bold) };
-        location.Location = new Point(32, 311);
-        browse.Location = new Point(596, 309);
+        BuildLauncherLayout();
         browse.Click += (_, _) =>
         {
-            using var dialog = new FolderBrowserDialog {
-                Description = "Выберите папку существующего TechQuest или создайте одну новую",
+            using var dialog = new FolderBrowserDialog
+            {
+                Description = "Выберите отдельную папку TechQuest",
                 SelectedPath = Directory.Exists(location.Text) ? location.Text : baseDir,
                 ShowNewFolderButton = true
             };
-            if (dialog.ShowDialog(this) == DialogResult.OK)
-                location.Text = dialog.SelectedPath;
+            if (dialog.ShowDialog(this) == DialogResult.OK) location.Text = dialog.SelectedPath;
         };
-
-        var safety = new Label {
-            Text = "Единый набор игровых модов для любого ПК и общего сервера.\n" +
-                   "Моды скачиваются по HTTPS с проверкой SHA-512 / SHA-1.",
-            Left = 32, Top = 354, Width = 710, Height = 54,
-            ForeColor = Color.FromArgb(175, 194, 212)
-        };
-
-        install.Location = new Point(32, 421);
-        neoforge.Location = new Point(246, 421);
-        importDragonRise.Location = new Point(460, 421);
-        openFolder.Location = new Point(32, 488);
-        help.Location = new Point(190, 488);
-        cancel.Location = new Point(330, 488);
-        importDragonRise.Location = new Point(462, 488);
-        progress.Location = new Point(32, 535);
-        status.Location = new Point(32, 557);
-        install.BackColor = Color.FromArgb(168, 227, 117);
-        install.ForeColor = Color.FromArgb(18, 33, 18);
-        neoforge.BackColor = Color.FromArgb(41, 56, 79);
-        neoforge.ForeColor = Color.White;
-        foreach (var button in new[] { install, neoforge, openFolder, browse, cancel, help, importDragonRise })
-        {
-            button.FlatStyle = FlatStyle.Flat;
-            button.FlatAppearance.BorderSize = 0;
-        }
-
-        install.Click += async (_, _) => await InstallAsync();
+        location.TextChanged += (_, _) => RefreshProfileStatus();
+        install.Click += async (_, _) => await PrimaryActionAsync();
+        verifyIntegrity.Click += async (_, _) => await RepairMissingAsync();
+        checkUpdates.Click += async (_, _) => await CheckForUpdatesAsync();
+        previewUpdates.CheckedChanged += async (_, _) => await CheckForUpdatesAsync();
+        applyUpdate.Click += async (_, _) => await ApplyUpdateAsync();
+        rollback.Click += async (_, _) => await RollbackAsync();
+        downloadExe.Click += async (_, _) => await DownloadNewInstallerAsync();
         neoforge.Click += async (_, _) => await NeoForgeAsync();
-        openFolder.Click += (_, _) => {
-            var path = installedGameDir ?? location.Text;
-            if (Directory.Exists(path))
-                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        openFolder.Click += (_, _) =>
+        {
+            try
+            {
+                string path = SelectedProfile();
+                if (Directory.Exists(path)) Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch (Exception ex) { ShowLauncherError(ex); }
         };
         cancel.Click += (_, _) => cancellation?.Cancel();
         help.Click += (_, _) => ShowInstructions();
-        importDragonRise.Click += (_, _) => ImportDragonRise();
-        Controls.AddRange(new Control[] {
-            title, subtitle, heading, liteDesc, moreDesc, pathHeading, location,
-            browse, safety, install, neoforge, openFolder, help, cancel, importDragonRise, progress, status
-        });
+        importDragonRise.Click += (_, _) =>
+        {
+            try { SelectedProfile(); ImportDragonRise(); }
+            catch (Exception ex) { ShowLauncherError(ex); }
+        };
+        playOfficial.Click += (_, _) => LaunchMinecraftOfficially();
+        FormClosing += (_, args) =>
+        {
+            if (!busy) return;
+            args.Cancel = true;
+            status.Text = "Дождитесь завершения или отмените загрузку.";
+        };
+        Shown += async (_, _) =>
+        {
+            await RecoverSelectedAsync();
+            await CheckForUpdatesAsync();
+        };
         location.Text = Path.Combine(baseDir, "TechQuest");
     }
 
-    private void SetBusy(bool busy, bool cancellable)
+    private void SetBusy(bool active, bool cancellable)
     {
-        install.Enabled = !busy;
-        neoforge.Enabled = !busy;
-        importDragonRise.Enabled = !busy;
-        browse.Enabled = !busy;
-        location.ReadOnly = busy;
-        cancel.Enabled = busy && cancellable;
-        UseWaitCursor = busy;
+        busy = active;
+        neoforge.Enabled = !active;
+        browse.Enabled = !active;
+        location.ReadOnly = active;
+        previewUpdates.Enabled = !active && !checkingRelease;
+        cancel.Enabled = active && cancellable;
+        UseWaitCursor = active;
+        RefreshProfileStatus();
     }
 
     private void ShowInstructions()
     {
         MessageBox.Show(this,
-            "1. Выберите одну папку TechQuest и нажмите «Установить / обновить»; Python не нужен.\n" +
-            "2. При обновлении существующего TechQuest сохранения и настройки остаются;\n" +
-            "   предыдущие JAR сохраняются в .techquest-previous-mods (одна копия).\n" +
-            "   Оригинальный DragonRise 1.5.1 сохраняется после проверки SHA-256; другие сторонние JAR не переносятся.\n" +
+            "1. Выберите отдельную папку TechQuest и нажмите основную кнопку.\n" +
+            "2. Подписанные обновления меняют только проверенные управляемые моды.\n" +
+            "   Миры, карты, настройки и сторонние JAR сохраняются. Резервная копия доступна для отката.\n" +
             "3. Установите Java 21, если её нет на компьютере.\n" +
             "3. Нажмите «Установить NeoForge», в его окне выберите Install client.\n" +
             "4. Откройте официальный Minecraft Launcher → Установки → NeoForge 21.1.264 → Изменить.\n" +
@@ -184,6 +163,7 @@ internal sealed class InstallerForm : Form
                 if (versionDocument.RootElement.GetProperty("versionId").GetString() != PackVersion) return 32;
             }
             using var resource = GetEmbeddedPack();
+            ReleaseUpdates.VerifyEmbeddedPublicKey();
             var mods = LoadManifest(resource);
             var fileNames = mods.Select(x => x.Name.ToLowerInvariant()).ToArray();
             string[] core = { "industrial-craft-2-nostalgia", "buildcraft", "create-", "mekanism", "incoming-3.10.4" };
@@ -422,19 +402,12 @@ internal sealed class InstallerForm : Form
             byte[] sample = Encoding.UTF8.GetBytes("verified-existing-jar");
             string cacheTest = Path.Combine(probe, "cache-test.jar");
             File.WriteAllBytes(cacheTest, sample);
-            var sampleMod = new ModFile("cache-test.jar",
-                new Uri("https://cdn.modrinth.com/data/example.jar"),
-                Convert.ToHexString(SHA512.HashData(sample)), null, sample.Length);
-            if (!IsVerifiedLocalJar(sampleMod, cacheTest)) return 24;
-            string cacheStage = Path.Combine(probe, "cached-stage");
-            Directory.CreateDirectory(cacheStage);
-            if (!TryReuseVerifiedJar(sampleMod, probe, Path.Combine(probe, "missing-backup"), cacheStage) ||
-                !IsVerifiedLocalJar(sampleMod, Path.Combine(cacheStage, sampleMod.Name))) return 26;
-            File.Delete(Path.Combine(cacheStage, sampleMod.Name));
-            File.WriteAllBytes(cacheTest, Encoding.UTF8.GetBytes("tampered-existing-jar"));
-            if (IsVerifiedLocalJar(sampleMod, cacheTest)) return 25;
-            if (TryReuseVerifiedJar(sampleMod, probe, Path.Combine(probe, "missing-backup"), cacheStage)) return 27;
-            Directory.Delete(cacheStage, recursive: true);
+            var sampleMod = new ManagedMod("cache-test.jar",
+                Convert.ToHexString(SHA512.HashData(sample)), sample.Length);
+            ReleaseUpdates.VerifyFile(cacheTest, sampleMod);
+            File.WriteAllBytes(cacheTest, Enumerable.Repeat((byte)0, sample.Length).ToArray());
+            try { ReleaseUpdates.VerifyFile(cacheTest, sampleMod); return 25; }
+            catch (InvalidDataException) { }
             File.Delete(cacheTest);
             Directory.Delete(updateProbe, recursive: true);
             Directory.Delete(probe, recursive: true);
@@ -445,147 +418,11 @@ internal sealed class InstallerForm : Form
 
     private sealed record ModFile(string Name, Uri Url, string? Sha512, string? Sha1, long Size);
 
-    private static List<ModFile> LoadManifest(Stream packStream)
-    {
-        using var archive = new ZipArchive(packStream, ZipArchiveMode.Read);
-        var entry = archive.GetEntry("modrinth.index.json")
-            ?? throw new InvalidDataException("Отсутствует modrinth.index.json");
-        using var doc = JsonDocument.Parse(entry.Open());
-        var root = doc.RootElement;
-        if (root.GetProperty("game").GetString() != "minecraft")
-            throw new InvalidDataException("Неподдерживаемый тип пакета.");
-        var deps = root.GetProperty("dependencies");
-        if (deps.GetProperty("minecraft").GetString() != "1.21.1" ||
-            deps.GetProperty("neoforge").GetString() != NeoForgeVersion)
-            throw new InvalidDataException("Требуется Minecraft 1.21.1 / NeoForge " + NeoForgeVersion);
-        var output = new List<ModFile>();
-        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in root.GetProperty("files").EnumerateArray())
-        {
-            if (file.GetProperty("env").TryGetProperty("client", out var side) &&
-                side.GetString() == "unsupported")
-                continue;
-            string path = file.GetProperty("path").GetString() ?? "";
-            if (!path.StartsWith("mods/", StringComparison.Ordinal) ||
-                path[5..] != Path.GetFileName(path[5..]) ||
-                path.Contains('\\') || path.Contains("..", StringComparison.Ordinal) ||
-                !path.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Недопустимый путь JAR в пакете: " + path);
-            var name = path[5..];
-            if (name.StartsWith("techquest-rpg-core", StringComparison.OrdinalIgnoreCase) ||
-                name.StartsWith("pmmo-", StringComparison.OrdinalIgnoreCase) ||
-                name.StartsWith("project-mmo", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Удалённый мод запрещён в micro3: " + name);
-            if (!known.Add(name)) throw new InvalidDataException("Повтор файла: " + name);
-            var downloads = file.GetProperty("downloads");
-            if (downloads.GetArrayLength() < 1 ||
-                !Uri.TryCreate(downloads[0].GetString(), UriKind.Absolute, out var url) ||
-                url.Scheme != Uri.UriSchemeHttps ||
-                (url.Host != "cdn.modrinth.com" &&
-                 url.Host != "raw.githubusercontent.com" &&
-                 !(url.Host == "maven.ftb.dev" &&
-                   (url.AbsolutePath == "/releases/dev/ftb/mods/ftb-library-neoforge/2101.1.39/ftb-library-neoforge-2101.1.39.jar" ||
-                    url.AbsolutePath == "/releases/dev/ftb/mods/ftb-ultimine-neoforge/2101.1.15/ftb-ultimine-neoforge-2101.1.15.jar") &&
-                   string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment)) &&
-                 !(url.Host == "mediafilez.forgecdn.net" &&
-                   name == "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" &&
-                   url.AbsolutePath == "/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar" &&
-                   string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment)) &&
-                 !(url.Host == "github.com" &&
-                   url.AbsolutePath == "/zentixua/incoming/releases/download/v3.10.4/incoming-3.10.4.jar" &&
-                   string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment))))
-                throw new InvalidDataException("Недоверенный URL мода: " + name);
-            var hashes = file.GetProperty("hashes");
-            string? sha512 = hashes.TryGetProperty("sha512", out var h512) ? h512.GetString() : null;
-            string? sha1 = hashes.TryGetProperty("sha1", out var h1) ? h1.GetString() : null;
-            if (url.Host == "mediafilez.forgecdn.net" && (sha512 != "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1" || sha1 != "1e78a83dc97f4aea250d2264a3c4ede641b5ee29"))
-                throw new InvalidDataException("Promaid: неверная контрольная сумма");
-            if (sha512 is null && sha1 is null)
-                throw new InvalidDataException("Нет контрольной суммы для " + name);
-            long size = file.TryGetProperty("fileSize", out var sizeValue) ? sizeValue.GetInt64() : 0;
-            if (size <= 0 || size > 512L * 1024 * 1024)
-                throw new InvalidDataException("Недопустимый размер мода: " + name);
-            output.Add(new ModFile(name, url, sha512, sha1, size));
-        }
-        if (output.Count == 0) throw new InvalidDataException("Моды не найдены.");
-        return output;
-    }
+    private static List<ModFile> LoadManifest(Stream packStream) => ReleaseUpdates.ParsePack(packStream).Mods
+        .Select(mod => new ModFile(mod.Identity.Name, mod.Url, mod.Identity.Sha512, mod.Sha1, mod.Identity.Size)).ToList();
 
-    private static bool IsVerifiedLocalJar(ModFile file, string path)
-    {
-        if (!File.Exists(path) || new FileInfo(path).Length != file.Size)
-            return false;
-        try
-        {
-            if (file.Sha512 is not null)
-            {
-                using var sha = SHA512.Create();
-                using var stream = File.OpenRead(path);
-                if (!sha.ComputeHash(stream).AsSpan().SequenceEqual(Convert.FromHexString(file.Sha512)))
-                    return false;
-            }
-            if (file.Sha1 is not null)
-            {
-                using var sha = SHA1.Create();
-                using var stream = File.OpenRead(path);
-                if (!sha.ComputeHash(stream).AsSpan().SequenceEqual(Convert.FromHexString(file.Sha1)))
-                    return false;
-            }
-            return file.Sha512 is not null || file.Sha1 is not null;
-        }
-        catch (IOException) { return false; }
-        catch (UnauthorizedAccessException) { return false; }
-    }
-
-    private static bool TryReuseVerifiedJar(ModFile file, string existingMods,
-                                             string previousMods, string staging)
-    {
-        foreach (string folder in new[] { existingMods, previousMods })
-        {
-            string candidate = Path.Combine(folder, file.Name);
-            if (!IsVerifiedLocalJar(file, candidate))
-                continue;
-            string destination = Path.Combine(staging, file.Name);
-            File.Copy(candidate, destination, overwrite: true);
-            if (IsVerifiedLocalJar(file, destination))
-                return true;
-            File.Delete(destination);
-        }
-        return false;
-    }
-
-    private static async Task DownloadCheckedAsync(ModFile file, string destination, CancellationToken token)
-    {
-        using var response = await Client.GetAsync(file.Url, HttpCompletionOption.ResponseHeadersRead, token);
-        response.EnsureSuccessStatusCode();
-        await using (var input = await response.Content.ReadAsStreamAsync(token))
-        await using (var output = File.Create(destination))
-            await input.CopyToAsync(output, token);
-        if (!IsVerifiedLocalJar(file, destination))
-            throw new InvalidDataException("Размер или SHA не совпадает: " + file.Name);
-    }
-
-    // Bound retries for temporary CDN/routing problems; do not alter pinned URLs or hashes.
-    private static async Task DownloadWithRetryAsync(ModFile file, string destination, CancellationToken token)
-    {
-        for (int attempt = 1; attempt <= 3; attempt++)
-        {
-            token.ThrowIfCancellationRequested();
-            try
-            {
-                await DownloadCheckedAsync(file, destination, token);
-                return;
-            }
-            catch (Exception ex) when (attempt < 3 &&
-                  (ex is HttpRequestException || ex is IOException || ex is InvalidDataException))
-            {
-                if (File.Exists(destination)) File.Delete(destination);
-                await Task.Delay(TimeSpan.FromMilliseconds(650 * attempt * attempt), token);
-            }
-        }
-    }
-
-    private static void InstallGuideOverrides(string gameDirectory, bool applyPlayerDefaults = true)
+    private static void InstallGuideOverrides(string gameDirectory, bool applyPlayerDefaults = true,
+        bool migrateExistingConfigs = true)
     {
         // The .mrpack is a trusted embedded build artifact. Still restrict every
         // extracted path to a narrow first-party allowlist to avoid ZIP traversal.
@@ -605,13 +442,13 @@ internal sealed class InstallerForm : Form
                 relative.StartsWith("patchouli_books/techquest_guide/", StringComparison.Ordinal) ||
                 relative == "config/openloader/packs/techquest_starter_guide.zip" ||
                 relative == "config/openloader/packs/techquest_micropatch_033.zip" ||
+                relative == "config/openloader/packs/techquest_boss_checklist.zip" ||
                 relative == "mods/techquest-compat-1.0.0.jar" ||
                 relative == "TECHQUEST_INGAME_GUIDE.txt" ||
                 relative == "options.txt" ||
                 relative == "config/physicsmod/physics_client_config.json" ||
                 relative == "config/physicsmod/physics_server_config.json" ||
                 relative == "config/betterzoom-client.toml" ||
-                
                 relative == "config/incoming-client.toml" ||
                 relative == "config/cataclysm-common.toml" ||
                 relative == "config/inventoryessentials-common.toml" ||
@@ -631,16 +468,29 @@ internal sealed class InstallerForm : Form
                 relative.Replace('/', Path.DirectorySeparatorChar)));
             if (!destination.StartsWith(safeRoot, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Guide override escaped the install folder.");
+            LauncherPaths.RejectLinks(destination);
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             // Protect existing player-created files; install into an empty profile.
             if (File.Exists(destination))
                 continue;
-            using var source = entry.Open();
-            using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            source.CopyTo(output);
+            string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using var source = entry.Open();
+                using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    source.CopyTo(output);
+                    output.Flush(flushToDisk: true);
+                }
+                File.Move(temporary, destination);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
         }
-        MigrateCataclysmBossRangeCaps(gameDirectory);
-        DisableMiRespawnGuideInExistingWorlds(gameDirectory);
+        if (migrateExistingConfigs)
+        {
+            MigrateCataclysmBossRangeCaps(gameDirectory);
+            DisableMiRespawnGuideInExistingWorlds(gameDirectory);
+        }
     }
 
 
@@ -654,6 +504,7 @@ internal sealed class InstallerForm : Form
             Path.Combine(gameDirectory, "config", name) // legacy MI config location
         };
         string savesRoot = Path.Combine(gameDirectory, "saves");
+        LauncherPaths.RejectLinks(savesRoot);
         if (Directory.Exists(savesRoot))
         {
             foreach (string worldDir in Directory.EnumerateDirectories(savesRoot))
@@ -665,9 +516,8 @@ internal sealed class InstallerForm : Form
         }
         foreach (string configPath in candidates)
         {
-            if (!File.Exists(configPath) ||
-                (File.GetAttributes(configPath) & FileAttributes.ReparsePoint) != 0)
-                continue;
+            LauncherPaths.RejectLinks(configPath);
+            if (!File.Exists(configPath)) continue;
             byte[] bytes = File.ReadAllBytes(configPath);
             bool hasBom = bytes.Length >= 3 && bytes[0] == 0xEF &&
                           bytes[1] == 0xBB && bytes[2] == 0xBF;
@@ -686,9 +536,7 @@ internal sealed class InstallerForm : Form
                 updated = "respawnWithGuideBook = false\n" + current;
             }
             string backup = configPath + ".techquest-original.bak";
-            if (File.Exists(backup) &&
-                (File.GetAttributes(backup) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Unsafe MI guide backup path: " + backup);
+            LauncherPaths.RejectLinks(backup);
             if (!File.Exists(backup))
                 File.Copy(configPath, backup, overwrite: false);
             string temporary = configPath + ".techquest-" + Guid.NewGuid().ToString("N") + ".tmp";
@@ -707,68 +555,43 @@ internal sealed class InstallerForm : Form
         }
     }
 
-    private void ImportDragonRise() => ImportOptionalMod(
-        "DragonRise: Reforge 1.5.1", "dragonrise_reforge-1.5.1-release.jar",
-        "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025",
-        "superbwarfare", "TECHQUEST_DRAGONRISE_IMPORT.txt");
-
-    private void ImportOptionalMod(string label, string expectedName, string releaseUrl,
-        string dependencyPrefix, string receiptName)
+    private void ImportDragonRise()
     {
+        const string expectedName = "dragonrise_reforge-1.5.1-release.jar";
+        const string releaseUrl = "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025";
+        string gameDir = SelectedProfile();
+        string modsDir = Path.Combine(gameDir, "mods");
+        if (!Directory.Exists(modsDir))
+            throw new InvalidDataException("Сначала установите TechQuest в отдельную папку.");
+        string[] dependencies = Directory.GetFiles(modsDir, "superbwarfare-*.jar");
+        if (dependencies.Length != 1 || !TransactionalMods.MatchesSha256(dependencies[0], TransactionalMods.DragonRiseSbwPin))
+            throw new InvalidDataException("Для DragonRise требуется проверенный Superb Warfare.");
+        string destination = Path.Combine(modsDir, expectedName);
+        if (LauncherPaths.Exists(destination))
+            throw new IOException("DragonRise уже установлен. Существующий файл сохранён.");
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Выберите официальный " + expectedName,
+            Filter = "Minecraft NeoForge мод (*.jar)|*.jar",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        string source = dialog.FileName;
+        if (!string.Equals(Path.GetFileName(source), expectedName, StringComparison.OrdinalIgnoreCase) ||
+            !TransactionalMods.MatchesSha256(source, TransactionalMods.DragonRisePin))
+            throw new InvalidDataException("Выберите проверенный " + expectedName + " с CurseForge.");
+        string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            string gameDir = Path.GetFullPath(location.Text);
-            string modsDir = Path.Combine(gameDir, "mods");
-            if (!IsManagedProfile(gameDir) || !Directory.Exists(modsDir) ||
-                !Directory.EnumerateFiles(modsDir, "*.jar").Any())
-                throw new InvalidDataException("Сначала установите TechQuest в отдельную папку.");
-            if (!Directory.EnumerateFiles(modsDir, "*.jar").Any(f =>
-                    Path.GetFileName(f).StartsWith(dependencyPrefix, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidDataException("Не найдена обязательная зависимость: " + dependencyPrefix);
-            using var dialog = new OpenFileDialog
-            {
-                Title = "Выберите официальный " + expectedName + " из CurseForge",
-                Filter = "Minecraft NeoForge мод (*.jar)|*.jar",
-                Multiselect = false
-            };
-            if (dialog.ShowDialog(this) != DialogResult.OK)
-                return;
-            string source = dialog.FileName;
-            if (!string.Equals(Path.GetFileName(source), expectedName, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Ожидается файл " + expectedName);
-            var file = new FileInfo(source);
-            if (file.Length < 1024 * 1024 || file.Length > 100L * 1024 * 1024)
-                throw new InvalidDataException("Размер JAR не соответствует ожидаемым ограничениям.");
-            using (var archive = ZipFile.OpenRead(source))
-            {
-                if (archive.Entries.Count == 0 || archive.Entries.Count > 30000 ||
-                    !archive.Entries.Any(e =>
-                        e.FullName is "META-INF/neoforge.mods.toml" or "META-INF/mods.toml"))
-                    throw new InvalidDataException("Файл не похож на NeoForge мод.");
-            }
-            string destination = Path.Combine(modsDir, expectedName);
-            if (File.Exists(destination))
-                throw new IOException(label + " уже установлен. Не перезаписываем существующий мод.");
-            string fingerprint;
-            using (var stream = File.OpenRead(source))
-                fingerprint = Convert.ToHexString(SHA256.HashData(stream));
-            File.Copy(source, destination, overwrite: false);
-            string receipt = label + " (user imported)\n" +
-                "Official source: " + releaseUrl + "\nSHA-256 (local fingerprint, NOT independently verified): " +
-                fingerprint + "\nServer: copy the exact same JAR to server/mods.\n";
-            File.WriteAllText(Path.Combine(gameDir, receiptName), receipt, Encoding.UTF8);
-            MessageBox.Show(this,
-                label + " добавлен в этот тестовый профиль.\n" +
-                "Для сервера скопируйте тот же JAR в mods.\n" +
-                "Проверьте совместимость с Superb Warfare, Incoming и другими дополнениями.\n" +
-                "SHA-256 — локальный отпечаток, не доказательство подлинности.",
-                label + ": импорт завершён", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            File.Copy(source, temporary, overwrite: false);
+            if (!TransactionalMods.MatchesSha256(temporary, TransactionalMods.DragonRisePin))
+                throw new InvalidDataException("SHA-256 скопированного DragonRise не совпадает.");
+            LauncherPaths.RejectLinks(destination);
+            File.Move(temporary, destination, overwrite: false);
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, ex.Message,
-                label + ": ошибка импорта", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        MessageBox.Show(this, "DragonRise проверен и добавлен. Источник CurseForge\n" + releaseUrl,
+            "Импорт DragonRise", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static bool IsManagedProfile(string target)
@@ -898,10 +721,10 @@ internal sealed class InstallerForm : Form
     private static void MigrateCataclysmBossRangeCaps(string gameDirectory)
     {
         string configPath = Path.Combine(gameDirectory, "config", "cataclysm-common.toml");
-        if (!File.Exists(configPath) ||
-            (File.GetAttributes(configPath) & FileAttributes.ReparsePoint) != 0) return;
+        LauncherPaths.RejectLinks(configPath);
+        if (!File.Exists(configPath)) return;
         string backup = configPath + ".techquest-before-0334.bak";
-        if (File.Exists(backup)) return; // Migration already attempted; preserve that backup.
+        if (LauncherPaths.Exists(backup)) return; // Migration already attempted; preserve that backup.
         var defaults = new Dictionary<string, double>(StringComparer.Ordinal)
         {
             ["mobs.ender_golem.cap_config"] = 8.0,
@@ -988,144 +811,15 @@ internal sealed class InstallerForm : Form
         File.WriteAllBytes(Path.Combine(staging, hybridName), bytes);
     }
 
-    private async Task InstallAsync()
+    private Task InstallAsync() => RunOperationAsync(async (root, token, updates) =>
     {
-        string target = Path.GetFullPath(location.Text);
-        string mods = Path.Combine(target, "mods");
-        string vanillaRoot = Path.GetFullPath(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft"));
-        if (string.Equals(target.TrimEnd('\\'), vanillaRoot.TrimEnd('\\'),
-                StringComparison.OrdinalIgnoreCase))
+        using var embedded = GetEmbeddedPack();
+        int count = await TransactionalMods.InstallEmbeddedAsync(root, embedded, () =>
         {
-            MessageBox.Show(this, "Выберите отдельный профиль TechQuest, а не общий .minecraft.",
-                "Безопасность обновления", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        bool updating = Directory.Exists(mods) &&
-                        Directory.EnumerateFileSystemEntries(mods).Any();
-        if (updating && !IsManagedProfile(target))
-        {
-            MessageBox.Show(this,
-                "Найдены сторонние моды, но нет маркера установки TechQuest.\n" +
-                "Для безопасности автоматическое обновление запрещено.",
-                "Неизвестный профиль", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        if (updating && MessageBox.Show(this,
-                "Обновить существующий TechQuest в этой же папке?\n\n" +
-                "Миры и настройки сохраняются; стандартные ограничения дальности боссов Cataclysm обновятся с резервной копией.\n" +
-                "Предыдущие JAR перейдут в одну резервную папку .techquest-previous-mods.\n" +
-                "Предыдущая резервная папка (если есть) будет заменена.\n" +
-                "Проверенный DragonRise 1.5.1 сохраняется автоматически. При несовпадении SHA-256 обновление отменяется.\n\n" +
-                "Перед обновлением закройте Minecraft и сделайте копию важного мира.",
-                "Обновление TechQuest", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
-                != DialogResult.Yes) return;
-
-        string interrupted = Path.Combine(target, ".techquest-backup-rotation");
-        if (Directory.Exists(interrupted) || File.Exists(interrupted))
-        {
-            if (MessageBox.Show(this,
-                    "Обнаружена незавершённая замена резервной копии.\n\n" +
-                    "Если текущие и предыдущие моды сохранены, установщик переместит оставшуюся копию в .techquest-recovered-backup без удаления.\n" +
-                    "Закройте Minecraft и Launcher, сохраните важные миры. Продолжить?",
-                    "Восстановление обновления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-            try { PreserveInterruptedRotation(target); }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, "Восстановление обновления",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-        }
-
-        cancellation = new CancellationTokenSource();
-        SetBusy(true, true);
-        string staging = Path.Combine(target, ".techquest-download-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            using var pack = GetEmbeddedPack();
-            var list = LoadManifest(pack);
-            Directory.CreateDirectory(staging);
-            progress.Minimum = 0;
-            progress.Maximum = list.Count;
-            progress.Value = 0;
-            int completed = 0, reused = 0, downloaded = 0;
-            // Progress<T> marshals events to WinForms' UI synchronization context.
-            IProgress<(int done, string name, bool reused)> updates =
-                new Progress<(int done, string name, bool reused)>(item =>
-                {
-                    progress.Value = Math.Min(item.done, list.Count);
-                    status.Text = $"Готово {item.done}/{list.Count}: {item.name}" +
-                                  (item.reused ? " (из локальных файлов)" : " (скачано)");
-                });
-            // A handful of concurrent downloads is faster for many small JARs
-            // without overwhelming the Modrinth CDN or saturating slow links.
-            await Parallel.ForEachAsync(list, new ParallelOptions
-            {
-                MaxDegreeOfParallelism = 5,
-                CancellationToken = cancellation.Token
-            }, async (mod, token) =>
-            {
-                string destination = Path.Combine(staging, mod.Name);
-                bool fromCache = TryReuseVerifiedJar(mod, mods,
-                    Path.Combine(target, ".techquest-previous-mods"), staging);
-                if (fromCache)
-                    Interlocked.Increment(ref reused);
-                else
-                {
-                    await DownloadWithRetryAsync(mod, destination, token);
-                    Interlocked.Increment(ref downloaded);
-                }
-                updates.Report((Interlocked.Increment(ref completed), mod.Name, fromCache));
-            });
-            RetainDragonRise(mods, staging);
-            // Stage both verified first-party mods; do not stage RPG Core.
-            StageFirstPartyCompatibilityJar(staging);
-            cancellation.Token.ThrowIfCancellationRequested();
-            ActivateStagedMods(target, staging, () =>
-            {
-                InstallGuideOverrides(target, applyPlayerDefaults: !updating && !IsManagedProfile(target));
-                File.WriteAllText(Path.Combine(target, "TechQuest_НАСТРОЙКА.txt"),
-                    "TechQuest " + PackVersion + "\n" +
-                    "Minecraft Java 1.21.1, NeoForge 21.1.264.\n" +
-                    "Minecraft Launcher -> Установки -> профиль NeoForge -> Папка игры:\n" +
-                    target + "\nJava 21. Не используйте ванильный профиль.\n",
-                    Encoding.UTF8);
-            });
-            installedGameDir = target;
-            status.Text = $"TechQuest: {list.Count} модов, из локальных файлов {reused}, скачано {downloaded}. Профиль Launcher не меняется.";
-            MessageBox.Show(this,
-                (updating ? "TechQuest обновлён в существующей папке!\n\n" :
-                             "TechQuest установлен!\n\n") +
-                target + "\n\n" +
-                (updating ? "Старые моды: .techquest-previous-mods.\n" +
-                            "Ваши миры, настройки и Game Directory сохранены.\n" +
-                            "Проверенный DragonRise сохранён, если был установлен. Другие дополнительные JAR не переносятся." :
-                            "Установите NeoForge 21.1.264 и укажите эту папку в Launcher."),
-                "TechQuest " + PackVersion, MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        catch (OperationCanceledException)
-        {
-            status.Text = "Установка отменена; прежние моды остались без изменений.";
-        }
-        catch (Exception ex)
-        {
-            status.Text = "Ошибка: " + ex.Message;
-            MessageBox.Show(this, ex.Message,
-                "Ошибка установки/обновления", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-        finally
-        {
-            if (Directory.Exists(staging))
-            {
-                try { Directory.Delete(staging, recursive: true); } catch (IOException) { }
-            }
-            SetBusy(false, false);
-            cancellation?.Dispose();
-            cancellation = null;
-        }
-    }
+            InstallGuideOverrides(root, applyPlayerDefaults: !IsManagedProfile(root), migrateExistingConfigs: false);
+        }, updates, token);
+        return $"Установлено модов: {count}. Укажите эту папку в профиле NeoForge официального Minecraft Launcher.";
+    });
 
     private async Task NeoForgeAsync()
     {
