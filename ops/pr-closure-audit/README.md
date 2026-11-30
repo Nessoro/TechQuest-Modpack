@@ -4,7 +4,7 @@
 
 ## Objective
 
-Audit safe closure of obsolete Minecraft pull requests; preserve all useful changes, exact source SHAs, branches, build reservations and artifacts. Exclude Horizon (#8) and localization (#59), which are handled independently. Keep #73, #77, #78, #79, #71, #81 and #46 open unless the owner explicitly changes the scope.
+Audit safe closure of obsolete Minecraft pull requests and preserve useful changes, exact source SHAs, branches, build reservations and artifacts. Horizon (#8) and localization (#59) are handled independently. Keep #46, #78 and #79 open unless the owner changes their scope. Keep the permanent audit PR #82 open on its isolated base.
 
 ## Procedure
 

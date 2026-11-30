@@ -5,29 +5,31 @@
     59
   ],
   "keep_open": [
-    73,
-    77,
+    46,
     78,
     79,
-    71,
-    81,
-    46
+    82
   ],
   "candidates": [
     {
       "pr": 76,
-      "successor": 77,
+      "successor": 86,
       "reason": "Duplicate reserved 0.3.3.10; weaker bridge intentionally abandoned"
     },
     {
       "pr": 75,
-      "successor": 77,
-      "reason": "Cumulative successor"
+      "successor": 86,
+      "reason": "Phase-4 guarded Netherite damage bridge accepted in 0.3.3.22"
     },
     {
       "pr": 74,
-      "successor": 77,
-      "reason": "Tracking successor"
+      "successor": 86,
+      "reason": "Selective Obliterator tracking accepted in 0.3.3.22"
+    },
+    {
+      "pr": 77,
+      "successor": 86,
+      "reason": "Corrected boss bridge and pinned JAR audit accepted. Retain branch as base of #78."
     },
     {
       "pr": 72,
