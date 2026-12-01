@@ -92,8 +92,8 @@ jobs:
           if [ -f previous-upgrade/TechQuest_0.3.3.16.mrpack ]; then
             python scripts/install_server.py --pack previous-upgrade/TechQuest_0.3.3.16.mrpack --target smoke-dragonrise --skip-neoforge
           else
-            cp -r output/server/mods output/server/config output/server/patchouli_books smoke-dragonrise/
-            cp output/server/server.properties smoke-dragonrise/
+            pack=$(find output -maxdepth 1 -name '*.mrpack' -print -quit)
+            python scripts/install_server.py --pack "$pack" --target smoke-dragonrise --skip-neoforge
           fi
           # Local-only, isolated test server, no change to packaged properties.
           sed -i '/^server-ip=/d; /^level-type=/d; /^level-name=/d' smoke-dragonrise/server.properties
@@ -102,7 +102,7 @@ jobs:
         with:
           name: dragonrise-runtime-probe
           path: smoke-dragonrise/mods
-      - name: Install hash-verified NeoForge and download original DragonRise
+      - name: Install hash-verified NeoForge
         run: |
           set -euo pipefail
           version=$(python -c 'import json;print(json.load(open("modlist.json"))["loader_version"])')
@@ -112,15 +112,14 @@ jobs:
           curl -fsSL --retry 3 "$url.sha512" -o installer.jar.sha512
           echo "$(cut -d ' ' -f1 installer.jar.sha512)  installer.jar" | sha512sum --check
           java -jar installer.jar --installServer
-          curl --fail --location --retry 2 --max-time 180 --max-filesize 150000000 -o "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" https://mediafilez.forgecdn.net/files/9208/25/dragonrise_reforge-1.5.1-release.jar
-      - name: Verify real recipe decoding with absence, existing world and restart
+      - name: Verify real recipes after clean install or upgrade and restart
         run: |
           set -euo pipefail
-          upgrade=()
+          scenario=(--clean-installed)
           if [ -f previous-upgrade/TechQuest_0.3.3.16.mrpack ]; then
-            upgrade=(--upgrade-pack "$(find output -maxdepth 1 -name '*.mrpack' -print -quit)")
+            scenario=(--upgrade-pack "$(find output -maxdepth 1 -name '*.mrpack' -print -quit)")
           fi
-          python scripts/smoke_dragonrise_server.py --server smoke-dragonrise --dragonrise "$RUNNER_TEMP/dragonrise_reforge-1.5.1-release.jar" --reports dragonrise-runtime-reports --accept-minecraft-eula --exercise-recipes "${upgrade[@]}"
+          python scripts/smoke_dragonrise_server.py --server smoke-dragonrise --dragonrise output/server/mods/dragonrise_reforge-1.5.1-release.jar --reports dragonrise-runtime-reports --accept-minecraft-eula --exercise-recipes "${scenario[@]}"
       - name: Upload reports only
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,11 +1,13 @@
-"""Retain only the independently pinned original DragonRise release on upgrades."""
+"""Preserve an installed original DragonRise on update, including older packs."""
 import hashlib
 import shutil
 from pathlib import Path
 
-DRAGONRISE_NAME = "dragonrise_reforge-1.5.1-release.jar"
-DRAGONRISE_SHA256 = "80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9"
-SBW_SHA256 = "c06b4da8258adbc7d623c5c8e36ffc642c28831ddf6c9aa9c05c10dd18997490"
+from scripts import dragonrise_delivery
+
+DRAGONRISE_NAME = dragonrise_delivery.NAME
+DRAGONRISE_SHA256 = dragonrise_delivery.SHA256
+SBW_SHA256 = dragonrise_delivery.SBW_SHA256
 
 
 def _matches(path, expected):
@@ -18,24 +20,16 @@ def _matches(path, expected):
     return digest.hexdigest() == expected
 
 
-def retain_dragonrise(active, staging):
-    """Copy before activation (and before the server-only SBW patch).
-
-    Fail closed without touching active files if the original or dependency
-    does not match the reviewed pins. Never copy other third-party JARs.
-    """
+def stage_installed_dragonrise(active, staging):
+    """Reuse the reviewed original before acquisition of managed files."""
     active, staging = Path(active), Path(staging)
+    if active.is_symlink() or staging.is_symlink():
+        raise OSError("Refusing DragonRise retention through a symlink")
     source = active / DRAGONRISE_NAME
     if not source.exists() and not source.is_symlink():
         return False
-    if active.is_symlink() or staging.is_symlink():
-        raise OSError("Refusing DragonRise retention through a symlink")
     if not _matches(source, DRAGONRISE_SHA256):
         raise ValueError("Installed DragonRise does not match the pinned original; update cancelled")
-    dependencies = [p for p in staging.iterdir()
-                    if p.name.lower().startswith("superbwarfare-") and p.suffix.lower() == ".jar"]
-    if len(dependencies) != 1 or not _matches(dependencies[0], SBW_SHA256):
-        raise ValueError("Staged Superb Warfare is not the compatible pinned original; update cancelled")
     destination = staging / DRAGONRISE_NAME
     if destination.exists() or destination.is_symlink():
         raise ValueError("DragonRise staging collision; update cancelled")
@@ -44,3 +38,36 @@ def retain_dragonrise(active, staging):
     if not _matches(destination, DRAGONRISE_SHA256):
         raise ValueError("Copied DragonRise failed integrity verification; update cancelled")
     return True
+
+
+def retain_dragonrise(active, staging):
+    """Validate compatibility before staging or activating the optional original."""
+    active, staging = Path(active), Path(staging)
+    source = active / DRAGONRISE_NAME
+    if not source.exists() and not source.is_symlink():
+        return False
+    if active.is_symlink() or staging.is_symlink():
+        raise OSError("Refusing DragonRise retention through a symlink")
+    dragonrise_delivery.check_superb_warfare(staging, SBW_SHA256)
+    return stage_installed_dragonrise(active, staging)
+
+
+def stage_required_dragonrise(active, staging, records, download):
+    """Download a missing original or reuse the verified local JAR."""
+    if Path(active).is_symlink():
+        raise OSError("Refusing DragonRise installation through a symlink")
+    required = any(item["file"]["filename"] == DRAGONRISE_NAME for item in records)
+    if required and Path(active).is_dir() and any(
+            p.suffix.casefold() == ".jar" and dragonrise_delivery.is_dragonrise(p.name) and p.name != DRAGONRISE_NAME
+            for p in Path(active).iterdir()):
+        raise ValueError("A different DragonRise JAR is present; update cancelled")
+    staged = stage_installed_dragonrise(active, staging) if required else False
+    for i, item in enumerate(records, 1):
+        print(f"[{i}/{len(records)}] {item['file']['filename']}", flush=True)
+        if staged and item["file"]["filename"] == DRAGONRISE_NAME:
+            continue
+        download(item, staging)
+    if required:
+        dragonrise_delivery.check_superb_warfare(staging, SBW_SHA256)
+    else:
+        retain_dragonrise(active, staging)

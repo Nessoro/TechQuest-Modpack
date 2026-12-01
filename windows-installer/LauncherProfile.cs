@@ -21,8 +21,7 @@ internal sealed partial class InstallerForm
 
     private void RefreshProfileStatus()
     {
-        install.Enabled = playOfficial.Enabled = verifyIntegrity.Enabled = rollback.Enabled = applyUpdate.Enabled =
-            importDragonRise.Enabled = false;
+        install.Enabled = playOfficial.Enabled = verifyIntegrity.Enabled = rollback.Enabled = applyUpdate.Enabled = false;
         checkUpdates.Enabled = !busy && !checkingRelease;
         downloadExe.Enabled = !busy && !checkingRelease && availableRelease is { } release &&
             ReleaseUpdates.IsNewer(release.VersionId, PackVersion);
@@ -37,11 +36,11 @@ internal sealed partial class InstallerForm
             profileBadge.Text = pending ? "Найдена прерванная установка." : state != null ?
                 $"TechQuest {DisplayVersion(state.ReleaseTag)} · управляемых модов {state.Mods.Count}" :
                 legacy ? "Найдена существующая папка модов." : "TechQuest ещё не установлен в этой папке.";
-            install.Text = pending ? "Восстановить установку" : state != null ? "Проверить файлы" :
+            install.Text = pending ? "Восстановить установку" : state != null ?
+                ReleaseUpdates.IsNewer(PackVersion, state.ReleaseTag) ? "Обновить до " + PackVersion : "Проверить файлы" :
                 legacy ? "Подключить или обновить" : "Установить TechQuest";
             install.Enabled = true;
             playOfficial.Enabled = !pending && (state != null || (legacy && IsManagedProfile(root)));
-            importDragonRise.Enabled = playOfficial.Enabled;
             verifyIntegrity.Enabled = !pending && state != null;
             rollback.Enabled = !pending && state != null && LauncherPaths.Exists(Path.Combine(root, ".techquest", "rollback.json"));
             applyUpdate.Enabled = !pending && state != null && availableRelease is { } update &&
@@ -62,7 +61,13 @@ internal sealed partial class InstallerForm
         {
             string root = SelectedProfile();
             if (TransactionalMods.HasPending(root)) { await RecoverSelectedAsync(); return; }
-            if (TransactionalMods.GetInstalled(root) != null) { await VerifyExistingAsync(); return; }
+            if (TransactionalMods.GetInstalled(root) is { } state)
+            {
+                if (ReleaseUpdates.IsNewer(PackVersion, state.ReleaseTag))
+                    await ApplyEmbeddedUpdateAsync();
+                else await VerifyExistingAsync();
+                return;
+            }
             string mods = Path.Combine(root, "mods");
             if (Directory.Exists(mods) && Directory.EnumerateFileSystemEntries(mods).Any())
                 await AdoptLegacyAsync(root);
@@ -103,6 +108,19 @@ internal sealed partial class InstallerForm
             int count = await TransactionalMods.ApplyPackAsync(path, embedded, "embedded-" + embedded.VersionId,
                 updates, token, initial: true, legacyBaseline: baseline);
             return $"Профиль подключён. Обновлено или восстановлено файлов: {count}.";
+        });
+    }
+
+    private async Task ApplyEmbeddedUpdateAsync()
+    {
+        if (!Confirm("Обновить сборку до " + PackVersion + "? Закройте Minecraft.")) return;
+        await RunOperationAsync(async (root, token, updates) =>
+        {
+            using var stream = GetEmbeddedPack();
+            var pack = ReleaseUpdates.ParsePack(stream, requireFirstParty: true);
+            int count = await TransactionalMods.ApplyPackAsync(root, pack, "embedded-" + pack.VersionId,
+                updates, token, requireNewer: true);
+            return $"Установлена версия {pack.VersionId}. Обновлено файлов: {count}.";
         });
     }
 

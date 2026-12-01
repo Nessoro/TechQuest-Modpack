@@ -52,7 +52,7 @@ internal static class ReleaseUpdates
     }
 
     private static async Task<HttpResponseMessage> OpenAsync(
-        Uri url, bool modDownload, CancellationToken cancellation)
+        Uri url, bool modDownload, CancellationToken cancellation, bool dragonRise = false)
     {
         for (int redirects = 0; redirects <= 5; redirects++)
         {
@@ -64,7 +64,10 @@ internal static class ReleaseUpdates
                 Uri? next = response.Headers.Location;
                 response.Dispose();
                 if (next is null) throw new HttpRequestException("Redirect without Location");
-                url = next.IsAbsoluteUri ? next : new Uri(url, next);
+                next = next.IsAbsoluteUri ? next : new Uri(url, next);
+                if (dragonRise && !DragonRiseDelivery.AllowsRedirect(url, next))
+                    throw new SecurityException("Недопустимое перенаправление при скачивании DragonRise.");
+                url = next;
                 continue;
             }
             if (response.IsSuccessStatusCode) return response;
@@ -95,8 +98,10 @@ internal static class ReleaseUpdates
         Uri url, string destination, ManagedMod expected, string? sha1, CancellationToken token)
     {
         LauncherPaths.RejectLinks(destination);
-        if (!SafeHost(url, true)) throw new SecurityException("Источник файла не разрешён.");
-        using var response = await OpenAsync(url, true, token);
+        bool dragonRise = DragonRiseDelivery.IsDragonRise(expected.Name);
+        if (!SafeHost(url, true) || (dragonRise && !DragonRiseDelivery.IsPublicDownload(url)))
+            throw new SecurityException("Источник файла не разрешён.");
+        using var response = await OpenAsync(url, true, token, dragonRise);
         if (response.Content.Headers.ContentLength > expected.Size)
             throw new InvalidDataException("Unexpected download size");
         await using (var source = await response.Content.ReadAsStreamAsync(token))
@@ -126,6 +131,12 @@ internal static class ReleaseUpdates
         using var stream = File.OpenRead(path);
         if (!SHA512.HashData(stream).AsSpan().SequenceEqual(Convert.FromHexString(mod.Sha512)))
             throw new InvalidDataException("SHA-512 mismatch: " + mod.Name);
+        if (DragonRiseDelivery.IsOriginal(mod))
+        {
+            stream.Position = 0;
+            if (!SHA256.HashData(stream).AsSpan().SequenceEqual(Convert.FromHexString(DragonRiseDelivery.Sha256)))
+                throw new InvalidDataException("SHA-256 DragonRise не совпадает.");
+        }
         if (sha1 != null)
         {
             stream.Position = 0;
@@ -297,8 +308,7 @@ internal static class ReleaseUpdates
                 !unique.Add(path[5..]))
                 throw new SecurityException("Unsafe or duplicate mod path");
             string name = path[5..];
-            if (name.StartsWith("dragonrise", StringComparison.OrdinalIgnoreCase) ||
-                name.StartsWith("techquest-rpg-core", StringComparison.OrdinalIgnoreCase) ||
+            if (name.StartsWith("techquest-rpg-core", StringComparison.OrdinalIgnoreCase) ||
                 name.StartsWith("pmmo-", StringComparison.OrdinalIgnoreCase) ||
                 name.StartsWith("project-mmo", StringComparison.OrdinalIgnoreCase))
                 throw new SecurityException("Управление этим JAR запрещено: " + name);
@@ -314,8 +324,15 @@ internal static class ReleaseUpdates
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
                 !IsManagedSource(uri, path[5..], sha512, sha1))
                 throw new SecurityException("Untrusted mod URL");
-            if (side != "unsupported") mods.Add(new DownloadMod(new ManagedMod(path[5..], sha512.ToLowerInvariant(), size), uri, sha1));
+            var identity = new ManagedMod(name, sha512.ToLowerInvariant(), size);
+            if (DragonRiseDelivery.IsDragonRise(name) && (!DragonRiseDelivery.IsOriginal(identity) ||
+                sha1 == null || side != "required" || file.GetProperty("env").GetProperty("server").GetString() != "required"))
+                throw new SecurityException("В пакете указана несовместимая версия DragonRise.");
+            if (side != "unsupported") mods.Add(new DownloadMod(identity, uri, sha1));
         }
+        if (TryVersion(version, out var packVersion) && packVersion.Revision >= 24 &&
+            !mods.Any(item => DragonRiseDelivery.IsOriginal(item.Identity)))
+            throw new SecurityException("В пакете отсутствует обязательный DragonRise.");
         var bundled = new List<BundledMod>();
         foreach (var embedded in archive.Entries)
         {
@@ -357,6 +374,9 @@ internal static class ReleaseUpdates
     internal static bool IsManagedSource(Uri uri, string name, string? sha512, string? sha1)
     {
         if (!SafeHost(uri, true) || !string.IsNullOrEmpty(uri.Query)) return false;
+        if (DragonRiseDelivery.IsDragonRise(name))
+            return name == DragonRiseDelivery.Name && sha512 == DragonRiseDelivery.Sha512 &&
+                DragonRiseDelivery.IsPublicDownload(uri);
         return uri.Host switch
         {
             "cdn.modrinth.com" => uri.AbsolutePath.StartsWith("/data/", StringComparison.Ordinal),

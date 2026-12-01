@@ -88,7 +88,7 @@ class DragonRiseCraftingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             pack = root / "test.mrpack"
-            build_pack.make_mrpack(build_pack.load_cfg(), [], pack)
+            build_pack.make_mrpack(dict(build_pack.load_cfg(), version="0.3.3.23"), [], pack)
             # Add a synthetic manifest entry so the actual transactional installer
             # runs; only network retrieval is mocked, not activation or extraction.
             fixture = root / "fixture.mrpack"
