@@ -115,7 +115,7 @@ internal sealed partial class InstallerForm
         AutoScaleMode = AutoScaleMode.Dpi;
         DoubleBuffered = true;
 
-        foreach (Button b in new[] { install, neoforge, browse, openFolder, help, importDragonRise,
+        foreach (Button b in new[] { install, neoforge, browse, openFolder, help,
                                        cancel, checkUpdates, applyUpdate, rollback, downloadExe,
                                        playOfficial, verifyIntegrity })
             StyleButton(b, b == install);
@@ -128,7 +128,6 @@ internal sealed partial class InstallerForm
         rollback.Text = "Откат версии";
         downloadExe.Text = "Скачать новый EXE";
         cancel.Text = "Отменить";
-        importDragonRise.Text = "Добавить DragonRise вручную";
         browse.Text = "Выбрать…";
         help.Text = "Как играть";
         previewUpdates.Text = "Получать тестовые версии";
@@ -198,7 +197,6 @@ internal sealed partial class InstallerForm
         var tools = Stack(
             (Caption("ИНСТРУМЕНТЫ", 12, Color.WhiteSmoke, true), 38),
             (neoforge, 47),
-            (importDragonRise, 47),
             (help, 47),
             (Caption("Лицензионный Minecraft и вход Microsoft — только через официальный Launcher.", 9, MutedText), 84)
         );

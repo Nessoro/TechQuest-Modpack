@@ -35,7 +35,7 @@ class IncomingTests(unittest.TestCase):
     def test_pin_and_loader_bumped(self):
         self.assertEqual(self.cfg["loader_version"], "21.1.264")
         self.assertRegex(self.cfg["version"], r"^0\.3\.3\.[1-9][0-9]*$")
-        mods = self.cfg["external_mods"]
+        mods = [row for row in self.cfg["external_mods"] if row.get("id") != "dragonrise_reforge"]
         self.assertEqual(len(mods), 4)
         self.assertEqual(mods[0]["name"], "Incoming: Air Strikes & Nukes")
         self.assertEqual({m["name"] for m in mods[1:]}, {"FTB Library", "FTB Ultimine", "Promaid"})

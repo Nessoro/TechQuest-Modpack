@@ -164,8 +164,8 @@ def main():
                 page.locator("#mod-search").fill(query)
                 assert name in page.locator(".mod-card h3").all_text_contents()
                 row = page.evaluate("(name) => window.TQ_MODS.find(m => m.name === name)", name)
-                assert row["required"] is False
-                assert "Не входит в автоматический .mrpack" in row["description"]
+                assert row["required"] is True
+                assert "для клиента и сервера" in row["description"]
             page.locator("#mod-search").fill("AcceleratedMcWarfare")
             assert page.locator(".mod-card").count() == 0
             page.locator("#mod-search").fill("not-a-real-mod-0")

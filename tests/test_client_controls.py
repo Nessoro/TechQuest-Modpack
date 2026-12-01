@@ -52,7 +52,7 @@ class ClientControlsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pack = root / "pack.mrpack"
-            build_pack.make_mrpack(cfg, records, pack)
+            build_pack.make_mrpack(dict(cfg, version="0.3.3.23"), records, pack)
             with zipfile.ZipFile(pack) as archive:
                 index = json.loads(archive.read("modrinth.index.json"))
                 self.assertEqual(len(install_client.client_records(index)), 3)

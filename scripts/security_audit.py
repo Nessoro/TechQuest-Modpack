@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_pack
+from scripts import dragonrise_delivery
 
 USER_AGENT = "TechQuest-SecurityAudit/0.1"
 HOSTS = {"cdn.modrinth.com", "raw.githubusercontent.com", "github.com", "maven.ftb.dev", "mediafilez.forgecdn.net"}
@@ -48,6 +49,7 @@ def manifest_entries(paths):
             index = json.loads(archive.read("modrinth.index.json"))
         if index.get("game") != "minecraft" or index.get("dependencies", {}).get("minecraft") != "1.21.1":
             raise AuditError("Unexpected game/version in " + str(path))
+        dragonrise_delivery.check_index(index)
         name = path.name
         by_pack[name] = []
         for item in index["files"]:
@@ -66,7 +68,7 @@ def manifest_entries(paths):
                 raise AuditError("Unexpected download source: " + urls[0])
             if url.hostname == "raw.githubusercontent.com" and not PINNED_GITHUB.fullmatch(url.path):
                 raise AuditError("Unpinned or foreign GitHub binary: " + urls[0])
-            if url.hostname == "github.com" and (
+            if url.hostname == "github.com" and basename != dragonrise_delivery.NAME and (
                     url.path != AUTHOR_RELEASE or url.query or url.fragment):
                 raise AuditError("Unexpected GitHub release: " + urls[0])
             if url.hostname == "maven.ftb.dev" and (
@@ -102,6 +104,12 @@ def manifest_entries(paths):
 def download_and_verify(item, directory):
     destination = directory / item["path"].removeprefix("mods/")
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.name == dragonrise_delivery.NAME and not destination.is_file():
+        payload = dragonrise_delivery.fetch_original(item["url"])
+        if hashlib.sha1(payload).hexdigest() != item["sha1"]:
+            raise AuditError("DragonRise SHA-1 mismatch")
+        with destination.open("xb") as stream:
+            stream.write(payload)
     if not destination.is_file():
         temp = destination.with_suffix(destination.suffix + ".partial")
         try:
@@ -138,6 +146,8 @@ def download_and_verify(item, directory):
         while chunk := source.read(1024 * 1024):
             for digest in digests.values():
                 digest.update(chunk)
+    if destination.name == dragonrise_delivery.NAME and digests["sha256"].hexdigest() != dragonrise_delivery.SHA256:
+        raise AuditError("DragonRise original SHA-256 mismatch")
     for alg in ("sha512", "sha1"):
         expected = item[alg]
         if expected and digests[alg].hexdigest().lower() != expected.lower():
@@ -181,7 +191,7 @@ def audit(pack, directory, report_dir):
                     "status": "HASH_AND_ARCHIVE_OK"})
     result = {
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
-        "source_commit_audit": "Sources restricted to Modrinth, pinned IC2 commit, Incoming release, exact FTB Maven assets, pinned Promaid CurseForge asset",
+        "source_commit_audit": "Sources restricted to Modrinth, pinned IC2 commit, Incoming release, exact FTB Maven assets, pinned Promaid CurseForge asset and a reviewed DragonRise release",
         "pack_mods": len(packs[pack.name]),
         "unique_jar_files": len(checked),
         "result": "HASH_AND_ARCHIVE_OK",
