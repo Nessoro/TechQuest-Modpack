@@ -1,0 +1,120 @@
+{
+  "source_sha": "eaa1464c42eb0c32cee3e6b797ab2bf6ab56ac56",
+  "tree": "c9a1e2273b7abf2898f537dd3df40fd4d1c8d78b",
+  "base_sha": "7bd02f828d94325b4cb60fbc12af0eba234afcac",
+  "accepted_main_sha": "43d48cd54477a0acd5a3d462522564e296d09708",
+  "version": "0.3.3.26",
+  "pr": 87,
+  "pinned_primary_jars": {
+    "touhou_little_maid": {
+      "filename": "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar",
+      "size": 24408776,
+      "sha256": "f6db04195820c8508704277ea76d63723804ff236a7b780369ba59ebe5cd9c27",
+      "sha512": "147bc10f5cc7159ee16c4918795155b3e52cf6bab5e09f588ed3fec14f8b47bbc512948bb8fef30346a47feba2692b6dbe20781c6cc1dc1d2c6b9377a9649bbe"
+    },
+    "promaid": {
+      "filename": "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar",
+      "size": 18261971,
+      "sha256": "7f7e437f95a893753719c0533a59980c303c7169b20d95c622fe025cc4c3d865",
+      "sha512": "4128f1cc14ed674a89ad510327099521e561350bfe521ac7c319d604111b109198cf9a0463f505ca7f392d55dd5f6cf72c2f1dff23389c03120feee4b8ac01e1"
+    }
+  },
+  "promaid_residual_inventory": {
+    "classfile_string_pool_hits": 311,
+    "distinct_dynamic_templates_in_reviewed_classes": 201,
+    "templates_per_class": {
+      "com/maidsmart/brew/BrewManualScreen.class": 3,
+      "com/maidsmart/build/BlueprintBookScreen.class": 44,
+      "com/maidsmart/build/BuildHudRenderer.class": 6,
+      "com/maidsmart/client/CompressionBoxScreen.class": 4,
+      "com/maidsmart/client/CooldownHudRenderer.class": 3,
+      "com/maidsmart/combat/GunnerTetherManager.class": 22,
+      "com/maidsmart/combat/RideBindManager$PlayerMountLog.class": 1,
+      "com/maidsmart/combat/RideBindManager.class": 28,
+      "com/maidsmart/config/PromaidConfigScreen$MinableList$MinableEntry.class": 1,
+      "com/maidsmart/config/PromaidConfigScreen.class": 50,
+      "com/maidsmart/flight/MaidFreeFlightKeysClient$TickPoll.class": 1,
+      "com/maidsmart/flight/MaidFreeFlightNetworking$TogglePacket.class": 1,
+      "com/maidsmart/goety/MaidGoetyKeysClient$TickPoll.class": 1,
+      "com/maidsmart/goety/MaidGoetyNetworking$TogglePacket.class": 1,
+      "com/maidsmart/gui/FilePickScreen.class": 2,
+      "com/maidsmart/guide/GuideScreen.class": 2,
+      "com/maidsmart/patrol/PatrolChartScreen.class": 25,
+      "com/maidsmart/schedule/ScheduleBookScreen.class": 13
+    },
+    "meaning": "Constant-pool matches include diagnostics, fragments and player-facing messages. A static match does not establish visibility in a particular locale.",
+    "synthetic_upstream_translator_probe": {
+      "input_templates": 201,
+      "output_with_han": 48,
+      "substitution": "Each dynamic StringConcatFactory slot used the synthetic value 42. The original JAR translator ran with an en_us Minecraft-language stub.",
+      "scope": "The candidate exact-literal hook does not match these assembled samples. Source includes diagnostics. Runtime screen visibility was not tested for every sample.",
+      "examples": [
+        "Duration fragments",
+        "Patrol chart target counts and confirmation",
+        "Configuration advanced-options count",
+        "Memory and diary counters"
+      ]
+    }
+  },
+  "superb_warfare_residual_inventory": [
+    {
+      "path": "com/atsuishio/superbwarfare/client/map/SelectionBoxManager.class",
+      "surface": "Tactical map rectangle width and length",
+      "count": 2
+    },
+    {
+      "path": "com/atsuishio/superbwarfare/command/LoiterCommandKt.class",
+      "surface": "Two command-result suffixes for adjusted altitude",
+      "count": 2
+    }
+  ],
+  "open_runtime_scope": [
+    "NPC simulation in a loaded world",
+    "rendered in-world guide and flight screens",
+    "Promaid dynamic notification completeness"
+  ],
+  "resource_audit": {
+    "client_jars": 116,
+    "namespaces": 98,
+    "en_ru_pairs": 42435,
+    "guide_resources": 369,
+    "promaid_original_dictionary": 7632,
+    "promaid_overlay_literals": 335,
+    "legacy_keys_reviewed": 1197,
+    "exact_intentional_values": 6,
+    "missing_keys": 0,
+    "unexplained_han_values": 0,
+    "unexplained_han_resources": 0,
+    "placeholder_mismatches": 0,
+    "upstream_warnings": [
+      "Invalid Russian JSON in pinned Mowzie’s Mobs. The effective Russian locale is covered by the compatibility overlay."
+    ]
+  },
+  "verified_pack": {
+    "artifact_id": 15457368993,
+    "archive_sha256": "d30aad98e2fc868cc780ca264d34d72f26430c84e69d14856b6fa797683230ef",
+    "mrpack_sha256": "b93da104bea51ff1fb59441550c009407921e48f834055fbf34421669a259511",
+    "compatibility_jar_sha256": "dc243d632c4e024d7af390eb239eb6100863f43620a6d30620c8c2cc7b0039f7"
+  },
+  "verified_locale_report": {
+    "artifact_id": 15457404036,
+    "archive_sha256": "d0272d3d5c64af7cb45b07781d0dfd7830ae4476fb2e0af59e6c43b74d53f5a7"
+  },
+  "artifacts": {
+    "windows": {
+      "id": 15458535832,
+      "sha256_exe": "c2a16e251c3002ce249fc08557d08cfe6767681a3b23753cebc9a92dd03969b9"
+    },
+    "runtime": {
+      "id": 15458855793,
+      "en_us_ready": true,
+      "ru_ru_ready": true
+    },
+    "security": {
+      "id": 15459637215,
+      "exit_code": 0,
+      "infected_files": 0,
+      "scanned_files": 116
+    }
+  }
+}
