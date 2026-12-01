@@ -151,13 +151,24 @@ function directReleaseAssetUrl(tag, filename) {
 
 function updatePublicInstaller(release) {
   if (!release || release.draft || !Array.isArray(release.assets)) return false;
-  const installer = release.assets.find(asset => INSTALLER_ASSET.test(asset.name) &&
-    asset.size > 10000000 && asset.state === 'uploaded' &&
-    asset.browser_download_url === directReleaseAssetUrl(release.tag_name,asset.name));
-  const checksum = release.assets.find(asset => asset.name === 'SHA256SUMS.txt' &&
-    asset.state === 'uploaded' &&
-    asset.browser_download_url === directReleaseAssetUrl(release.tag_name,asset.name));
-  if (!installer || !checksum) return false;
+  const modern = /^v0\.3\.3\.[1-9][0-9]*$/.test(release.tag_name);
+  if (!modern && !release.prerelease && release.tag_name !== PUBLIC_FALLBACK_TAG) return false;
+  const uploaded = (name, minSize = 1) => release.assets.find(asset => asset.name === name &&
+    asset.size >= minSize && asset.state === 'uploaded' &&
+    asset.browser_download_url === directReleaseAssetUrl(release.tag_name, name));
+  const stem = modern ? 'TechQuest_' + release.tag_name.slice(1) : '';
+  const installer = modern ? uploaded(stem + '.exe', 10000001) :
+    release.assets.find(asset => INSTALLER_ASSET.test(asset.name) && uploaded(asset.name, 10000001));
+  const checksum = uploaded('SHA256SUMS.txt');
+  const pack = modern ? uploaded(stem + '.mrpack') : null;
+  const sha512 = modern ? uploaded('SHA512SUMS.txt') : null;
+  if (!installer || !checksum || (modern && (!pack || !sha512 ||
+      !uploaded('techquest-release.json') || !uploaded('techquest-release.sig')))) return false;
+  if (pack) {
+    document.querySelector('#package-link').href = pack.browser_download_url;
+    document.querySelector('#sha512-link').href = sha512.browser_download_url;
+    document.querySelector('#modern-assets').hidden = false;
+  }
   document.querySelectorAll('[data-direct-installer]').forEach(link => {
     link.href = installer.browser_download_url;
     link.setAttribute('aria-label', 'Скачать ' + installer.name + ' (' + release.tag_name + ') напрямую');

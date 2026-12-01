@@ -13,17 +13,34 @@ TechQuest Launcher устанавливает сборку в отдельную
 
 ## Подготовка подписанного релиза
 
-GitHub Release с тегом `v0.3.3.N` должен содержать четыре вложения. EXE и пакет берутся из одного проверенного CI-запуска.
+GitHub Release с тегом `v0.3.3.N` использует шесть вложений.
 
 - `TechQuest_0.3.3.N.exe`
 - `TechQuest_0.3.3.N.mrpack`
 - `techquest-release.json`
 - `techquest-release.sig`
+- `SHA256SUMS.txt`
+- `SHA512SUMS.txt`
 
-Владелец подписывает проверенные артефакты офлайн закрытым ключом RSA-3072, соответствующим открытому ключу установщика. Для предварительного релиза добавьте `--prerelease` и отметьте его как prerelease в GitHub. Выходная папка должна располагаться вне репозитория и ещё не существовать.
+Дождитесь успешного CI точного коммита. Возьмите EXE из артефакта Windows Installer, пакет из артефакта сборки и метаданные `release-inputs` из того же запуска. Сверьте SHA коммита, номер запуска, версию, имя и SHA-256 EXE с `BUILD_IDENTITY.json`, `release-inputs.json` и отчётом ClamAV. Проверьте оба файла контрольных сумм. В `release-inputs.json` перечислены будущие публичные адреса. Манифест `techquest-release.unsigned.json` относится к внутренней предварительной сборке.
 
-```text
-python scripts/sign_release.py --tag v0.3.3.23 --pack /verified/TechQuest_0.3.3.23.mrpack --installer /verified/TechQuest_0.3.3.23.exe --private-key /offline/techquest-update.pem --out /verified/signed-0.3.3.23
+Для стабильного выпуска требуется точный оригинал DragonRise из одобренного публичного источника с подтверждением права на распространение, указанным в конфигурации той же версии. Обе стороны пакета должны использовать один проверенный JAR. Скрипт подписи проверяет это требование. Для кандидата 0.3.3.29 стабильная подпись заблокирована.
+
+Офлайн, из рабочего дерева точного SHA, укажите проверенную версию и файлы из CI. Используйте закрытый ключ RSA-3072, соответствующий открытому ключу установщика. Храните закрытый ключ офлайн. Выходная папка должна быть новой и находиться вне репозитория.
+
+```bash
+version=0.3.3.N
+cd /verified
+sha256sum --check SHA256SUMS.txt
+sha512sum --check SHA512SUMS.txt
+python /path/to/TechQuest-Modpack/scripts/sign_release.py --tag "v$version" --pack "/verified/TechQuest_${version}.mrpack" --installer "/verified/TechQuest_${version}.exe" --private-key /offline/techquest-update.pem --out "/verified/signed-$version"
+cd "/verified/signed-$version"
+openssl base64 -d -A -in techquest-release.sig -out /verified/techquest-release.signature.bin
+openssl dgst -sha256 -verify /path/to/TechQuest-Modpack/windows-installer/assets/update-public-key.pem -signature /verified/techquest-release.signature.bin techquest-release.json
+sha256sum --check SHA256SUMS.txt
+sha512sum --check SHA512SUMS.txt
 ```
+
+Для отдельно разрешённого предварительного выпуска используйте `--prerelease` и соответствующий признак GitHub Release. После разрешения владельца опубликуйте шесть файлов вместе и проверьте доступность публичных адресов без входа в GitHub. Ссылки сайта определяются по опубликованному тегу и полному комплекту вложений. Отчёт о зависимостях `MINECRAFT_DEPENDENCIES.json` входит во внутренний артефакт проверки.
 
 Лаунчер проверяет подпись манифеста RSA-3072 с SHA-256, привязку к репозиторию, тегу и каналу, размер и SHA-256/SHA-512 каждого вложения. JAR из индекса сверяются по SHA-512 и дополнительно по SHA-1, если он присутствует. Старые релизы без манифеста не участвуют в обновлениях.

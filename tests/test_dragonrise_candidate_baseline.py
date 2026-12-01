@@ -11,9 +11,9 @@ class DragonRiseCandidateBaselineTests(unittest.TestCase):
         path = ROOT / "modlist.json"
         raw = path.read_bytes()
         cfg = json.loads(raw)
-        self.assertEqual(cfg["version"], "0.3.3.28")
-        self.assertEqual(raw.count(b"0.3.3.28"), 2)
-        baseline = raw.replace(b"0.3.3.28", b"0.3.3.21")
+        self.assertEqual(cfg["version"], "0.3.3.29")
+        self.assertEqual(raw.count(b"0.3.3.29"), 2)
+        baseline = raw.replace(b"0.3.3.29", b"0.3.3.21")
         self.assertEqual(hashlib.sha1(b"blob " + str(len(baseline)).encode() + b"\0" + baseline).hexdigest(),
                          "4e3cb212ca84139029935a1d979ab5f3b685ea2d")
 

@@ -33,6 +33,8 @@ class ReleaseSigningTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "release tag"):
                 sign_release(pack, installer, "v0.3.3.24", private_key, out, public_key=public_key)
             self.assertFalse(out.exists())
+            with self.assertRaisesRegex(ValueError, "authorized mandatory DragonRise"):
+                sign_release(pack, installer, "v0.3.3.23", private_key, out, public_key=public_key)
             sign_release(pack, installer, "v0.3.3.23", private_key, out, prerelease=True, public_key=public_key)
             manifest = out / "techquest-release.json"
             signature = root / "signature.bin"
@@ -45,7 +47,14 @@ class ReleaseSigningTest(unittest.TestCase):
             self.assertEqual(data["tag"], "v0.3.3.23")
             self.assertTrue(data["prerelease"])
             self.assertEqual({item.name for item in out.iterdir()},
-                             {pack.name, installer.name, "techquest-release.json", "techquest-release.sig"})
+                             {pack.name, installer.name, "techquest-release.json", "techquest-release.sig",
+                              "SHA256SUMS.txt", "SHA512SUMS.txt"})
+            for algorithm in ("sha256", "sha512"):
+                lines = (out / (algorithm.upper() + "SUMS.txt")).read_text().splitlines()
+                self.assertEqual(lines, [
+                    hashlib.new(algorithm, file.read_bytes()).hexdigest() + "  " + file.name
+                    for file in (installer, pack)
+                ])
             for field, source in [("pack", pack), ("installer", installer)]:
                 content = source.read_bytes()
                 self.assertEqual(data[field], {

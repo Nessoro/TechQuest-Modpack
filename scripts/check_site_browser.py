@@ -74,7 +74,17 @@ def main():
             bad_url["assets"][0]["browser_download_url"] = GH + "/actions/runs/456/artifacts/123"
             incomplete = mock_release("v0.3.3.2-incomplete", "2026-11-21T12:00:00Z")
             incomplete["assets"][0]["state"] = "new"
-            releases = [older, draft, missing_checksum, chosen, bad_url, incomplete]
+            stable_tag = "v0.3.3.30"
+            stable = mock_release(stable_tag, "2026-11-25T12:00:00Z", "TechQuest_0.3.3.30.exe")
+            stable["prerelease"] = False
+            for name in ("TechQuest_0.3.3.30.mrpack", "techquest-release.json",
+                         "techquest-release.sig", "SHA512SUMS.txt"):
+                stable["assets"].append({"name": name, "state": "uploaded", "size": 196,
+                                         "browser_download_url": release_url(stable_tag, name)})
+            unsigned = mock_release("v0.3.3.31", "2026-11-27T12:00:00Z", "TechQuest_0.3.3.31.exe")
+            unsigned["prerelease"] = False
+            releases = [older, draft, missing_checksum, chosen, bad_url, incomplete, unsigned]
+
             scenario = "success"
             requests = []
             unexpected = []
@@ -88,7 +98,7 @@ def main():
                     if scenario == "unavailable":
                         route.fulfill(status=403, json={}, headers=CORS)
                     else:
-                        data = releases if scenario == "success" else [
+                        data = (releases + [stable] if scenario == "stable" else releases) if scenario in ("success", "stable") else [
                             draft, missing_checksum, bad_url, incomplete]
                         route.fulfill(json=data, headers=CORS)
                 elif endpoint == ISSUES:
@@ -178,6 +188,15 @@ def main():
             for anchor in page.locator('a[href^="#"]').all():
                 target = anchor.get_attribute("href")[1:]
                 assert page.locator('[id="%s"]' % target).count() == 1, target
+            scenario = "stable"
+            page.reload(wait_until="domcontentloaded")
+            expect(page.locator("#build-status")).to_contain_text(stable_tag)
+            check_download(page, stable_tag, "TechQuest_0.3.3.30.exe")
+            expect(page.locator("#package-link")).to_have_attribute(
+                "href", release_url(stable_tag, "TechQuest_0.3.3.30.mrpack"))
+            expect(page.locator("#sha512-link")).to_have_attribute(
+                "href", release_url(stable_tag, "SHA512SUMS.txt"))
+            expect(page.locator("#modern-assets")).to_be_visible()
             # Without an eligible release, keep the public fallback even if the
             # only hypothetical Actions artifact has expired.
             scenario = "no_eligible_release"
