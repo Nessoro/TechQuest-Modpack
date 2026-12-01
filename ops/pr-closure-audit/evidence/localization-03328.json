@@ -64,12 +64,31 @@
   "verified_windows_artifact": {
     "artifact_id": 15515728356,
     "archive_sha256": "99ef499c34f8009ba4dbd72955d5b2a51edee1431f763d701102027bdc5be2fb",
-    "native_self_test": "PASS"
+    "native_self_test": "PASS",
+    "exe_sha256": "d004b88d580eb79117446c6224507f58e353024a093beec7400c63fd9ae51abb"
   },
   "candidate_runs": {
     "build": 46701956598,
     "client_runtime": 46701956082,
     "pr_build": 46701976932,
     "pr_client_runtime": 46701977509
+  },
+  "verified_pr_security_artifact": {
+    "artifact_id": 15520316969,
+    "archive_sha256": "df868b07bb22b61d2573502819580e7ff837b84a382b8799bbd893264296fcb9",
+    "job_id": 142840639798,
+    "windows_exe_sha256": "df54bc25af985419ad228e3d57027a18dea26da14718de9584050ba4ba5de9ea",
+    "scanned_files": 116,
+    "infected_files": 0,
+    "exit_code": 0
+  },
+  "verified_security_artifact": {
+    "artifact_id": 15521915268,
+    "archive_sha256": "4468bfbbc7c6156592bf4434f566add0ecfe9c3a6a49b3c733cdf5ae4bdc8ee0",
+    "job_id": 142840867985,
+    "windows_exe_sha256": "d004b88d580eb79117446c6224507f58e353024a093beec7400c63fd9ae51abb",
+    "scanned_files": 116,
+    "infected_files": 0,
+    "exit_code": 0
   }
 }
