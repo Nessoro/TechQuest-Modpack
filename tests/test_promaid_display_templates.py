@@ -52,9 +52,10 @@ class PromaidDisplayTemplateTests(unittest.TestCase):
                 expected = set()
                 for row in rows[1:]:
                     key, screens, source, argument_types = row.split("\t")
+                    argument_types = "" if argument_types == "-" else argument_types
                     self.assertTrue(all(name.startswith("com.maidsmart.") for name in screens.split(",")))
                     self.assertEqual(len(argument_types), source.count("{}"))
-                    self.assertRegex(argument_types, "^[nds]+$")
+                    self.assertRegex(argument_types, "^[nds]*$")
                     text = translations[PREFIX + key]
                     self.assertEqual(placeholder_signature(text),
                                      [(index, "s") for index in range(1, len(argument_types) + 1)])
@@ -78,6 +79,7 @@ class PromaidDisplayTemplateTests(unittest.TestCase):
                     translations = json.loads(archive.read(f"assets/techquest_compat/lang/{locale}.json"))
                     for row in rows:
                         key, screens, source, argument_types = row.split("\t")
+                        argument_types = "" if argument_types == "-" else argument_types
                         args = [{"n": str(index + 12), "d": "0.5", "s": "家%1$s"}[kind]
                                 for index, kind in enumerate(argument_types)]
                         sample = source.replace("{}", "%s") % tuple(args)

@@ -1,4 +1,4 @@
-# key	screen classes	assembled text with {} slots	slot types (n integer, d decimal, s literal text)
+# key	screen classes	assembled text with {} slots	slot types (- none, n integer, d decimal, s literal text)
 stock_2	com.maidsmart.patrol.PatrolChartScreen	{} §6慢	s
 stock_3	com.maidsmart.patrol.PatrolChartScreen	{} §7{}点{}	sns
 stock_5	com.maidsmart.config.PromaidConfigScreen	{}✖ 一键删除	s
@@ -36,3 +36,16 @@ stock_40	com.maidsmart.config.PromaidConfigScreen	管理 →（共 {}）	n
 stock_41	com.maidsmart.config.PromaidConfigScreen	自动收录：{}（config 文件里同名键）	s
 stock_47	com.maidsmart.config.PromaidConfigScreen	高级项：§7关 = 只显示开关、按钮与常用范围（新手推荐）；本页另有 {} 项数值/文本属于高级项——开 = 全部显示（DIY）。	n
 stock_48	com.maidsmart.build.BlueprintBookScreen	（共 {} 篇）	n
+config_title	com.maidsmart.config.PromaidConfigScreen	Promaid 模组详细配置	-
+config_presets	com.maidsmart.config.PromaidConfigScreen	§e常用	-
+config_production	com.maidsmart.config.PromaidConfigScreen	§e生产与工作	-
+config_dialogue	com.maidsmart.config.PromaidConfigScreen	§eAI 与对话	-
+config_combat	com.maidsmart.config.PromaidConfigScreen	§e战斗与自保	-
+config_survival	com.maidsmart.config.PromaidConfigScreen	§e生存与复活	-
+config_movement	com.maidsmart.config.PromaidConfigScreen	§e移动与行为	-
+config_voice	com.maidsmart.config.PromaidConfigScreen	§e语音与显示	-
+config_system	com.maidsmart.config.PromaidConfigScreen	§e系统与杂项	-
+patrol_title	com.maidsmart.patrol.PatrolChartScreen	§b巡逻航图	-
+patrol_new_track	com.maidsmart.patrol.PatrolChartScreen	§a＋ 创建一个轨道	-
+patrol_empty	com.maidsmart.patrol.PatrolChartScreen	§7这本航图还是空的——点上面那个按钮创建第一条轨道	-
+patrol_hint	com.maidsmart.patrol.PatrolChartScreen	§8轨道 = 一串标记连成的闭环，扫帚模式 + 在家模式的女仆会沿着它飞	-
