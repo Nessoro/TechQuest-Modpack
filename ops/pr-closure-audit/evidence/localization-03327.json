@@ -47,5 +47,25 @@
     "manifest_security": "PASS",
     "dotnet_pack_contract": "PASS",
     "repository_tests": "PASS"
+  },
+  "verified_pack": {
+    "artifact_id": 15514698307,
+    "archive_sha256": "97652f5280a43b7baa05957cbf82bc5b576d3d75fbafce66215716ad9ae59d4a",
+    "mrpack_sha256": "1e45e5db7c942ced05ef7ea19a7817a2c9219e8227f4a06408a2557641c2fa7f"
+  },
+  "verified_locale_report": {
+    "artifact_id": 15514118612,
+    "archive_sha256": "cf4719bf32fb96511178aec23c2fbfc07a0a9fa9893e124b0b730c2152eebc65"
+  },
+  "verified_client_artifact": {
+    "artifact_id": 15515105950,
+    "archive_sha256": "2c582f26ea60b16a664089763464d88a8ab45aedac6a835a1472fbcb9bd95e55",
+    "cases_per_locale": 21,
+    "exact_source": "e55d2cdc47e444f3c5497046e3e28deef6ea6de9"
+  },
+  "verified_windows_artifact": {
+    "artifact_id": 15512774984,
+    "archive_sha256": "d25473cc82e0bc7aa73456dfbede2653e533dd5684a63b52e8920a9652a74b88",
+    "native_self_test": "PASS"
   }
 }

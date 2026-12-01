@@ -46,7 +46,27 @@
       }
     }
   },
-  "artifacts_pending": {
+  "verified_pack": {
+    "artifact_id": 15516097799,
+    "archive_sha256": "a3302cfb2d189b91cf17bab66f010610faa167e5dfbece21be3ced98c4120849",
+    "mrpack_sha256": "3787a911ea8cafd6209ca31ea23f6973687da3d17bef8df6d70d0d6e00b4b5e6"
+  },
+  "verified_locale_report": {
+    "artifact_id": 15515967915,
+    "archive_sha256": "a4ae5dcf45f290fba4b1524e1973f8617578fa2618026a756121af34b9bc4210"
+  },
+  "verified_client_artifact": {
+    "artifact_id": 15515474052,
+    "archive_sha256": "c289ec19c52b4dbc95652728374aca547a081d5b09dedda38ec972819fc5a50c",
+    "cases_per_locale": 21,
+    "exact_source": "e276652035a70690fe2cb9535a4f1997edc664a4"
+  },
+  "verified_windows_artifact": {
+    "artifact_id": 15515728356,
+    "archive_sha256": "99ef499c34f8009ba4dbd72955d5b2a51edee1431f763d701102027bdc5be2fb",
+    "native_self_test": "PASS"
+  },
+  "candidate_runs": {
     "build": 46701956598,
     "client_runtime": 46701956082,
     "pr_build": 46701976932,
