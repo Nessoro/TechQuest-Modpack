@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class DragonRiseCandidateBaselineTests(unittest.TestCase):
     def test_exact_approved_reconciled_manifest(self):
         cfg = json.loads((ROOT / "modlist.json").read_text(encoding="utf-8"))
-        self.assertEqual(cfg.pop("version"), "0.3.3.24")
+        self.assertEqual(cfg.pop("version"), "0.3.3.25")
         cfg.pop("pack_name")
         self.assertEqual(cfg.pop("optional_local_mods"), [])
         cfg["external_mods"] = [row for row in cfg["external_mods"] if row.get("id") != "dragonrise_reforge"]

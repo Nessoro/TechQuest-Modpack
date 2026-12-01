@@ -140,7 +140,9 @@ def main():
     parser.add_argument("--server", type=Path, required=True)
     parser.add_argument("--dragonrise", type=Path, required=True)
     parser.add_argument("--reports", type=Path, required=True)
-    parser.add_argument("--upgrade-pack", type=Path, help="Successor pack for disposable real upgrade before restart")
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument("--upgrade-pack", type=Path, help="Successor pack for disposable real upgrade before restart")
+    scenario.add_argument("--clean-installed", action="store_true", help="Verify original from automatic fresh installation")
     parser.add_argument("--exercise-recipes", action="store_true", help="Execute actual recipe paths after upgrade/restart")
     parser.add_argument("--accept-minecraft-eula", action="store_true", required=True)
     args = parser.parse_args()
@@ -153,13 +155,18 @@ def main():
     inv = json.loads(INVENTORY.read_text(encoding="utf-8"))
     if args.dragonrise.name != JAR or hashlib.sha256(args.dragonrise.read_bytes()).hexdigest() != inv["source"]["dragonrise_sha256"]:
         raise ValueError("DragonRise differs from audited original")
-    if (server / "mods" / JAR).exists() or (server / "world").exists():
-        raise ValueError("Expected fresh disposable server")
+    installed = server / "mods" / JAR
+    if installed.exists() != args.clean_installed or (server / "world").exists():
+        raise ValueError("Unexpected DragonRise or world state in disposable server")
+    if args.clean_installed and hashlib.sha256(installed.read_bytes()).hexdigest() != inv["source"]["dragonrise_sha256"]:
+        raise ValueError("Clean server did not install the verified DragonRise automatically")
     (server / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     jvm = server / "user_jvm_args.txt"
     original = jvm.read_text(encoding="utf-8")
     results = {}
-    for label, present in (("absent", False), ("present_existing_world", True), ("present_restart", True)):
+    phases = (("present_clean", True), ("present_restart", True)) if args.clean_installed else (
+        ("absent", False), ("present_existing_world", True), ("present_restart", True))
+    for label, present in phases:
         if label == "present_restart" and args.upgrade_pack is not None:
             import sys
             import zipfile
@@ -203,8 +210,9 @@ def main():
             + "-Dtechquest.dragonrise.exercise=" + str(args.exercise_recipes and label == "present_restart").lower() + "\n", encoding="utf-8")
         results[label] = boot(server, reports, label, present, expected,
                               exercise=args.exercise_recipes and label == "present_restart")
-    before = set(results["absent"]["original_sbw_recipe_ids"])
-    for label in ("present_existing_world", "present_restart"):
+    first, *later = results
+    before = set(results[first]["original_sbw_recipe_ids"])
+    for label in later:
         if not before <= set(results[label]["original_sbw_recipe_ids"]):
             raise ValueError("Original SBW recipes disappeared: " + label)
     if args.exercise_recipes:

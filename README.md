@@ -10,7 +10,7 @@
 
 TechQuest — большая комплексная сборка вокруг **BuildCraft Community Edition** и **Industrial Craft 2: Nostalgia**. Дополнительно в план включены Create, Mekanism, Modern Industrialization, AE2, магия, развитие, новые мобы и миры.
 
-**Ветка PR #78 — кандидат TechQuest `0.3.3.24` с обязательным DragonRise.** Основа — проверенный Launcher 0.3.3.23 из #46 и принятая игровая база 0.3.3.22 из #86. Сборка ожидает подтверждённый публичный источник оригинального JAR. [Механизм установки и условия выпуска](docs/DRAGONRISE_AUTOMATIC_RU.md).
+**Ветка PR #78 — кандидат TechQuest `0.3.3.25` с обязательным DragonRise.** Основа — проверенный Launcher 0.3.3.23 из #46 и принятая игровая база 0.3.3.22 из #86. Сборка ожидает подтверждённый публичный источник оригинального JAR. [Механизм установки и условия выпуска](docs/DRAGONRISE_AUTOMATIC_RU.md).
 
 **Единая тестовая сборка 0.3.3 — изменения PR #5 и #15.** В неё объединены PR #10/#11/#19/#20: Physics Mod Lite с ограниченными обломками, резерв установки NeoForge, зум **Z + колесо**, Controlling, Aquamirae из PR #15. Отдельные ветки этих PR — сохранённые этапы работы, а не разные редакции модпака.
 
@@ -86,13 +86,13 @@ GUI устанавливает единый Optimized-профиль без Pyth
 
 На странице [Build TechQuest alpha](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml) откройте самый новый **успешный** запуск и скачайте из Artifacts:
 
-- **TechQuest_0.3.3.24** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.24.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
-- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.24.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
+- **TechQuest_0.3.3.25** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.25.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
+- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.25.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
 - **TechQuest-Security-Audit** — отчёт проверки хешей, ZIP и ClamAV, если этап безопасности завершился успешно. Проверка антивирусом не гарантирует отсутствие всех угроз.
 
 ### Установка через официальный Minecraft Launcher (без Prism)
 
-1. Запустите графический `TechQuest_0.3.3.24.exe`; отдельного выбора Full/Lite больше нет.
+1. Запустите графический `TechQuest_0.3.3.25.exe`; отдельного выбора Full/Lite больше нет.
 2. Для новой установки выберите отдельную пустую папку, например `C:\\Games\\TechQuest-Optimized`, и нажмите «Установить TechQuest». Для проверенного профиля 0.3.3.22 выберите его папку и нажмите «Подключить или обновить».
 3. Установите **Java 21** и **NeoForge 21.1.264** для Minecraft Java 1.21.1. В GUI есть кнопка запуска официального NeoForge Installer. Для установки NeoForge требуется соединение с Maven.
 4. В Minecraft Launcher: **Установки → NeoForge 21.1.264 → Изменить → Папка игры**; укажите ту же папку, затем запустите NeoForge.

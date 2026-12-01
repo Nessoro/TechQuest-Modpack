@@ -57,7 +57,7 @@ static MemoryStream DragonRisePack(bool include = true, string side = "required"
     {
         writer.Write(JsonSerializer.Serialize(new
         {
-            game = "minecraft", versionId = "0.3.3.24",
+            game = "minecraft", versionId = "0.3.3.25",
             dependencies = new Dictionary<string, string> { ["minecraft"] = "1.21.1", ["neoforge"] = "21.1.264" },
             files = include ? new[] { new
             {
@@ -168,7 +168,7 @@ using (var rsa = RSA.Create(3072))
         "invalid SHA-512 with matching SHA-256");
     Reject<SecurityException>(() => Verify("v0.3.3.23", false, Array.Empty<byte>()), "unsigned release");
     Reject<SecurityException>(() => Verify("v0.3.3.23", true, manifestSig), "rewritten channel");
-    Reject<SecurityException>(() => Verify("v0.3.3.24", false, manifestSig), "rewritten tag");
+    Reject<SecurityException>(() => Verify("v0.3.3.25", false, manifestSig), "rewritten tag");
     Reject<SecurityException>(() => Verify("v0.3.3.23", false, manifestSig, new Uri("https://github.com/elsewhere")),
         "rewritten asset origin");
 }
@@ -416,7 +416,7 @@ try
     Assert(File.ReadAllBytes(dragonPath).SequenceEqual(oldBytes), "verified local DragonRise bytes preserved");
 
     var managedDragon = Identity(DragonRiseDelivery.Name, oldBytes);
-    var requiredDragon = new PackState { ReleaseTag = "embedded-0.3.3.24", Mods = new() { managedDragon, sbw } };
+    var requiredDragon = new PackState { ReleaseTag = "embedded-0.3.3.25", Mods = new() { managedDragon, sbw } };
     var optionalDragon = new PackState { ReleaseTag = "embedded-0.3.3.23", Mods = new() { sbw } };
     string dragonRoot = Path.Combine(root, "dragon-managed-transition");
     string dragonMods = Path.Combine(dragonRoot, "mods");

@@ -3,6 +3,7 @@ import copy
 import hashlib
 import io
 import json
+import sys
 import tempfile
 import unittest
 import urllib.error
@@ -16,6 +17,7 @@ from scripts import dragonrise_delivery as delivery
 from scripts import install_client, install_server
 from scripts import optional_mod_retention as retention
 from scripts import security_audit
+from scripts import smoke_dragonrise_server
 
 ORIGIN = "https://github.com/TestAuthor/DragonRise/releases/download/v1.5.1/" + delivery.NAME
 SBW_NAME = "superbwarfare-0.8.9.2-fixture.jar"
@@ -168,6 +170,32 @@ class DeliveryTests(unittest.TestCase):
                         with self.assertRaises((ValueError, urllib.error.HTTPError)):
                             install(pack, target)
                     self.assertFalse((target / "mods").exists())
+
+    def test_server_smoke_requires_automatic_original_before_boot(self):
+        server = self.root / "server"
+        mods = server / "mods"
+        mods.mkdir(parents=True)
+        (server / "user_jvm_args.txt").write_text("", encoding="utf-8")
+        original = self.root / delivery.NAME
+        original.write_bytes(self.payload)
+        inventory = self.root / "inventory.json"
+        inventory.write_text(json.dumps({"source": {"dragonrise_sha256": self.dragon_hashes["sha256"]}}))
+        args = ["smoke", "--server", str(server), "--dragonrise", str(original), "--reports", str(self.root / "reports"),
+                "--clean-installed", "--accept-minecraft-eula"]
+        with patch.object(sys, "argv", args), patch.multiple(
+                smoke_dragonrise_server, INVENTORY=inventory), patch.object(
+                smoke_dragonrise_server, "expected_recipes", return_value=[]), patch.object(
+                smoke_dragonrise_server, "recipe_fingerprint", return_value="fixture"), patch.object(
+                smoke_dragonrise_server, "boot", return_value={"original_sbw_recipe_ids": ["fixture"]}) as boot:
+            with self.assertRaisesRegex(ValueError, "Unexpected DragonRise"):
+                smoke_dragonrise_server.main()
+            boot.assert_not_called()
+            self.assertFalse((server / "eula.txt").exists())
+            (mods / delivery.NAME).write_bytes(self.payload)
+            smoke_dragonrise_server.main()
+            self.assertEqual([(call.args[2], call.args[3]) for call in boot.call_args_list],
+                             [("present_clean", True), ("present_restart", True)])
+            self.assertEqual((mods / delivery.NAME).read_bytes(), self.payload)
 
     def test_redirect_scope(self):
         redirect = delivery.ReleaseRedirect()
