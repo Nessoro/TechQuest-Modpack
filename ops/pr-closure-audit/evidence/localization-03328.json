@@ -1,0 +1,55 @@
+{
+  "version": "0.3.3.28",
+  "source_sha": "e276652035a70690fe2cb9535a4f1997edc664a4",
+  "tree": "0fcbb695c70e95f226dea0e370b986996963012e",
+  "previous_head": "e55d2cdc47e444f3c5497046e3e28deef6ea6de9",
+  "accepted_main": "43d48cd54477a0acd5a3d462522564e296d09708",
+  "base_sha": "7bd02f828d94325b4cb60fbc12af0eba234afcac",
+  "current_coverage": {
+    "schema_version": 2,
+    "jar_count": 116,
+    "namespace_count": 98,
+    "total_english_keys": 42491,
+    "total_missing_keys": 0,
+    "total_placeholder_mismatches": 0,
+    "warning_count": 1,
+    "chinese_missing_english_count": 0,
+    "chinese_missing_russian_count": 0,
+    "han_value_count": 0,
+    "guide_resource_count": 369,
+    "han_resource_count": 0,
+    "promaid_dictionary_keys": 7632,
+    "promaid_reviewed_literals": 335
+  },
+  "pack_downloads_retained": 114,
+  "compat_jar_sha256": "040f8857209fca78f2e82aa2aa8a38318b677e8618ed5fffd13375c3b2b92545",
+  "new_stock_screen_strings_per_locale": 13,
+  "shortened_display_strings_per_locale": 2,
+  "compiled_game_mod_code_identical_to_027": true,
+  "repository_tests": 269,
+  "local_visual_check": {
+    "client_resolution": [
+      960,
+      600
+    ],
+    "scope": "Stock Promaid configuration and patrol chart rendered in isolated profiles with a synthetic target",
+    "before_027": "The category help and target-count button clipped. In the Russian profile, several captions used the upstream English fallback.",
+    "after_028": "The checked controls and help lines fit. The sampled English and Russian views display their selected locale.",
+    "screenshot_sha256": {
+      "en_us": {
+        "config": "9fed326fbfed4b612c35856f2ed25f67f5c48c918570eb83764ef629c92da95c",
+        "patrol": "454d7de06321c6e5facae2c1d976cc24ae24daf7c8b55f3eef6eb340930c30a6"
+      },
+      "ru_ru": {
+        "config": "811b969de6444f46ef27b607c04057b1532ccc3e24958c23a023e2ff37d2415d",
+        "patrol": "2ccc67c9241802ab54548f736045408f410816c250ec8e3d1bd5df31b9dfcbeb"
+      }
+    }
+  },
+  "artifacts_pending": {
+    "build": 46701956598,
+    "client_runtime": 46701956082,
+    "pr_build": 46701976932,
+    "pr_client_runtime": 46701977509
+  }
+}
