@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_pack
 from scripts.mods_transaction import activate_staged_mods
-from scripts.optional_mod_retention import retain_dragonrise
+from scripts.dragonrise_delivery import check_index as check_dragonrise_index
+from scripts.optional_mod_retention import stage_required_dragonrise
 from scripts.mi_guide_config import patch_existing_mi_worlds
 from scripts.cataclysm_range import migrate_default_boss_ranges
 
@@ -27,6 +28,7 @@ def client_records(index):
     deps = index.get("dependencies", {})
     if deps.get("minecraft") != "1.21.1" or deps.get("neoforge") != "21.1.264":
         raise build_pack.BuildError("Expected Minecraft 1.21.1 / NeoForge 21.1.264")
+    check_dragonrise_index(index)
     seen = set()
     result = []
     for entry in index.get("files", []):
@@ -132,10 +134,7 @@ def install(pack: Path, game_dir: Path, dry_run=False):
     destination.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".techquest-download-", dir=destination))
     try:
-        for i, item in enumerate(records, 1):
-            print(f"[{i}/{len(records)}] {item['file']['filename']}", flush=True)
-            build_pack.download_checked(item, staging)
-        retain_dragonrise(mods, staging)
+        stage_required_dragonrise(mods, staging, records, build_pack.download_checked)
         (staging / build_pack.COMPAT_JAR_NAME).write_bytes(compat_data)
         if hybrid_data is not None:
             (staging / build_pack.HYBRID_JAR_NAME).write_bytes(hybrid_data)

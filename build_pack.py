@@ -21,6 +21,7 @@ import zipfile
 from pathlib import Path
 
 from scripts.guide_assets import guide_overrides
+from scripts import dragonrise_delivery
 
 ROOT = Path(__file__).resolve().parent
 API = "https://api.modrinth.com/v2"
@@ -227,14 +228,17 @@ def download_checked(info, dest):
     path = dest / safe_filename(file["filename"])
     if path.is_file():
         try:
-            verify(path.read_bytes(), file.get("hashes", {}))
+            existing = path.read_bytes()
+            if file["filename"] == dragonrise_delivery.NAME:
+                dragonrise_delivery.verify_original(existing)
+            verify(existing, file.get("hashes", {}))
             return path
         except BuildError:
             path.unlink()
     url = file["url"]
     if not url.startswith("https://"):
         raise BuildError("Insecure download URL")
-    data = get_url(url)
+    data = dragonrise_delivery.fetch_original(url) if file["filename"] == dragonrise_delivery.NAME else get_url(url)
     verify(data, file.get("hashes", {}))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
@@ -281,6 +285,7 @@ def external_records(cfg):
     The source SHA-256 pin comes from the author's GitHub Release asset metadata.
     """
     records = []
+    dragonrise_delivery.check_config(cfg.get("external_mods", []), version=cfg.get("version", ""))
     for mod in cfg.get("external_mods", []):
         filename = safe_filename(mod["file_name"])
         url = mod["download_url"]
@@ -295,7 +300,8 @@ def external_records(cfg):
             "ftb-ultimine-neoforge-2101.1.15.jar": (
                 "maven.ftb.dev", "/releases/dev/ftb/mods/ftb-ultimine-neoforge/2101.1.15/ftb-ultimine-neoforge-2101.1.15.jar"),
         }
-        if (parsed.scheme != "https" or (parsed.hostname, parsed.path) != trusted.get(filename)
+        if filename != dragonrise_delivery.NAME and (
+                parsed.scheme != "https" or (parsed.hostname, parsed.path) != trusted.get(filename)
                 or parsed.query or parsed.fragment):
             raise BuildError("Unexpected author release URL: " + url)
         size = mod["file_size"]
@@ -305,7 +311,7 @@ def external_records(cfg):
                 or any(c not in "0123456789abcdefABCDEF" for c in expected)):
             raise BuildError("Missing trusted size/SHA256 pin: " + filename)
         print("  + Fetching author-hosted", filename, flush=True)
-        data = get_url(url)
+        data = dragonrise_delivery.fetch_original(url) if filename == dragonrise_delivery.NAME else get_url(url)
         if len(data) != size or hashlib.sha256(data).hexdigest().lower() != expected.lower():
             raise BuildError("Author release size/SHA256 mismatch: " + filename)
         if not zipfile.is_zipfile(io.BytesIO(data)):
@@ -679,6 +685,7 @@ def main():
     argp.add_argument("--no-mrpack", action="store_true", help="skip Modrinth archive")
     args = argp.parse_args()
     cfg = load_cfg()
+    dragonrise_delivery.check_config(cfg.get("external_mods", []), version=cfg["version"])
     out = ROOT / "output"
     out.mkdir(exist_ok=True)
     print("Resolving Minecraft", cfg["minecraft"], cfg["loader"], "...")
@@ -722,6 +729,9 @@ def main():
         elif env["server"] != "unsupported":
             download_checked(rec, server)
     missing = []
+    if any(row["filename"] == dragonrise_delivery.NAME for row in external):
+        for directory in (client, server):
+            dragonrise_delivery.check_superb_warfare(directory)
     for local in manual:
         shutil.copy2(local["source_path"], client / local["filename"])
         shutil.copy2(local["source_path"], server / local["filename"])

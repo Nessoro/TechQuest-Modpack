@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../windows-installer/DragonRiseDelivery.cs" Link="DragonRiseDelivery.cs" />
     <Compile Include="../../windows-installer/ReleaseUpdates.cs" Link="ReleaseUpdates.cs" />
     <Compile Include="../../windows-installer/TransactionalMods.cs" Link="TransactionalMods.cs" />
     <EmbeddedResource Include="../../windows-installer/assets/update-public-key.pem" LogicalName="TechQuest.Update.PublicKey.pem" />

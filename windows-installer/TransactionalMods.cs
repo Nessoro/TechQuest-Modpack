@@ -14,6 +14,7 @@ internal sealed class RollbackSnapshot
     public string CurrentTag { get; set; } = "";
     public string BackupId { get; set; } = "";
     public PackState Previous { get; set; } = new();
+    public bool PreviousHadUnmanagedDragonRise { get; set; }
 }
 
 internal sealed class PendingTransaction
@@ -328,6 +329,7 @@ internal static partial class TransactionalMods
                 await fetch(mod, temp, token);
                 ReleaseUpdates.VerifyFile(temp, mod);
             }
+            VerifyDragonRise(mods, staging, expected);
             token.ThrowIfCancellationRequested();
             var previous = new PackState { ReleaseTag = state.ReleaseTag,
                 Mods = state.Mods.Except(missing).ToList() };
@@ -368,8 +370,9 @@ internal static partial class TransactionalMods
         string root, PackState desired,
         Func<ManagedMod, string, CancellationToken, Task> stage,
         CancellationToken cancellation, bool initial = false, PackState? legacyBaseline = null,
-        Action? complete = null) =>
-        ApplyAsync(root, desired, stage, null, cancellation, complete: complete, initial: initial, legacyBaseline: legacyBaseline);
+        Action? complete = null, string dragonPin = DragonRisePin, string sbwPin = DragonRiseSbwPin) =>
+        ApplyAsync(root, desired, stage, null, cancellation, complete: complete, initial: initial,
+            legacyBaseline: legacyBaseline, dragonPin: dragonPin, sbwPin: sbwPin);
 
     internal static async Task<int> UpdateAsync(
         string root, TrustedRelease release, byte[] packBytes,
@@ -419,7 +422,8 @@ internal static partial class TransactionalMods
         .Concat(pack.BundledMods.Select(x => x.Identity)).ToList();
 
     internal static async Task<int> RollbackAsync(
-        string root, IProgress<string>? progress, CancellationToken cancellation)
+        string root, IProgress<string>? progress, CancellationToken cancellation,
+        string dragonPin = DragonRisePin, string sbwPin = DragonRiseSbwPin)
     {
         root = CanonicalRoot(root);
         string dir = StateDirectory(root);
@@ -441,7 +445,7 @@ internal static partial class TransactionalMods
                 ReleaseUpdates.VerifyFile(source, item);
                 CopyDurably(source, dest);
                 return Task.CompletedTask;
-            }, progress, cancellation, expectedRollback: snapshot);
+            }, progress, cancellation, expectedRollback: snapshot, dragonPin: dragonPin, sbwPin: sbwPin);
     }
 
     private static async Task<int> ApplyAsync(
@@ -449,7 +453,8 @@ internal static partial class TransactionalMods
         Func<ManagedMod, string, CancellationToken, Task> stageMissing,
         IProgress<string>? progress, CancellationToken cancellation,
         RollbackSnapshot? expectedRollback = null, Action? complete = null, bool initial = false,
-        bool requireNewer = false, PackState? legacyBaseline = null)
+        bool requireNewer = false, PackState? legacyBaseline = null,
+        string dragonPin = DragonRisePin, string sbwPin = DragonRiseSbwPin)
     {
         root = CanonicalRoot(root);
         string stateDir = StateDirectory(root);
@@ -473,18 +478,35 @@ internal static partial class TransactionalMods
             throw new SecurityException("Установка изменилась при подготовке отката.");
         if (requireNewer && !ReleaseUpdates.IsNewer(desired.ReleaseTag, current.ReleaseTag))
             throw new SecurityException("Доступная версия должна быть новее установленной.");
-        var oldMap = current.Mods.ToDictionary(x => x.Name, NameComparer);
+        var currentDragon = current.Mods.SingleOrDefault(x => x.Name == DragonRiseDelivery.Name);
+        var desiredDragon = desired.Mods.SingleOrDefault(x => x.Name == DragonRiseDelivery.Name);
+        string dragonPath = Path.Combine(mods, DragonRiseDelivery.Name);
+        bool adoptDragon = currentDragon == null && desiredDragon != null && LauncherPaths.Exists(dragonPath);
+        var previousFiles = current;
+        if (adoptDragon)
+        {
+            ReleaseUpdates.VerifyFile(dragonPath, desiredDragon!);
+            previousFiles = IncludeDragonRise(current, desiredDragon!);
+        }
+        var desiredFiles = desired;
+        if (expectedRollback?.PreviousHadUnmanagedDragonRise == true)
+        {
+            if (currentDragon == null || desiredDragon != null)
+                throw new SecurityException("Сведения о DragonRise в резервной копии не совпадают.");
+            desiredFiles = IncludeDragonRise(desired, currentDragon);
+        }
+        var oldMap = previousFiles.Mods.ToDictionary(x => x.Name, NameComparer);
         foreach (var old in current.Mods)
             ReleaseUpdates.VerifyFile(ManagedPath(mods, old), old);
         foreach (var mod in desired.Mods)
             if (!oldMap.ContainsKey(mod.Name) && LauncherPaths.Exists(Path.Combine(mods, mod.Name)))
                 throw new SecurityException("Refusing to overwrite user-owned mod: " + mod.Name);
 
-        var newMap = desired.Mods.ToDictionary(x => x.Name, NameComparer);
-        var changing = desired.Mods.Where(mod =>
+        var newMap = desiredFiles.Mods.ToDictionary(x => x.Name, NameComparer);
+        var changing = desiredFiles.Mods.Where(mod =>
             !oldMap.TryGetValue(mod.Name, out var old) ||
             !SameFile(old, mod)).ToList();
-        var retiring = current.Mods.Where(old =>
+        var retiring = previousFiles.Mods.Where(old =>
             !newMap.TryGetValue(old.Name, out var next) ||
             !SameFile(old, next)).ToList();
 
@@ -513,8 +535,8 @@ internal static partial class TransactionalMods
                 progress?.Report($"Проверено {Interlocked.Increment(ref verifiedCount)}/{changing.Count}: {item.Name}");
             });
             CheckDirectory(mods);
-            VerifyDragonRise(mods, stage, desired.Mods);
-            foreach (var old in current.Mods) ReleaseUpdates.VerifyFile(ManagedPath(mods, old), old);
+            VerifyDragonRise(mods, stage, desiredFiles.Mods, dragonPin, sbwPin);
+            foreach (var old in previousFiles.Mods) ReleaseUpdates.VerifyFile(ManagedPath(mods, old), old);
             foreach (var item in changing.Where(item => !oldMap.ContainsKey(item.Name)))
                 if (LauncherPaths.Exists(Path.Combine(mods, item.Name)))
                     throw new SecurityException("Обнаружен сторонний файл: " + item.Name);
@@ -530,7 +552,8 @@ internal static partial class TransactionalMods
             var priorSnapshot = LauncherPaths.Exists(rollbackFile) ? ReadJson<RollbackSnapshot>(rollbackFile) : null;
             WriteAtomic(Path.Combine(stateDir, "transaction.json"), new PendingTransaction
             {
-                Previous = current, Desired = desired, BackupId = backupId,
+                Previous = previousFiles, Desired = desiredFiles, BackupId = backupId,
+                OriginalState = adoptDragon ? current : null,
                 PreviousStatePresent = hasState, PreviousRollback = priorSnapshot
             });
             journalWritten = true;
@@ -545,14 +568,15 @@ internal static partial class TransactionalMods
                 LauncherPaths.RejectLinks(Path.Combine(mods, next.Name));
                 File.Move(Path.Combine(stage, next.Name), Path.Combine(mods, next.Name), false);
             }
-            foreach (var mod in desired.Mods)
+            foreach (var mod in desiredFiles.Mods)
                 ReleaseUpdates.VerifyFile(Path.Combine(mods, mod.Name), mod);
             complete?.Invoke();
             WriteAtomic(stateFile, desired);
             bool canRollback = hasState || (legacyBaseline != null && current.ReleaseTag != desired.ReleaseTag);
             if (canRollback) WriteAtomic(rollbackFile, new RollbackSnapshot
             {
-                CurrentTag = desired.ReleaseTag, Previous = current, BackupId = backupId
+                CurrentTag = desired.ReleaseTag, Previous = current, BackupId = backupId,
+                PreviousHadUnmanagedDragonRise = adoptDragon
             });
             File.Delete(Path.Combine(stateDir, "transaction.json"));
             journalWritten = false;
@@ -583,21 +607,30 @@ internal static partial class TransactionalMods
         catch (UnauthorizedAccessException) { }
     }
 
-    private const string DragonRiseJar = "dragonrise_reforge-1.5.1-release.jar";
-    internal const string DragonRisePin = "80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9";
-    internal const string DragonRiseSbwPin = "c06b4da8258adbc7d623c5c8e36ffc642c28831ddf6c9aa9c05c10dd18997490";
+    private static PackState IncludeDragonRise(PackState state, ManagedMod dragon) =>
+        new() { ReleaseTag = state.ReleaseTag, Mods = new List<ManagedMod>(state.Mods) { dragon } };
+
+    internal const string DragonRisePin = DragonRiseDelivery.Sha256;
+    internal const string DragonRiseSbwPin = DragonRiseDelivery.SuperbWarfareSha256;
 
     internal static void VerifyDragonRise(string mods, string staging, List<ManagedMod> desired,
         string dragonPin = DragonRisePin, string sbwPin = DragonRiseSbwPin)
     {
-        string dragon = Path.Combine(mods, DragonRiseJar);
-        if (!LauncherPaths.Exists(dragon)) return;
-        if (!MatchesSha256(dragon, dragonPin))
-            throw new SecurityException("Контрольная сумма установленного DragonRise не совпадает. Файл сохранён.");
+        if (Directory.EnumerateFiles(mods, "*.jar").Select(Path.GetFileName)
+            .Any(name => name != null && DragonRiseDelivery.IsDragonRise(name) &&
+                !NameComparer.Equals(name, DragonRiseDelivery.Name)))
+            throw new SecurityException("В профиле найдена другая версия DragonRise.");
+        string dragon = Path.Combine(mods, DragonRiseDelivery.Name);
+        string stagedDragon = Path.Combine(staging, DragonRiseDelivery.Name);
+        bool exists = LauncherPaths.Exists(dragon);
+        bool staged = LauncherPaths.Exists(stagedDragon);
+        if (!exists && !staged) return;
+        if ((exists && !MatchesSha256(dragon, dragonPin)) || (staged && !MatchesSha256(stagedDragon, dragonPin)))
+            throw new SecurityException("Контрольная сумма DragonRise не совпадает. Установка сохранена.");
         var dependency = desired.SingleOrDefault(m => m.Name.StartsWith("superbwarfare-", StringComparison.OrdinalIgnoreCase));
         if (dependency == null) throw new SecurityException("Для DragonRise требуется проверенный Superb Warfare.");
-        string staged = Path.Combine(staging, dependency.Name);
-        if (!MatchesSha256(LauncherPaths.Exists(staged) ? staged : Path.Combine(mods, dependency.Name), sbwPin))
+        string dependencyInStage = Path.Combine(staging, dependency.Name);
+        if (!MatchesSha256(LauncherPaths.Exists(dependencyInStage) ? dependencyInStage : Path.Combine(mods, dependency.Name), sbwPin))
             throw new SecurityException("Обновление Superb Warfare несовместимо с установленным DragonRise.");
     }
 

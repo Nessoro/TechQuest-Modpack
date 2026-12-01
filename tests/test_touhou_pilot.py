@@ -6,7 +6,7 @@ from pathlib import Path
 class TouhouPilotTests(unittest.TestCase):
     def test_exact_release_and_sides(self):
         cfg = json.loads((Path(__file__).resolve().parents[1] / "modlist.json").read_text(encoding="utf-8"))
-        self.assertEqual(("0.3.3.23","1.21.1","neoforge","21.1.264"), (cfg["version"],cfg["minecraft"],cfg["loader"],cfg["loader_version"]))
+        self.assertEqual(("0.3.3.24","1.21.1","neoforge","21.1.264"), (cfg["version"],cfg["minecraft"],cfg["loader"],cfg["loader_version"]))
         rows = [m for m in cfg["mods"] if m["project"] == "touhou-little-maid"]
         self.assertEqual(1,len(rows))
         self.assertEqual("tXG1TkGx", rows[0]["version_id"])
@@ -18,7 +18,7 @@ class TouhouPilotTests(unittest.TestCase):
         self.assertEqual(1,len(rows))
         self.assertEqual({"name":"Promaid","file_name":"Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar","version":"1.3.4.1","group":"NPC","source":"https://www.curseforge.com/minecraft/mc-mods/promaid/files/9341971","download_url":"https://mediafilez.forgecdn.net/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar","sha256":"7f7e437f95a893753719c0533a59980c303c7169b20d95c622fe025cc4c3d865","file_size":18261971,"required":True,"note":"PR #85 phase 2 only; MIT, official CurseForge file 9341971. SHA-1 matched listing and SHA-256/SHA-512 measured from official CDN in run 46270693723. Requires Touhou Little Maid >=1.5.0; both sides. No bundled third-party JAR."},rows[0])
         self.assertEqual("bl7W8fjU",next(m["version_id"] for m in cfg["mods"] if m["project"]=="superb-warfare"))
-        self.assertEqual("1.5.1",next(m["version"] for m in cfg["optional_local_mods"] if m["id"]=="dragonrise_reforge"))
+        self.assertEqual("1.5.1",next(m["version"] for m in cfg["external_mods"] if m.get("id")=="dragonrise_reforge"))
 
     def test_promaid_build_rotate_unbound_by_default(self):
         import build_pack

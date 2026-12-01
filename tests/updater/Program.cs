@@ -48,6 +48,30 @@ static void Reject<T>(Action action, string message) where T : Exception
     throw new Exception("Updater accepted: " + message);
 }
 
+static MemoryStream DragonRisePack(bool include = true, string side = "required", string? url = null,
+    int fileSize = (int)DragonRiseDelivery.Size, string sha512 = DragonRiseDelivery.Sha512)
+{
+    var stream = new MemoryStream();
+    using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+    using (var writer = new StreamWriter(zip.CreateEntry("modrinth.index.json").Open(), new UTF8Encoding(false)))
+    {
+        writer.Write(JsonSerializer.Serialize(new
+        {
+            game = "minecraft", versionId = "0.3.3.24",
+            dependencies = new Dictionary<string, string> { ["minecraft"] = "1.21.1", ["neoforge"] = "21.1.264" },
+            files = include ? new[] { new
+            {
+                path = "mods/" + DragonRiseDelivery.Name, fileSize,
+                hashes = new { sha1 = new string('a', 40), sha512 },
+                env = new { client = "required", server = side },
+                downloads = new[] { url ?? "https://github.com/TestAuthor/DragonRise/releases/download/v1.5.1/" + DragonRiseDelivery.Name }
+            } } : Array.Empty<object>(),
+        }));
+    }
+    stream.Position = 0;
+    return stream;
+}
+
 if (args is ["--pack", var packageFile])
 {
     using var package = File.OpenRead(packageFile);
@@ -86,6 +110,20 @@ if (args is [var action, var realPack, var profile] && action is "--install" or 
         ReleaseUpdates.VerifyFile(Path.Combine(profile, "mods", mod.Name), mod);
     return;
 }
+
+using (var dragonPack = DragonRisePack())
+    Assert(ReleaseUpdates.ParsePack(dragonPack).Mods.Single().Identity.Size == DragonRiseDelivery.Size,
+        "exact mandatory DragonRise release index");
+using (var dragonPack = DragonRisePack(include: false))
+    Reject<SecurityException>(() => ReleaseUpdates.ParsePack(dragonPack), "mandatory DragonRise omitted");
+using (var dragonPack = DragonRisePack(side: "optional"))
+    Reject<SecurityException>(() => ReleaseUpdates.ParsePack(dragonPack), "server marked optional");
+using (var dragonPack = DragonRisePack(sha512: new string('f', 128)))
+    Reject<SecurityException>(() => ReleaseUpdates.ParsePack(dragonPack), "wrong original SHA-512");
+using (var dragonPack = DragonRisePack(url: "https://mediafilez.forgecdn.net/files/9208/25/" + DragonRiseDelivery.Name))
+    Reject<SecurityException>(() => ReleaseUpdates.ParsePack(dragonPack), "unapproved CurseForge CDN");
+using (var dragonPack = DragonRisePack(fileSize: 1))
+    Reject<SecurityException>(() => ReleaseUpdates.ParsePack(dragonPack), "wrong original size");
 
 ReleaseUpdates.VerifyEmbeddedPublicKey();
 Assert(ReleaseUpdates.IsNewer("v0.3.3.100", "embedded-0.3.3.99"), "numeric versions");
@@ -376,6 +414,48 @@ try
     Reject<SecurityException>(() => TransactionalMods.VerifyDragonRise(legacyMods, legacy,
         new() { sbw }, dragonHash, sbwHash), "incompatible replacement Superb Warfare");
     Assert(File.ReadAllBytes(dragonPath).SequenceEqual(oldBytes), "verified local DragonRise bytes preserved");
+
+    var managedDragon = Identity(DragonRiseDelivery.Name, oldBytes);
+    var requiredDragon = new PackState { ReleaseTag = "embedded-0.3.3.24", Mods = new() { managedDragon, sbw } };
+    var optionalDragon = new PackState { ReleaseTag = "embedded-0.3.3.23", Mods = new() { sbw } };
+    string dragonRoot = Path.Combine(root, "dragon-managed-transition");
+    string dragonMods = Path.Combine(dragonRoot, "mods");
+    Directory.CreateDirectory(dragonMods);
+    File.WriteAllText(Path.Combine(dragonRoot, "options.txt"), "existing custom home");
+    Task DownloadDragonFixture(ManagedMod item, string path, CancellationToken _)
+    {
+        File.WriteAllBytes(path, item.Name == managedDragon.Name ? oldBytes : newBytes);
+        return Task.CompletedTask;
+    }
+    Assert(await TransactionalMods.ApplyForTestsAsync(dragonRoot, optionalDragon, DownloadDragonFixture,
+        CancellationToken.None, initial: true, dragonPin: dragonHash, sbwPin: sbwHash) == 1, "old profile installed");
+    Assert(await TransactionalMods.ApplyForTestsAsync(dragonRoot, requiredDragon, DownloadDragonFixture,
+        CancellationToken.None, dragonPin: dragonHash, sbwPin: sbwHash) == 1, "DragonRise automatically downloaded");
+    string managedDragonPath = Path.Combine(dragonMods, managedDragon.Name);
+    Assert(File.ReadAllBytes(managedDragonPath).SequenceEqual(oldBytes), "original downloaded at its pinned identity");
+    await TransactionalMods.RollbackAsync(dragonRoot, null, CancellationToken.None, dragonHash, sbwHash);
+    Assert(!File.Exists(managedDragonPath), "rollback restores the old profile which had no DragonRise");
+    File.WriteAllBytes(managedDragonPath, oldBytes);
+    try
+    {
+        await TransactionalMods.ApplyForTestsAsync(dragonRoot, requiredDragon,
+            (_, _, _) => throw new Exception("existing original must not be downloaded"), CancellationToken.None,
+            dragonPin: dragonHash, sbwPin: sbwHash, complete: () => throw new IOException("fixture interruption"));
+        throw new Exception("could not exercise the rollback journal");
+    }
+    catch (IOException) { }
+    Assert(File.ReadAllBytes(managedDragonPath).SequenceEqual(oldBytes) &&
+        TransactionalMods.GetInstalled(dragonRoot)!.Mods.Count == 1,
+        "failed promotion restores ownership and preserves original");
+    Assert(await TransactionalMods.ApplyForTestsAsync(dragonRoot, requiredDragon,
+        (_, _, _) => throw new Exception("existing original must not be downloaded"), CancellationToken.None,
+        dragonPin: dragonHash, sbwPin: sbwHash) == 0, "promotion reuses existing original");
+    Assert(TransactionalMods.GetInstalled(dragonRoot)!.Mods.Count == 2, "original tracked as mandatory");
+    Assert(await TransactionalMods.RollbackAsync(dragonRoot, null, CancellationToken.None, dragonHash, sbwHash) == 0 &&
+        TransactionalMods.GetInstalled(dragonRoot)!.Mods.Count == 1, "rollback restores unmanaged ownership");
+    Assert(File.ReadAllBytes(managedDragonPath).SequenceEqual(oldBytes) &&
+        File.ReadAllText(Path.Combine(dragonRoot, "options.txt")) == "existing custom home",
+        "original and user options survive adoption and rollback");
 
     if (!OperatingSystem.IsWindows())
     {

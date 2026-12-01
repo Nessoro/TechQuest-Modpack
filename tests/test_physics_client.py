@@ -41,7 +41,7 @@ class PhysicsClientTests(unittest.TestCase):
         self.assertEqual(records[0]["environment"], {"client": "required", "server": "unsupported"})
         with tempfile.TemporaryDirectory() as tmp:
             pack = Path(tmp) / "test.mrpack"
-            builder.make_mrpack(cfg, records, pack)
+            builder.make_mrpack(dict(cfg, version="0.3.3.23"), records, pack)
             with zipfile.ZipFile(pack) as archive:
                 index = json.loads(archive.read("modrinth.index.json"))
             self.assertEqual(install_client.client_records(index)[0]["file"]["filename"], file["filename"])
