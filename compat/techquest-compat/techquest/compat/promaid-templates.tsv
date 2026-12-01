@@ -1,0 +1,38 @@
+# key	screen classes	assembled text with {} slots	slot types (n integer, d decimal, s literal text)
+stock_2	com.maidsmart.patrol.PatrolChartScreen	{} §6慢	s
+stock_3	com.maidsmart.patrol.PatrolChartScreen	{} §7{}点{}	sns
+stock_5	com.maidsmart.config.PromaidConfigScreen	{}✖ 一键删除	s
+stock_6	com.maidsmart.build.BlueprintBookScreen,com.maidsmart.build.BuildHudRenderer	{}分{}秒	nn
+stock_7	com.maidsmart.build.BlueprintBookScreen,com.maidsmart.build.BuildHudRenderer	{}小时{}分	nn
+stock_8	com.maidsmart.build.BlueprintBookScreen,com.maidsmart.build.BuildHudRenderer	{}秒	n
+stock_9	com.maidsmart.patrol.PatrolChartScreen	 §d{}只	n
+stock_10	com.maidsmart.build.BlueprintBookScreen	 · 覆盖第{}~{}天	nn
+stock_11	com.maidsmart.config.PromaidConfigScreen	[身怀百技] 已{}（改动 {} 项）	sn
+stock_12	com.maidsmart.config.PromaidConfigScreen	config 文件里同名键：{}	s
+stock_13	com.maidsmart.config.PromaidConfigScreen	§7{}支援表已分类 {} 条；留空 = 全部按效果自动推断（与旧版一致）	sn
+stock_14	com.maidsmart.patrol.PatrolChartScreen	§7共 {}/32 个目标点（红色标记；点「管理」看坐标 / 飞过去）	n
+stock_15	com.maidsmart.build.BlueprintBookScreen	§7圆点＝实体，连线＝关系（越亮越可信）　第{}/{} 页	nn
+stock_16	com.maidsmart.build.BlueprintBookScreen	§7数据 {} 刷新	s
+stock_17	com.maidsmart.build.BlueprintBookScreen	§7段落 {} · 关系 {} · 日记 {} · 永久 {} · 长期 {}{}	nnnnns
+stock_18	com.maidsmart.build.BlueprintBookScreen	§7点一行选中 → 用下面的按钮改这一条（共 {} 条 · 关系 {} 条 · 状态开关在左下 · ⏮⏭ 跳首页末页）	nn
+stock_19	com.maidsmart.build.BlueprintBookScreen	§7这条记忆：↑↓改重要度、强化削弱调权重；作废后不再被想起（可恢复）§7。「关系操作」只对带紫标记的关系行生效（本页 {} 条）{}	ns
+stock_20	com.maidsmart.build.BlueprintBookScreen	§a上一步：§f{}	s
+stock_21	com.maidsmart.config.PromaidConfigScreen	§a已一键删除先前配置的障碍物：额外名单删 {} 项、排除名单复位 {} 项（可用 ↩ 回退 还原）	nn
+stock_22	com.maidsmart.config.PromaidConfigScreen	§a已移出 {}	s
+stock_24	com.maidsmart.config.PromaidConfigScreen$MinableList$MinableEntry	§b[标签] §f{}	s
+stock_25	com.maidsmart.patrol.PatrolChartScreen	§c目标点管理 §7({})	n
+stock_26	com.maidsmart.config.PromaidConfigScreen	§e{}——点图标循环切换「自动 · ◆对策 · ▲增益 · ♥回复 · ✖禁用」	s
+stock_27	com.maidsmart.build.BlueprintBookScreen	§e▷ 选中的这条§7（{}）{}§7：	ss
+stock_28	com.maidsmart.build.BlueprintBookScreen	§e▷ 选中的这条：§7{}	s
+stock_29	com.maidsmart.build.BlueprintBookScreen	§e状态 {}/{} ▴	nn
+stock_30	com.maidsmart.build.BlueprintBookScreen	§e第{}~{}天 · {}记 · {} 字	nnnn
+stock_31	com.maidsmart.build.BlueprintBookScreen	§e记忆图谱 · {}{}	ss
+stock_32	com.maidsmart.config.PromaidConfigScreen	多人服务器专用（默认关；toml 键 {}）：打开后全服以服务端这一份配置为准——服务端把配置推给每个客户端，非 OP 只能看不能改，OP 的改动写回服务端并同步全服。关掉 = 各人改各人自己的。只有 OP 才能看到并切换这一行。	s
+stock_33	com.maidsmart.patrol.PatrolChartScreen	已删除目标点「{}」	s
+stock_34	com.maidsmart.patrol.PatrolChartScreen	已让女仆飞往「{}」	s
+stock_35	com.maidsmart.patrol.PatrolChartScreen	已设为减速点（{}×{}×{}，速度 ×{}）	nnnd
+stock_39	com.maidsmart.build.BlueprintBookScreen	第{}~{}天 {}记	nnn
+stock_40	com.maidsmart.config.PromaidConfigScreen	管理 →（共 {}）	n
+stock_41	com.maidsmart.config.PromaidConfigScreen	自动收录：{}（config 文件里同名键）	s
+stock_47	com.maidsmart.config.PromaidConfigScreen	高级项：§7关 = 只显示开关、按钮与常用范围（新手推荐）；本页另有 {} 项数值/文本属于高级项——开 = 全部显示（DIY）。	n
+stock_48	com.maidsmart.build.BlueprintBookScreen	（共 {} 篇）	n

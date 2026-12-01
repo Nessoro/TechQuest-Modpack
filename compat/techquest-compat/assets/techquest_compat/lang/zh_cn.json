@@ -1,0 +1,8 @@
+{
+  "techquest_compat.superbwarfare.map.width": "宽: %1$sm",
+  "techquest_compat.superbwarfare.map.length": "长: %1$sm",
+  "techquest_compat.superbwarfare.loiter.raised": " §7(Y已自动抬升)",
+  "techquest_compat.superbwarfare.loiter.terrain_clearance": " §7(已自动抬升至地形+50)",
+  "techquest_compat.promaid.ride.mounted": "§a把她放上载具了～§f（%1$s§f）",
+  "techquest_compat.promaid.ride.unbound": "§7（已解除绑定，她留在座位上）§r"
+}

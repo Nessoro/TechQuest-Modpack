@@ -10,7 +10,7 @@
 
 TechQuest — большая комплексная сборка вокруг **BuildCraft Community Edition** и **Industrial Craft 2: Nostalgia**. Дополнительно в план включены Create, Mekanism, Modern Industrialization, AE2, магия, развитие, новые мобы и миры.
 
-**Кандидат локализации TechQuest `0.3.3.26`.** Он основан на PR #46 с установщиком и подписанными обновлениями и сохраняет принятую игровую базу `0.3.3.22` из #86. [Аудит локализации](docs/LOCALIZATION_STABLE_RU.md).
+**Кандидат локализации TechQuest `0.3.3.27`.** Он основан на PR #46 с установщиком и подписанными обновлениями и сохраняет принятую игровую базу `0.3.3.22` из #86. [Аудит локализации](docs/LOCALIZATION_STABLE_RU.md).
 
 **Единая тестовая сборка 0.3.3 — изменения PR #5 и #15.** В неё объединены PR #10/#11/#19/#20: Physics Mod Lite с ограниченными обломками, резерв установки NeoForge, зум **Z + колесо**, Controlling, Aquamirae из PR #15. Отдельные ветки этих PR — сохранённые этапы работы, а не разные редакции модпака.
 
@@ -86,13 +86,13 @@ GUI устанавливает единый Optimized-профиль без Pyth
 
 На странице [Build TechQuest alpha](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml) откройте самый новый **успешный** запуск и скачайте из Artifacts:
 
-- **TechQuest_0.3.3.26** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.26.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
-- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.26.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
+- **TechQuest_0.3.3.27** — обычным игрокам на Windows 10/11: скачайте архив, извлеките `TechQuest_0.3.3.27.exe`, запустите двойным щелчком. **Без Python, PowerShell и консоли.**
+- **TechQuest-1.21.1-alpha-build** — один `TechQuest_0.3.3.27.mrpack` для Prism/Modrinth-совместимых лаунчеров, общий серверный bootstrap, `jar-metadata-audit.json` и диагностические данные.
 - **TechQuest-Security-Audit** — отчёт проверки хешей, ZIP и ClamAV, если этап безопасности завершился успешно. Проверка антивирусом не гарантирует отсутствие всех угроз.
 
 ### Установка через официальный Minecraft Launcher (без Prism)
 
-1. Запустите графический `TechQuest_0.3.3.26.exe`; отдельного выбора Full/Lite больше нет.
+1. Запустите графический `TechQuest_0.3.3.27.exe`; отдельного выбора Full/Lite больше нет.
 2. Для новой установки выберите отдельную пустую папку, например `C:\\Games\\TechQuest-Optimized`, и нажмите «Установить TechQuest». Для проверенного профиля 0.3.3.22 выберите его папку и нажмите «Подключить или обновить».
 3. Установите **Java 21** и **NeoForge 21.1.264** для Minecraft Java 1.21.1. В GUI есть кнопка запуска официального NeoForge Installer. Для установки NeoForge требуется соединение с Maven.
 4. В Minecraft Launcher: **Установки → NeoForge 21.1.264 → Изменить → Папка игры**; укажите ту же папку, затем запустите NeoForge.

@@ -17,6 +17,15 @@
       "§7◀ 返回航图": "§7◀ Back to Patrol Chart",
       "§e＋ 标记目标点": "§e＋ Mark Target Point",
       "Unlisted ASCII message": "Unlisted ASCII message"
+    },
+    "hardcoded": {
+      "patrolTarget": "Sent the maid flying to “家%1$s”",
+      "mapWidth": "Width: 12 m",
+      "mapLength": "Length: 34 m",
+      "loiterRaised": " §7(altitude raised automatically)",
+      "loiterClearance": " §7(raised to terrain height + 50)",
+      "rideMounted": "§aThe maid is aboard.§f (家%1$s§f)",
+      "rideUnbound": "家%1$s§7 (Unbound. She remains in her seat.)§r"
     }
   },
   "ru_ru": {
@@ -37,6 +46,15 @@
       "§7◀ 返回航图": "§7◀ Назад к схеме патруля",
       "§e＋ 标记目标点": "§e＋ Отметить цель",
       "Unlisted ASCII message": "Unlisted ASCII message"
+    },
+    "hardcoded": {
+      "patrolTarget": "Горничная летит к точке «家%1$s»",
+      "mapWidth": "Ширина: 12 м",
+      "mapLength": "Длина: 34 м",
+      "loiterRaised": " §7(высота увеличена автоматически)",
+      "loiterClearance": " §7(высота поднята до уровня рельефа + 50)",
+      "rideMounted": "§aГорничная заняла место в машине.§f (家%1$s§f)",
+      "rideUnbound": "家%1$s§7 (Привязка снята. Горничная остаётся на месте.)§r"
     }
   }
 }

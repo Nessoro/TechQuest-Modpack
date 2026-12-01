@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import techquest.compat.localization.PromaidDisplayTemplates;
 
 @Pseudo
 @Mixin(targets = "com.maidsmart.i18n.PromaidI18n", remap = false)
@@ -44,9 +45,14 @@ public abstract class PromaidLiteralTranslationsMixin {
             String translation = Language.getInstance().getOrDefault(key, key);
             if (!key.equals(translation)) {
                 callback.setReturnValue(translation);
+                return;
             }
         } catch (NoSuchAlgorithmException unavailable) {
             // SHA-256 is required by Java. Keep the upstream display path if unavailable.
+        }
+        String dynamic = PromaidDisplayTemplates.translate(input);
+        if (dynamic != null) {
+            callback.setReturnValue(dynamic);
         }
     }
 }

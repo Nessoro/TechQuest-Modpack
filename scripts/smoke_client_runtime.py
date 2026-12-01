@@ -78,7 +78,7 @@ def arguments(items, variables):
 
 
 def observe(profile, parent, launcher, game, report, expected_keys=None, locale_keys=None,
-            literal_cases=None, locale=None):
+            literal_cases=None, locale=None, hardcoded_cases=None):
     libraries = launcher / "libraries"
     selected = {}
     for item in parent["libraries"] + profile["libraries"]:
@@ -210,6 +210,14 @@ def observe(profile, parent, launcher, game, report, expected_keys=None, locale_
                     (report / "promaid-literal-mismatches.json").write_text(
                         json.dumps(differences, ensure_ascii=False, indent=2))
                     raise RuntimeError("Promaid literal localization mismatch: " + str(len(differences)))
+            if hardcoded_cases:
+                observed = json.loads((report / "hardcoded-values.json").read_text())
+                if observed != hardcoded_cases:
+                    differences = {key: {"expected": value, "observed": observed.get(key)}
+                                   for key, value in hardcoded_cases.items() if observed.get(key) != value}
+                    (report / "hardcoded-mismatches.json").write_text(
+                        json.dumps(differences, ensure_ascii=False, indent=2))
+                    raise RuntimeError("Hardcoded display localization mismatch: " + str(len(differences)))
             if any(value != "NONE" for value in ready["modifiers"].values()):
                 raise RuntimeError("A default key modifier survived the generated plain-key assignment")
             expected_physics = json.loads((ROOT / "compat/physicsmod/physics_client_config.json").read_text())
@@ -311,7 +319,8 @@ def main():
                 localized_report = report / locale
                 localized_report.mkdir()
                 observe(profile, parent, launcher, profile_dir, localized_report,
-                        locale_keys=checks[locale]["keys"], literal_cases=checks[locale]["promaid"], locale=locale)
+                        locale_keys=checks[locale]["keys"], literal_cases=checks[locale]["promaid"],
+                        locale=locale, hardcoded_cases=checks[locale]["hardcoded"])
             return
         sys.path.insert(0, str(ROOT))
         from scripts.install_client import install

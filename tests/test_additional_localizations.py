@@ -85,7 +85,7 @@ LOCALE_COUNTS = {
     "xaerominimap": 77,
     "waystones": 269,
     "twisted_mobs": 113,
-    "techquest_compat": 336,
+    "techquest_compat": 379,
 }
 
 

@@ -47,6 +47,52 @@ public final class TechQuestRuntimeProbe {
         return field.getInt(screen);
     }
 
+    private static java.lang.reflect.Method mixedMethod(Class<?> type, String suffix) {
+        var method = Arrays.stream(type.getDeclaredMethods())
+            .filter(value -> value.getName().endsWith("$" + suffix))
+            .findFirst().orElseThrow(() -> new IllegalStateException("Absent mixin method: " + suffix));
+        method.setAccessible(true);
+        return method;
+    }
+
+    private void observeHardcodedText() throws ReflectiveOperationException, java.io.IOException {
+        var languageType = Class.forName("net.minecraft.locale.Language");
+        var language = languageType.getMethod("getInstance").invoke(null);
+        var templates = Class.forName("techquest.compat.localization.PromaidDisplayTemplates");
+        var template = templates.getDeclaredMethod("translate", String.class, java.util.Set.class, languageType);
+        template.setAccessible(true);
+        var destination = "已让女仆飞往「家%1$s」";
+        var patrol = java.util.Set.of("com.maidsmart.patrol.PatrolChartScreen");
+        var values = new TreeMap<String, Object>();
+        values.put("patrolTarget", template.invoke(null, destination, patrol, language));
+        if (template.invoke(null, destination, java.util.Set.of("other.PlayerChat"), language) != null) {
+            throw new IllegalStateException("Promaid screen template matched user chat");
+        }
+        var map = Class.forName("com.atsuishio.superbwarfare.client.map.SelectionBoxManager");
+        var mapInstance = map.getField("INSTANCE").get(null);
+        values.put("mapWidth", mixedMethod(map, "mapWidth").invoke(mapInstance, "宽: 12m"));
+        values.put("mapLength", mixedMethod(map, "mapLength").invoke(mapInstance, "长: 34m"));
+        var command = Class.forName("com.atsuishio.superbwarfare.command.LoiterCommandKt");
+        var component = Class.forName("net.minecraft.network.chat.Component");
+        var literal = component.getMethod("literal", String.class);
+        var getString = component.getMethod("getString");
+        values.put("loiterRaised", getString.invoke(mixedMethod(command, "appendRaised")
+            .invoke(null, literal.invoke(null, ""), " §7(Y已自动抬升)")));
+        values.put("loiterClearance", getString.invoke(mixedMethod(command, "appendTerrainClearance")
+            .invoke(null, literal.invoke(null, ""), " §7(已自动抬升至地形+50)")));
+        var ride = Class.forName("com.maidsmart.combat.RideBindManager");
+        values.put("rideMounted", getString.invoke(mixedMethod(ride, "rideMounted")
+            .invoke(null, "§a把她放上载具了～§f（家%1$s§f）")));
+        values.put("rideUnbound", getString.invoke(mixedMethod(ride, "rideUnbound")
+            .invoke(null, "家%1$s§7（已解除绑定，她留在座位上）§r")));
+        var json = new StringBuilder("{");
+        for (var entry : values.entrySet()) {
+            if (json.length() > 1) json.append(',');
+            json.append(quote(entry.getKey())).append(':').append(quote(entry.getValue()));
+        }
+        Files.writeString(report.resolve("hardcoded-values.json"), json.append("}\n"));
+    }
+
     private void clickRectangle(Object screen, String x, String y, String width, String height, String action)
             throws ReflectiveOperationException, java.io.IOException {
         double px = geometry(screen, x) + geometry(screen, width) / 2.0;
@@ -175,6 +221,7 @@ public final class TechQuestRuntimeProbe {
                         values.append(quote(input)).append(':').append(quote(translator.invoke(null, input)));
                     }
                     Files.writeString(report.resolve("promaid-literal-values.json"), "{" + values + "}\n");
+                    observeHardcodedText();
                 }
                 Files.writeString(report.resolve("ready.tmp"),
                     "{\"screen\":\"TitleScreen\",\"overlay\":false,\"stable_ticks\":40,"

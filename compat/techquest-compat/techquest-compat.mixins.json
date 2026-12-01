@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "BetterZoomEarlyTickMixin",
-    "PromaidLiteralTranslationsMixin"
+    "PromaidLiteralTranslationsMixin",
+    "SuperbWarfareMapLabelsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -15,6 +16,8 @@
     "IncomingLethalCapMixin",
     "IncomingMonstrosityMixin",
     "IncomingLegendaryBossMixin",
-    "IncomingLegendaryMiniBossMixin"
+    "IncomingLegendaryMiniBossMixin",
+    "SuperbWarfareLoiterMessagesMixin",
+    "PromaidRideMessagesMixin"
   ]
 }

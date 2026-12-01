@@ -376,28 +376,30 @@ def _compiled_incoming_lethal_mixin():
     javac = shutil.which("javac")
     if not javac:
         raise BuildError("JDK 21 javac is required to build the TechQuest compatibility JAR")
-    sources = sorted((ROOT / "compat/hotfix-src/techquest/compat/mixin").glob("Incoming*Mixin.java"))
+    hotfix_root = ROOT / "compat/hotfix-src"
+    locale_root = ROOT / "compat/locale-src"
+    sources = sorted((hotfix_root / "techquest/compat/mixin").glob("Incoming*Mixin.java"))
     stubs = sorted((ROOT / "compat/hotfix-stubs").rglob("*.java"))
     if len(stubs) != 13 or len(sources) != 4:
         raise BuildError("Missing first-party Incoming Mixin sources or type-only Java stubs")
-    locale_sources = sorted((ROOT / "compat/locale-src").rglob("*.java"))
+    locale_sources = sorted(locale_root.rglob("*.java"))
     locale_stubs = sorted((ROOT / "compat/locale-stubs").rglob("*.java"))
     if not locale_sources or not locale_stubs:
         raise BuildError("Missing first-party localization Mixin or type-only Java stubs")
-    sources.extend(locale_sources)
-    stubs.extend(locale_stubs)
+    class_names = [source.relative_to(root).with_suffix(".class").as_posix()
+                   for root, group in ((hotfix_root, sources), (locale_root, locale_sources))
+                   for source in group]
     with tempfile.TemporaryDirectory(prefix="techquest-incoming-mixin-") as out:
         cmd = [javac, "--release", "21", "-g:none", "-d", out,
-               *(str(p) for p in stubs), *(str(p) for p in sources)]
+               *(str(p) for p in stubs + locale_stubs), *(str(p) for p in sources + locale_sources)]
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if result.returncode:
             raise BuildError("First-party Mixin compilation failed: " + result.stderr[-3000:])
         compiled = {}
-        for source in sources:
-            name = "techquest/compat/mixin/" + source.stem + ".class"
+        for name in class_names:
             content = (Path(out) / name).read_bytes()
             if not content.startswith(bytes.fromhex("cafebabe")):
-                raise BuildError("Invalid compiled Incoming Mixin classfile: " + name)
+                raise BuildError("Invalid compiled compatibility classfile: " + name)
             compiled[name] = content
         return compiled
 
