@@ -66,6 +66,15 @@
   "verified_windows_artifact": {
     "artifact_id": 15512774984,
     "archive_sha256": "d25473cc82e0bc7aa73456dfbede2653e533dd5684a63b52e8920a9652a74b88",
-    "native_self_test": "PASS"
+    "native_self_test": "PASS",
+    "exe_sha256": "59be1872d3d3580befe910a14a88907a190bfab8bce64c8f315d225b7d36cfa8"
+  },
+  "verified_security_artifact": {
+    "artifact_id": 15516943975,
+    "job_id": 142824611206,
+    "scanned_files": 116,
+    "infected_files": 0,
+    "exit_code": 0,
+    "windows_exe_sha256": "59be1872d3d3580befe910a14a88907a190bfab8bce64c8f315d225b7d36cfa8"
   }
 }
