@@ -12,7 +12,7 @@ class RetiredOptionalModTests(unittest.TestCase):
     def test_amw_absent_from_manifest_gui_and_site(self):
         cfg = build_pack.load_cfg()
         self.assertNotIn("acceleratedmcwarfare", json.dumps(cfg).lower())
-        self.assertIn("dragonrise_reforge", [m["id"] for m in cfg.get("optional_local_mods", [])])
+        self.assertTrue(any(m.get("id") == "dragonrise_reforge" and m["required"] for m in cfg["external_mods"]))
         for path in ("windows-installer/Program.cs", "docs/index.html"):
             source = (ROOT / path).read_text(encoding="utf-8").lower()
             self.assertNotIn("acceleratedmcwarfare", source)
@@ -25,6 +25,7 @@ class RetiredOptionalModTests(unittest.TestCase):
             build_pack.make_mrpack(build_pack.load_cfg(), [], pack)
             with zipfile.ZipFile(pack) as archive:
                 self.assertNotIn("acceleratedmcwarfare", "\n".join(archive.namelist()).lower())
-                metadata = archive.read("overrides/TECHQUEST_OPTIONAL_LOCAL_MODS.json").decode()
+                entry = "overrides/TECHQUEST_OPTIONAL_LOCAL_MODS.json"
+                metadata = archive.read(entry).decode() if entry in archive.namelist() else ""
                 self.assertNotIn("acceleratedmcwarfare", metadata.lower())
-                self.assertIn("dragonrise_reforge", metadata)
+                self.assertNotIn("dragonrise_reforge", metadata)

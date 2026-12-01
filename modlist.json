@@ -1,6 +1,6 @@
 {
-  "pack_name": "TechQuest: Industrial Frontier — 0.3.3.29",
-  "version": "0.3.3.29",
+  "pack_name": "TechQuest: Industrial Frontier — 0.3.3.30",
+  "version": "0.3.3.30",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "loader_version": "21.1.264",
@@ -716,29 +716,28 @@
       "file_size": 18261971,
       "required": true,
       "note": "PR #85 phase 2 only; MIT, official CurseForge file 9341971. SHA-1 matched listing and SHA-256/SHA-512 measured from official CDN in run 46270693723. Requires Touhou Little Maid >=1.5.0; both sides. No bundled third-party JAR."
-    }
-  ],
-  "optional_local_mods": [
+    },
     {
       "id": "dragonrise_reforge",
       "name": "[SBW] DragonRise: Reforge",
       "file_name": "dragonrise_reforge-1.5.1-release.jar",
       "version": "1.5.1",
-      "minecraft": "1.21.1",
-      "loader": "neoforge",
-      "side": "both",
-      "required": false,
-      "install_mode": "manual_user_import",
+      "group": "Военная техника",
       "source": "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025",
+      "download_url": null,
+      "authorization_evidence": null,
+      "license": "GPL-3.0-only",
       "curseforge_project_id": 1346094,
       "curseforge_file_id": 9208025,
-      "license": "GPL-3.0-only",
-      "dependencies": [
-        "superb-warfare"
-      ],
-      "note": "Official CurseForge client/server release; license listed as GPLv3. User imports original JAR; no redistribution or independent checksum yet. Keep the same JAR on client and dedicated server. Runtime compatibility with SBW 0.8.9.2, Incoming is untested."
+      "file_size": 42645288,
+      "sha256": "80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9",
+      "sha512": "ed3081e59a4477f0629e7207d855752c9c5092e70b9cd0a2bc9b965dfb04f353b45c6b840d6b6326253ccfe0fc15b19ef20798012bb4ce16a08bc46d967a8162",
+      "environment": {"client": "required", "server": "required"},
+      "required": true,
+      "note": "Exact original recorded in PR #79. Build is gated until a reviewed public binary URL and distribution authorization evidence are recorded."
     }
   ],
+  "optional_local_mods": [],
   "modrinth_lock": {
     "1bokaNcj": {
       "title": "Xaero's Minimap",

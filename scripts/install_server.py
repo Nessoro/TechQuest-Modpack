@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_pack as packbuilder
 from scripts.mods_transaction import activate_staged_mods
-from scripts.optional_mod_retention import retain_dragonrise
+from scripts.dragonrise_delivery import check_index as check_dragonrise_index
+from scripts.optional_mod_retention import stage_required_dragonrise
 from scripts.mi_guide_config import patch_existing_mi_worlds
 from scripts.cataclysm_range import migrate_default_boss_ranges
 
@@ -39,6 +40,7 @@ def check_index(index):
     return version
 
 def server_records(index):
+    check_dragonrise_index(index)
     seen = set()
     for item in index.get("files", []):
         path = item.get("path", "")
@@ -156,10 +158,7 @@ def install_pack(pack, target, dry_run=False, skip_neoforge=False):
     target.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".techquest-download-", dir=target))
     try:
-        for i, info in enumerate(files, 1):
-            print(f"[{i}/{len(files)}] {info['file']['filename']}", flush=True)
-            packbuilder.download_checked(info, staging)
-        retain_dragonrise(mods, staging)
+        stage_required_dragonrise(mods, staging, files, packbuilder.download_checked)
         # Patch only the staged Superb Warfare server JAR, never the live one.
         install_compatibility(pack, staging)
         if not skip_neoforge:

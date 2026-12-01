@@ -169,6 +169,8 @@ for row in reversed(cfg.get("external_mods", [])):
         "description": ("Авиаудары, ПВО, ракеты и ядерные взрывы. Может сильно нагружать сервер."
                         if row["name"].startswith("Incoming") else
                         "Только эксперимент PR #85, фаза 2: управление авиацией Superb Warfare; реальный полёт требует проверки." if row["name"] == "Promaid" else
+                        "Обязательный аддон Superb Warfare для клиента и сервера; выпуск ожидает подтверждённый источник." if row.get("id") == "dragonrise_reforge" and not row.get("download_url") else
+                        "Обязательный аддон Superb Warfare для клиента и сервера." if row.get("id") == "dragonrise_reforge" else
                         "Библиотека или инструмент FTB Ultimine для NeoForge 1.21.1."),
         "url": row["source"],
     })

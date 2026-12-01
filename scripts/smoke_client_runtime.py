@@ -276,8 +276,15 @@ def main():
     report = ROOT / ("output/runtime-client-upgrade" if args.upgrade else "output/runtime-client")
     report.mkdir(parents=True, exist_ok=False)
     shutil.copy2(ROOT / "output/versions-lock.json", report / "versions-lock.json")
-    with zipfile.ZipFile(next((ROOT / "output").glob("*.mrpack"))) as archive:
-        (report / "download-index.json").write_bytes(archive.read("modrinth.index.json"))
+    new_pack = next((ROOT / "output").glob("*.mrpack"))
+    with zipfile.ZipFile(new_pack) as archive:
+        index_bytes = archive.read("modrinth.index.json")
+        (report / "download-index.json").write_bytes(index_bytes)
+    sys.path.insert(0, str(ROOT))
+    from scripts import dragonrise_delivery
+    from scripts.install_client import install
+    from scripts.optional_mod_retention import DRAGONRISE_NAME, DRAGONRISE_SHA256
+    needs_dragonrise = dragonrise_delivery.required_for(json.loads(index_bytes)["versionId"])
     (report / "scope.json").write_text(json.dumps({"scope": "real client menu only, plus CI observation mod",
         "world_tested": False, "server_tested": False, "performance_benchmark": False,
         "account_login_tested": False, "ci_ui_choices": ["accessibility welcome skipped", "Explosion Overhaul Skip Guide / Vanilla-like"], "commit": os.environ.get("GITHUB_SHA")}, indent=2))
@@ -310,28 +317,28 @@ def main():
             checks = json.loads((ROOT / "compat/localization/runtime-probes.json").read_text(encoding="utf-8"))
             for locale in ("en_us", "ru_ru"):
                 profile_dir = game / locale
-                shutil.copytree(ROOT / "output/client", profile_dir)
+                localized_report = report / locale
+                localized_report.mkdir()
+                if needs_dragonrise:
+                    install(new_pack, profile_dir)
+                    original = (profile_dir / "mods" / DRAGONRISE_NAME).read_bytes()
+                    dragonrise_delivery.verify_original(original)
+                    (localized_report / "dragonrise-sha256.txt").write_text(hashlib.sha256(original).hexdigest() + "\n")
+                else:
+                    shutil.copytree(ROOT / "output/client", profile_dir)
                 # Select the actual game locale in a new disposable profile.
                 options = profile_dir / "options.txt"
                 lines = [line for line in options.read_text().splitlines()
                          if not line.startswith(("lang:", "onboardAccessibility:"))]
                 options.write_text("\n".join(lines + ["lang:" + locale, "onboardAccessibility:false"]) + "\n")
-                localized_report = report / locale
-                localized_report.mkdir()
                 observe(profile, parent, launcher, profile_dir, localized_report,
                         locale_keys=checks[locale]["keys"], literal_cases=checks[locale]["promaid"],
                         locale=locale, hardcoded_cases=checks[locale]["hardcoded"])
             return
-        sys.path.insert(0, str(ROOT))
-        from scripts.install_client import install
-        from scripts.optional_mod_retention import DRAGONRISE_NAME, DRAGONRISE_SHA256
         old_pack = ROOT / "previous-upgrade/TechQuest_0.3.3.16.mrpack"
-        new_pack = next((ROOT / "output").glob("*.mrpack"))
         install(old_pack, game)
-        with urllib.request.urlopen("https://mediafilez.forgecdn.net/files/9208/25/" + DRAGONRISE_NAME, timeout=90) as response:
-            payload = response.read(150_000_001)
-        if len(payload) > 150_000_000 or hashlib.sha256(payload).hexdigest() != DRAGONRISE_SHA256:
-            raise ValueError("DragonRise original hash mismatch")
+        payload = (ROOT / "output/client/mods" / DRAGONRISE_NAME).read_bytes()
+        dragonrise_delivery.verify_original(payload)
         (game / "mods" / DRAGONRISE_NAME).write_bytes(payload)
         cfg = json.loads((ROOT / "modlist.json").read_text())
         current_defaults = dict(cfg["performance_profile"]["key_defaults"])

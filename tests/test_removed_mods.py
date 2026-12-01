@@ -43,7 +43,8 @@ class RemovedModsTests(unittest.TestCase):
         self.assertNotIn("ImportOfficialTaczGunpacks", src)
         self.assertNotIn("Импорт TaCZ ZIP", src)
         self.assertNotIn("ImportAcceleratedMcWarfare", src)
-        self.assertIn("ImportDragonRise", src)
+        self.assertNotIn("ImportDragonRise", src)
+        self.assertIn("DragonRiseDelivery.Name", src)
         html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
         for slug in REMOVED:
             self.assertNotIn("https://modrinth.com/mod/" + slug, html)

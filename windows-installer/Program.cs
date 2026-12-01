@@ -28,7 +28,7 @@ internal static class Program
 internal sealed partial class InstallerForm : Form
 {
     private const string NeoForgeVersion = "21.1.264";
-    private const string PackVersion = "0.3.3.29";
+    private const string PackVersion = "0.3.3.30";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     private readonly TextBox location = new() { Width = 540 };
@@ -37,7 +37,6 @@ internal sealed partial class InstallerForm : Form
     private readonly Button neoforge = new() { Text = "2. Установить NeoForge", Width = 205, Height = 45 };
     private readonly Button openFolder = new() { Text = "Открыть папку", Width = 150, Height = 37 };
     private readonly Button help = new() { Text = "Инструкция", Width = 130, Height = 37 };
-    private readonly Button importDragonRise = new() { Text = "3. Добавить DragonRise", Width = 205, Height = 37 };
     private readonly Button cancel = new() { Text = "Отмена", Width = 100, Height = 37, Enabled = false };
     private readonly ProgressBar progress = new() { Width = 695, Height = 19 };
     private readonly Label status = new() { Text = "Готово к установке. Minecraft Launcher и Java 21 устанавливаются отдельно.", AutoSize = false, Width = 710, Height = 45 };
@@ -87,11 +86,6 @@ internal sealed partial class InstallerForm : Form
         };
         cancel.Click += (_, _) => cancellation?.Cancel();
         help.Click += (_, _) => ShowInstructions();
-        importDragonRise.Click += (_, _) =>
-        {
-            try { SelectedProfile(); ImportDragonRise(); }
-            catch (Exception ex) { ShowLauncherError(ex); }
-        };
         playOfficial.Click += (_, _) => LaunchMinecraftOfficially();
         FormClosing += (_, args) =>
         {
@@ -130,8 +124,7 @@ internal sealed partial class InstallerForm : Form
             "4. Откройте официальный Minecraft Launcher → Установки → NeoForge 21.1.264 → Изменить.\n" +
             "5. В «Папка игры / Game Directory» укажите выбранный здесь путь.\n" +
             "6. Запускайте профиль NeoForge, НЕ обычную ванильную Minecraft 1.21.1.\n" +
-            "7. DragonRise (необязательно): скачайте официальный JAR 1.5.1 и нажмите «3. Добавить DragonRise».\n" +
-            "   Проверьте самолёты на новом мире; серверу нужен тот же JAR.\n" +
+            "   DragonRise устанавливается автоматически. Клиент и сервер получают один исходный JAR.\n" +
             "Оптимизированный профиль: графика Fast, 16 чанков (сервер — 14), без шейдеров,\n" +
             "6 ГБ RAM при наличии 16 ГБ системной памяти.\n\n" +
             "В игре: Xaero Minimap/World Map, здоровье мобов Health Indicator TXF (HP цифрами),\n" +
@@ -555,45 +548,6 @@ internal sealed partial class InstallerForm : Form
         }
     }
 
-    private void ImportDragonRise()
-    {
-        const string expectedName = "dragonrise_reforge-1.5.1-release.jar";
-        const string releaseUrl = "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025";
-        string gameDir = SelectedProfile();
-        string modsDir = Path.Combine(gameDir, "mods");
-        if (!Directory.Exists(modsDir))
-            throw new InvalidDataException("Сначала установите TechQuest в отдельную папку.");
-        string[] dependencies = Directory.GetFiles(modsDir, "superbwarfare-*.jar");
-        if (dependencies.Length != 1 || !TransactionalMods.MatchesSha256(dependencies[0], TransactionalMods.DragonRiseSbwPin))
-            throw new InvalidDataException("Для DragonRise требуется проверенный Superb Warfare.");
-        string destination = Path.Combine(modsDir, expectedName);
-        if (LauncherPaths.Exists(destination))
-            throw new IOException("DragonRise уже установлен. Существующий файл сохранён.");
-        using var dialog = new OpenFileDialog
-        {
-            Title = "Выберите официальный " + expectedName,
-            Filter = "Minecraft NeoForge мод (*.jar)|*.jar",
-            Multiselect = false
-        };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-        string source = dialog.FileName;
-        if (!string.Equals(Path.GetFileName(source), expectedName, StringComparison.OrdinalIgnoreCase) ||
-            !TransactionalMods.MatchesSha256(source, TransactionalMods.DragonRisePin))
-            throw new InvalidDataException("Выберите проверенный " + expectedName + " с CurseForge.");
-        string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.Copy(source, temporary, overwrite: false);
-            if (!TransactionalMods.MatchesSha256(temporary, TransactionalMods.DragonRisePin))
-                throw new InvalidDataException("SHA-256 скопированного DragonRise не совпадает.");
-            LauncherPaths.RejectLinks(destination);
-            File.Move(temporary, destination, overwrite: false);
-        }
-        finally { if (File.Exists(temporary)) File.Delete(temporary); }
-        MessageBox.Show(this, "DragonRise проверен и добавлен. Источник CurseForge\n" + releaseUrl,
-            "Импорт DragonRise", MessageBoxButtons.OK, MessageBoxIcon.Information);
-    }
-
     private static bool IsManagedProfile(string target)
     {
         return File.Exists(Path.Combine(target, "TechQuest_НАСТРОЙКА.txt")) ||
@@ -624,9 +578,9 @@ internal sealed partial class InstallerForm : Form
         Directory.Move(rotation, recovered);
     }
 
-    private const string DragonRiseName = "dragonrise_reforge-1.5.1-release.jar";
-    private const string DragonRiseSha256 = "80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9";
-    private const string DragonRiseSbwSha256 = "c06b4da8258adbc7d623c5c8e36ffc642c28831ddf6c9aa9c05c10dd18997490";
+    private const string DragonRiseName = DragonRiseDelivery.Name;
+    private const string DragonRiseSha256 = DragonRiseDelivery.Sha256;
+    private const string DragonRiseSbwSha256 = DragonRiseDelivery.SuperbWarfareSha256;
 
     private static bool MatchesOriginalHash(string path, string expected)
     {
