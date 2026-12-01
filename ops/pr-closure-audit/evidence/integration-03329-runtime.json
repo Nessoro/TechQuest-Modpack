@@ -1,0 +1,19 @@
+{
+  "artifact": 15521188319,
+  "run": 46712740002,
+  "head": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "locales": {
+    "en_us": {
+      "values_verified": 21,
+      "screenshot_sha256": "359dfafa9a2edd2523cf9a2ad552fc5707bf9970c582d2fcf3cfbd7f97024a9a",
+      "selected_language": "en_us",
+      "title_screen": "TitleScreen"
+    },
+    "ru_ru": {
+      "values_verified": 21,
+      "screenshot_sha256": "76e00f9a77ff6a769538d1709fce152e83632c3195fa1b4cda5b01cfb1c1675d",
+      "selected_language": "ru_ru",
+      "title_screen": "TitleScreen"
+    }
+  }
+}
