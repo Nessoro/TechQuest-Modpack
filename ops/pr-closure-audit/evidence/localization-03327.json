@@ -1,0 +1,51 @@
+{
+  "version": "0.3.3.27",
+  "source_sha": "e55d2cdc47e444f3c5497046e3e28deef6ea6de9",
+  "tree": "ded0eb51bbcc07a3e350675a7e5236676e1051c1",
+  "previous_verified_head": "eaa1464c42eb0c32cee3e6b797ab2bf6ab56ac56",
+  "accepted_main": "43d48cd54477a0acd5a3d462522564e296d09708",
+  "reviewed_source_templates": {
+    "remaining_after_026": 48,
+    "translated_screen_templates": 37,
+    "translated_ride_notifications": 2,
+    "diagnostic_only": 9,
+    "diagnostic_call_targets": [
+      "com.maidsmart.tool.PromaidLog.log",
+      "com.maidsmart.combat.MaidMountCompat.logDrive"
+    ]
+  },
+  "superb_warfare_localized_texts": 4,
+  "coverage": {
+    "schema_version": 2,
+    "jar_count": 116,
+    "namespace_count": 98,
+    "total_english_keys": 42478,
+    "total_missing_keys": 0,
+    "total_placeholder_mismatches": 0,
+    "warning_count": 1,
+    "chinese_missing_english_count": 0,
+    "chinese_missing_russian_count": 0,
+    "han_value_count": 0,
+    "guide_resource_count": 369,
+    "han_resource_count": 0,
+    "promaid_dictionary_keys": 7632,
+    "promaid_reviewed_literals": 335
+  },
+  "verified_unchanged_pinned_items": 114,
+  "reproducible_compatibility_jar_sha256": "f0bf5d672c8c65b362164a9f58e01139a329400875059c6028bbec2b1eabb161",
+  "repository_tests": 269,
+  "native_minecraft_local_artifact_scope": "Title screen, resource loading, literal handler and compiled injection methods in isolated profiles",
+  "candidate_runs": {
+    "build": 46697162330,
+    "runtime": 46697162452,
+    "pr_build": 46697176726,
+    "pr_runtime": 46697176744
+  },
+  "local_checks": {
+    "minecraft_both_locales": "PASS",
+    "localized_handler_cases_per_locale": 7,
+    "manifest_security": "PASS",
+    "dotnet_pack_contract": "PASS",
+    "repository_tests": "PASS"
+  }
+}
