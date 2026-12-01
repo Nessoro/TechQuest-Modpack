@@ -4,5 +4,10 @@
   "attribute.name.generic.gravity.desc": "Ускорение к земле, в блоках/с²",
   "attribute.name.generic.step_height.desc": "Высота в блоках, на которую можно подняться без прыжка.",
   "attribute.name.player.block_interaction_range.desc": "Максимальная дистанция взаимодействия с блоками, в блоках.",
-  "attribute.name.player.entity_interaction_range.desc": "Максимальная дистанция взаимодействия с сущностями, в блоках."
+  "attribute.name.player.entity_interaction_range.desc": "Максимальная дистанция взаимодействия с сущностями, в блоках.",
+  "attribute.name.generic.block_break_speed.desc": "Скорость разрушения блоков относительно обычной.",
+  "attribute.name.generic.burning_time.desc": "Длительность горения относительно обычной.",
+  "attribute.name.generic.fall_damage_multiplier.desc": "Множитель урона от падения.",
+  "attribute.name.generic.jump_strength.desc": "Сила прыжка.",
+  "attribute.name.generic.max_absorption.desc": "Максимальное количество очков поглощения, восстанавливаемых естественным образом."
 }

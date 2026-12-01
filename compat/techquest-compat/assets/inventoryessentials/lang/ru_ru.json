@@ -44,5 +44,8 @@
   "key.inventoryessentials.screen_bulk_drop_modifier": "Массовый выброс за пределы окна (удерживать)",
   "key.inventoryessentials.single_transfer": "Перенести один предмет",
   "key.inventoryessentials.single_transfer_modifier": "Перенести один предмет (удерживать)",
-  "key.inventoryessentials.sort_inventory": "Сортировать инвентарь"
+  "key.inventoryessentials.sort_inventory": "Сортировать инвентарь",
+  "inventoryessentials.configuration.title": "Inventory Essentials",
+  "inventoryessentials.configuration.whereDidTheConfigsGo": "Настройки перенесены в раздел управления",
+  "inventoryessentials.configuration.whereDidTheConfigsGo.tooltip": "Теперь соответствующие клавиши Inventory Essentials можно отключить в настройках управления."
 }

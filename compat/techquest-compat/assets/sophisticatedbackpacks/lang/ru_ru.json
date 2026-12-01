@@ -1,3 +1,4 @@
 {
-  "commands.sophisticatedbackpacks.template.unsupported_host": "Для шаблонов требуется группа связанных хранилищ с рюкзаком в качестве основного хранилища"
+  "commands.sophisticatedbackpacks.template.unsupported_host": "Для шаблонов требуется группа связанных хранилищ с рюкзаком в качестве основного хранилища",
+  "key.sophisticatedbackpacks.sort": "Сортировать рюкзак"
 }

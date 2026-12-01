@@ -3236,5 +3236,6 @@
   "upgrade.mekanism.stone_generator": "Генератор камня",
   "upgrade.mekanism.stone_generator.description": "Генерирует камень или булыжник по мере необходимости.",
   "waste_barrel.mekanism.decay_rate": "Скорость распада: %1$s mB/t",
-  "waste_barrel.mekanism.decay_rate.actual": "Текущая скорость распада: %1$s mB / %2$s ticks"
+  "waste_barrel.mekanism.decay_rate.actual": "Текущая скорость распада: %1$s mB / %2$s ticks",
+  "tooltip.mekanism.known_as": "Также известное как %1$s"
 }

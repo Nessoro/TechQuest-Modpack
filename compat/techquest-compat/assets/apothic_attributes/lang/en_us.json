@@ -1,0 +1,11 @@
+{
+  "attribute.name.generic.block_break_speed.desc": "Your block-breaking speed relative to normal.",
+  "attribute.name.generic.burning_time.desc": "How long you remain on fire compared with normal.",
+  "attribute.name.generic.fall_damage_multiplier.desc": "Multiplier applied to fall damage.",
+  "attribute.name.generic.jump_strength.desc": "Your jumping strength.",
+  "attribute.name.generic.max_absorption.desc": "The maximum number of absorption health points you can recover naturally.",
+  "neoforge.entity_reach.desc": "The distance at which you can interact with entities, in blocks.",
+  "neoforge.entity_gravity.desc": "Your downward acceleration in blocks per second squared.",
+  "neoforge.block_reach.desc": "The distance at which you can interact with blocks, in blocks.",
+  "neoforge.step_height.desc": "The height you can step up without jumping, in blocks."
+}

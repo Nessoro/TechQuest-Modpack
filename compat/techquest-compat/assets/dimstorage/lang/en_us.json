@@ -1,0 +1,6 @@
+{
+  "itemGroup.dimstorage_tab": "DimStorage",
+  "message.dimstorage.adviceToLink": "@7Shift + right-click to link a Dimensional Chest",
+  "message.dimstorage.holdShift": "@7Hold @b@oShift @7for details",
+  "tooltip.dimstorage.collect": "While collecting items, the Dimensional Chest picks up items in a %dx%d area."
+}

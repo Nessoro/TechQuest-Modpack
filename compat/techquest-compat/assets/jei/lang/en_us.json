@@ -1,0 +1,17 @@
+{
+  "jei.tooltip.bookmarks": "JEI Bookmarks",
+  "jei.config.client.ingredientList.navigationVisibility": "Navigation Button Visibility",
+  "jei.config.client.ingredientList.navigationVisibility.description": "Controls visibility of the page buttons at the top. AUTO_HIDE shows them only when there is more than one page.",
+  "jei.config.client.ingredientList.drawBackground": "Draw Background",
+  "jei.config.client.ingredientList.drawBackground.description": "Draw a background texture behind the ingredient list.",
+  "jei.config.client.bookmarkList.navigationVisibility": "Navigation Button Visibility",
+  "jei.config.client.bookmarkList.navigationVisibility.description": "Controls visibility of the page buttons at the top. AUTO_HIDE shows them only when there is more than one page.",
+  "jei.config.client.bookmarkList.drawBackground": "Draw Background",
+  "jei.config.client.bookmarkList.drawBackground.description": "Draw a background texture behind the bookmarks list.",
+  "jei.message.configured": "Install Configured to access the in-game settings.",
+  "key.jei.showBookmarkTooltipFeatures": "Show Bookmark Details",
+  "jei.config.client.ingredientList.navigationMode": "Navigation Mode",
+  "jei.config.client.ingredientList.navigationMode.description": "Select PAGED for page buttons, SCROLLING for line-by-line scrolling, or SMOOTH_SCROLLING for smooth scrolling.",
+  "jei.config.client.bookmarkList.navigationMode": "Navigation Mode",
+  "jei.config.client.bookmarkList.navigationMode.description": "Select PAGED for page buttons, SCROLLING for line-by-line scrolling, or SMOOTH_SCROLLING for smooth scrolling."
+}

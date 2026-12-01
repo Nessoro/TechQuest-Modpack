@@ -1,0 +1,14 @@
+{
+  "desc.immersiveengineering.info.filter.nbt": "Filter: NBT data<br>Filters items by their NBT data.",
+  "desc.immersiveengineering.info.oreDict.off": "Ore Dictionary: Off",
+  "desc.immersiveengineering.info.oreDict.on": "Ore Dictionary: On",
+  "chat.immersiveengineering.info.old_java": "[Immersive Engineering] §4Warning: §rJava %1$s may crash when opening the Engineer's Manual. Update Java to avoid this issue.",
+  "ie.manual.entry.mineralsDimValid": "§l%1$s§r deposits can generate in %2$s.",
+  "ie.manual.entry.mineralsDimInvalid": "§l%1$s§r deposits can generate anywhere except %2$s.",
+  "block.immersiveengineering.fluidCreosote": "Creosote Oil",
+  "block.immersiveengineering.fluidPlantoil": "Plant Oil",
+  "block.immersiveengineering.fluidEthanol": "Ethanol",
+  "block.immersiveengineering.fluidBiodiesel": "Biodiesel",
+  "block.immersiveengineering.fluidConcrete": "Liquid Concrete",
+  "chat.immersiveengineering.info.tickrate": "This block activates every %1$s ticks."
+}

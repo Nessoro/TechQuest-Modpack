@@ -1,0 +1,6 @@
+{
+  "text.autoconfig.spell_engine.option.client.autoSwapHands": "Auto-swap Spear and Bow",
+  "text.autoconfig.spell_engine.option.client.autoSwapHands.@Tooltip": "With a spear and bow in your hands, the attack key switches to the spear and the use key switches to the bow.",
+  "text.autoconfig.spell_engine.option.client.showTargetNameWhenMultiple": "Show Target Name with Multiple Targets",
+  "text.autoconfig.spell_engine.option.client.showTargetNameWhenMultiple.@Tooltip": "Show the target’s name when multiple entities are selected."
+}

@@ -1,4 +1,5 @@
 {
   "patchouli.networking.open_book.failed": "Не удалось открыть книгу %s",
-  "patchouli.networking.reload_contents.failed": "Не удалось перезагрузить содержимое %S"
+  "patchouli.networking.reload_contents.failed": "Не удалось перезагрузить содержимое %S",
+  "item.patchouli.guide_book.name": "Книга-руководство"
 }

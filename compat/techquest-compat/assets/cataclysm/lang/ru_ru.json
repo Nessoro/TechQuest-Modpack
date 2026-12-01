@@ -56,5 +56,7 @@
   "scylla_music_disc.sub": "Играет оригинальная тема Сциллы",
   "scylla_roar.sub": "Сцилла воет",
   "super_lightning_strike.sub": "Ударяет молния",
-  "the_cataclysmfarer.sub": "Играет Cataclysmfarer"
+  "the_cataclysmfarer.sub": "Играет Cataclysmfarer",
+  "maledictus_death.sub": "Маледиктус умирает",
+  "item.cataclysm.cursium_upgrade_smithing_template": "Кузнечный шаблон"
 }

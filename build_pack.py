@@ -380,6 +380,12 @@ def _compiled_incoming_lethal_mixin():
     stubs = sorted((ROOT / "compat/hotfix-stubs").rglob("*.java"))
     if len(stubs) != 13 or len(sources) != 4:
         raise BuildError("Missing first-party Incoming Mixin sources or type-only Java stubs")
+    locale_sources = sorted((ROOT / "compat/locale-src").rglob("*.java"))
+    locale_stubs = sorted((ROOT / "compat/locale-stubs").rglob("*.java"))
+    if not locale_sources or not locale_stubs:
+        raise BuildError("Missing first-party localization Mixin or type-only Java stubs")
+    sources.extend(locale_sources)
+    stubs.extend(locale_stubs)
     with tempfile.TemporaryDirectory(prefix="techquest-incoming-mixin-") as out:
         cmd = [javac, "--release", "21", "-g:none", "-d", out,
                *(str(p) for p in stubs), *(str(p) for p in sources)]

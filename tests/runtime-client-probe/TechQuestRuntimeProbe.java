@@ -148,9 +148,33 @@ public final class TechQuestRuntimeProbe {
                     for (String key : localeKeys.split(",")) {
                         if (!values.isEmpty()) values.append(',');
                         Object translated = languageType.getMethod("getOrDefault", String.class, String.class).invoke(language, key, key);
+                        if ("fml.menu.mods.info.description.promaid".equals(key)) {
+                            var fml = Class.forName("net.neoforged.fml.i18n.FMLTranslations");
+                            var fallback = (java.util.function.Supplier<String>) () -> key;
+                            Object modListText = fml.getMethod("getPattern", String.class, java.util.function.Supplier.class)
+                                    .invoke(null, key, fallback);
+                            if (!translated.equals(modListText)) {
+                                throw new IllegalStateException("Mod List did not load the Promaid description");
+                            }
+                        }
                         values.append(quote(key)).append(':').append(quote(translated));
                     }
                     Files.writeString(report.resolve("locale-values.json"), "{" + values + "}\n");
+                }
+                var literals = report.resolve("promaid-literal-inputs.txt");
+                if (Files.exists(literals)) {
+                    var gameLanguage = type.getMethod("getLanguageManager").invoke(game);
+                    String selected = (String) gameLanguage.getClass().getMethod("getSelected").invoke(gameLanguage);
+                    Files.writeString(report.resolve("selected-language.txt"), selected);
+                    var translator = Class.forName("com.maidsmart.i18n.PromaidI18n").getMethod("tr", String.class);
+                    var values = new StringBuilder();
+                    for (String encoded : Files.readAllLines(literals)) {
+                        String input = new String(java.util.Base64.getDecoder().decode(encoded),
+                                java.nio.charset.StandardCharsets.UTF_8);
+                        if (!values.isEmpty()) values.append(',');
+                        values.append(quote(input)).append(':').append(quote(translator.invoke(null, input)));
+                    }
+                    Files.writeString(report.resolve("promaid-literal-values.json"), "{" + values + "}\n");
                 }
                 Files.writeString(report.resolve("ready.tmp"),
                     "{\"screen\":\"TitleScreen\",\"overlay\":false,\"stable_ticks\":40,"

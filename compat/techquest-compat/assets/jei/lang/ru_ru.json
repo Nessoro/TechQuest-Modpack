@@ -627,5 +627,18 @@
   "key.jei.transferRecipeBookmark.description": "Перенести ингредиенты для одного изготовления по рецепту из закладки, если перенос доступен.",
   "key.jei.transferRecipeGui": "Изготовить по рецепту под курсором (один раз)",
   "key.jei.transferRecipeGui.context": "при наведении на рецепт в JEI",
-  "key.jei.transferRecipeGui.description": "Перенести ингредиенты для одного изготовления по рецепту под курсором, если перенос доступен."
+  "key.jei.transferRecipeGui.description": "Перенести ингредиенты для одного изготовления по рецепту под курсором, если перенос доступен.",
+  "jei.config.client.ingredientList.navigationVisibility": "Видимость кнопок навигации",
+  "jei.config.client.ingredientList.navigationVisibility.description": "Определяет видимость кнопок перелистывания вверху. AUTO_HIDE показывает их только при наличии нескольких страниц.",
+  "jei.config.client.ingredientList.drawBackground": "Рисовать фон",
+  "jei.config.client.ingredientList.drawBackground.description": "Показывать фон за списком ингредиентов.",
+  "jei.config.client.bookmarkList.navigationVisibility": "Видимость кнопок навигации",
+  "jei.config.client.bookmarkList.navigationVisibility.description": "Определяет видимость кнопок перелистывания вверху. AUTO_HIDE показывает их только при наличии нескольких страниц.",
+  "jei.config.client.bookmarkList.drawBackground": "Рисовать фон",
+  "jei.config.client.bookmarkList.drawBackground.description": "Показывать фон за списком закладок.",
+  "key.jei.showBookmarkTooltipFeatures": "Показать закладки",
+  "jei.config.client.ingredientList.navigationMode": "Режим навигации",
+  "jei.config.client.ingredientList.navigationMode.description": "PAGED — перелистывание, SCROLLING — прокрутка по строкам, SMOOTH_SCROLLING — плавная прокрутка.",
+  "jei.config.client.bookmarkList.navigationMode": "Режим навигации",
+  "jei.config.client.bookmarkList.navigationMode.description": "PAGED — перелистывание, SCROLLING — прокрутка по строкам, SMOOTH_SCROLLING — плавная прокрутка."
 }

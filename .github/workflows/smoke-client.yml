@@ -6,6 +6,9 @@ on:
       - modlist.json
       - addons/hybrid-warfare-armor/**
       - build_pack.py
+      - compat/**
+      - scripts/smoke_client_runtime.py
+      - tests/runtime-client-probe/**
       - tests/test_hybrid_pack.py
       - tests/test_interdimensional_wireless_transmitter.py
       - tests/test_quartz_arsenal.py
@@ -74,7 +77,7 @@ jobs:
                   assert hashlib.sha512(jar.read_bytes()).hexdigest() == lock["sha512"], jar
               print("Verified both sides:", lock["title"], lock["version"])
           PY
-      - name: Boot real client and observe title screen (offline development identity)
+      - name: Boot real client and verify both languages (offline development identity)
         run: xvfb-run -a -s '-screen 0 1280x800x24' python scripts/smoke_client_runtime.py
       - name: Retrieve verified historical client pack
         if: github.event_name == 'push' && github.ref == 'refs/heads/integration/verified-main-consolidation'

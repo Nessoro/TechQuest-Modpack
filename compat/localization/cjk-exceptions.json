@@ -1,0 +1,65 @@
+{
+  "legacy_groups": [
+    {
+      "namespace": "apotheosis",
+      "locale": "lzh",
+      "count": 40,
+      "sha256": "a7f95749615a01b69ca1334ba196ec486e44d400029391e3c3f8c5aac1742299",
+      "reason": "Literary Chinese-only keys inherited from an older upstream locale. Regular English and Simplified Chinese use the current registry and configuration keys."
+    },
+    {
+      "namespace": "farmersdelight",
+      "locale": "lzh",
+      "count": 18,
+      "sha256": "cc9a5ae25a82465b5e9e24cc6f6241d09132a57f02ceb1c0fb09bb3756858ec9",
+      "reason": "Literary Chinese-only keys inherited from an older upstream locale. Regular English and Simplified Chinese use the current registry and configuration keys."
+    },
+    {
+      "namespace": "immersiveengineering",
+      "locale": "zh_tw",
+      "count": 1088,
+      "sha256": "459f64c40b5522afacf482228536da8bed19867d19dddec21416114e6fa385f9",
+      "reason": "Legacy Immersive Engineering key inventory from the bundled Traditional Chinese locale. The current English and Simplified Chinese files use the newer registry and manual keys. Exact strings were not referenced by any current non-language asset or class in the pinned JAR."
+    },
+    {
+      "namespace": "sophisticatedstorage",
+      "locale": "lzh",
+      "count": 2,
+      "sha256": "bb3e01af4511060285eb67b81f081abd255f4f4ddaf67d43986bcb2a40dd809e",
+      "reason": "Literary Chinese-only keys inherited from an older upstream locale. Regular English and Simplified Chinese use the current registry and configuration keys."
+    },
+    {
+      "namespace": "touhou_little_maid",
+      "locale": "lzh",
+      "count": 49,
+      "sha256": "73ead35a7883c1d96f3e1dc6528b0ca50c37f6cafaaa78f37d2a223a0472aef4",
+      "reason": "Literary Chinese-only keys inherited from an older upstream locale. Regular English and Simplified Chinese use the current registry and configuration keys."
+    }
+  ],
+  "intentional_text": {
+    "promaid_dictionary/en_us/techquest_compat.promaid.literal.23eca364cd456515b94001c7771e11592539d14a8c8fc2ba335a5863f062f867": {
+      "sha256": "3cda7b28ff3a707763df0ee73b73c0cb693e2d29d5a4c96aad3c88782edf80ce",
+      "reason": "Original credited Bilibili creator handle in the in-game guide."
+    },
+    "promaid_dictionary/en_us/techquest_compat.promaid.literal.2b9aac4fa5740ba762c6364dd0a16a16575784aa0ba4c8fadf0aa8707b26b58e": {
+      "sha256": "cc3a621cc39f0aed72359f441bd7ff9e1aaa3b63b3c42411a86635c01a91dcd9",
+      "reason": "Original credited Bilibili creator handle in the in-game guide."
+    },
+    "promaid_dictionary/en_us/techquest_compat.promaid.literal.917367796b15350bb9cc1d3e5bfda5f9c50bd2a94f9f77f1c327c806ddc23fbe": {
+      "sha256": "850caeccb45a7d4959e443592d90dcf82b38a36d85d6677af24b1de8b114773b",
+      "reason": "Original credited Bilibili creator handle in the in-game guide."
+    },
+    "superbwarfare/en_us/superbwarfare.advancement.main.critical_hit.des": {
+      "sha256": "e31663aaf647958476752f72d72f37181a0d67f6bd2078cbe38e75ad90afb85a",
+      "reason": "Upstream Japanese song quotation for the Critical Hit advancement."
+    },
+    "physicsmod/en_us/physicsmod.menu.translations": {
+      "sha256": "129a0c731c830c64ae22e07c479b6bcc08ca1269f4d162f58b7cc345c74fb316",
+      "reason": "Original credited translator handle for Physics Mod."
+    },
+    "physicsmod/ru_ru/physicsmod.menu.translations": {
+      "sha256": "6ac50b02f8e381e6a8412d58ec47493b474653d07b40d6127b877b07ea85831e",
+      "reason": "Original credited translator handle for Physics Mod."
+    }
+  }
+}

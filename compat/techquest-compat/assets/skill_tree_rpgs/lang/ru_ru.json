@@ -1,0 +1,9 @@
+{
+  "effect.skill_tree_rpgs.crusaders_mark": "Метка крестоносца",
+  "effect.skill_tree_rpgs.crusaders_mark.description": "Увеличивает получаемый урон.",
+  "effect.skill_tree_rpgs.leeching_strike": "Вампирический удар",
+  "effect.skill_tree_rpgs.leeching_strike.description": "Следующая атака восстановит ваше здоровье.",
+  "effect.skill_tree_rpgs.seal_of_crusader": "Печать крестоносца",
+  "effect.skill_tree_rpgs.seal_of_crusader.description": "Повышает скорость атаки.",
+  "skill.skill_tree_rpgs.fireball.description": "Открывает заклинание «Огненный шар»."
+}

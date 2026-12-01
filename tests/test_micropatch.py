@@ -64,7 +64,7 @@ class MicroPatchTests(unittest.TestCase):
             self.assertIn(class_path, jar.namelist())
             self.assertIn("techquest-compat.mixins.json", jar.namelist())
             config = json.loads(jar.read("techquest-compat.mixins.json"))
-            self.assertEqual(config["client"], ["BetterZoomEarlyTickMixin"])
+        self.assertIn("BetterZoomEarlyTickMixin", config["client"])
         self.assertFalse(hasattr(build_pack, "rpg_core_jar"))
 
     def test_global_apotheosis_commands_and_persistent_scoreboard(self):

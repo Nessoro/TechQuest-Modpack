@@ -178,6 +178,49 @@ class LocalizationAuditTests(unittest.TestCase):
             self.assertEqual(result["total_missing_keys"], 1)
             self.assertEqual(result["warning_count"], 1)
 
+    def test_detects_cjk_only_keys_and_visible_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = {"old": "旧"}
+            exceptions = root / "exceptions.json"
+            exceptions.write_text(json.dumps({"legacy_groups": [
+                {"namespace": "example", "locale": "lzh", "count": 1,
+                 "sha256": audit_mod.stable_digest(legacy), "reason": "Old key"},
+            ]}))
+            with zipfile.ZipFile(root / "mod.jar", "w") as jar:
+                jar.writestr("assets/example/lang/en_us.json", '{"credit":"Translated by 王"}')
+                jar.writestr("assets/example/lang/ru_ru.json", '{"credit":"Перевёл 王"}')
+                jar.writestr("assets/example/lang/lzh.json", json.dumps(legacy))
+                jar.writestr("assets/example/lang/zh_cn.json", '{"current":"新"}')
+                jar.writestr("assets/example/patchouli_books/book/en_us/entries/1.json", '{"text":"请翻译"}')
+                jar.writestr("assets/example/patchouli_books/book/zh_cn/entries/1.json", '{"text":"原文"}')
+            report = audit_mod.audit(root, exceptions)
+            self.assertEqual(report["chinese_missing_english_count"], 1)
+            self.assertEqual(report["chinese_missing_russian_count"], 1)
+            self.assertEqual(report["han_value_count"], 2)
+            self.assertEqual(report["han_resource_count"], 1)
+            self.assertEqual(report["reviewed_cjk_exceptions"][0]["count"], 1)
+            self.assertFalse(audit_mod.has_han("[[@原名|Display label]]"))
+            self.assertTrue(audit_mod.has_han("[[@original|原名]]"))
+
+    def test_promaid_overlay_preserves_formats_from_the_pinned_literal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = "§a已完成 %1$s"
+            key = audit_mod.promaid_literal_key(source)
+            literals = root / "literals.json"
+            literals.write_text(json.dumps({key.removeprefix(audit_mod.PROMAID_KEY_PREFIX): source}))
+            with zipfile.ZipFile(root / "promaid.jar", "w") as jar:
+                jar.writestr(audit_mod.PROMAID_DICTIONARY, json.dumps({source: source}))
+            with zipfile.ZipFile(root / "techquest-compat-1.0.0.jar", "w") as jar:
+                jar.writestr("assets/techquest_compat/lang/en_us.json", json.dumps({key: "§aDone %1$s"}))
+                jar.writestr("assets/techquest_compat/lang/ru_ru.json", json.dumps({key: "§cГотово %1$s"}))
+            report = audit_mod.audit(root, promaid_literals_path=literals)
+            self.assertEqual(report["promaid_dictionary_keys"], 1)
+            self.assertEqual(report["promaid_reviewed_literals"], 1)
+            self.assertEqual(report["han_resource_count"], 0)
+            self.assertEqual(report["promaid_literal_format_or_coverage_problems"], {key: ["ru_ru"]})
+
     def test_empty_directory_must_not_look_like_full_translation(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "No JARs"):

@@ -1,0 +1,13 @@
+{
+  "dynamic_item.aquamirae.twilight_grotto_helmet": "Twilight Grotto Hat",
+  "dynamic_item.aquamirae.twilight_grotto_chestplate": "Twilight Grotto Doublet",
+  "dynamic_item.aquamirae.twilight_grotto_leggings": "Twilight Grotto Trousers",
+  "dynamic_item.aquamirae.twilight_grotto_boots": "Twilight Grotto Boots",
+  "dynamic_item.aquamirae.dead_sea_helmet": "Dead Sea Hat",
+  "dynamic_item.aquamirae.dead_sea_chestplate": "Dead Sea Doublet",
+  "dynamic_item.aquamirae.dead_sea_leggings": "Dead Sea Trousers",
+  "dynamic_item.aquamirae.dead_sea_boots": "Dead Sea Boots",
+  "config.aquamirae.group.items": "Items",
+  "config.aquamirae.group.creatures": "Creatures",
+  "config.aquamirae.option.attributes.button": "Edit…"
+}

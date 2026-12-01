@@ -1,0 +1,3 @@
+{
+  "config.dynamic_fps.frame_rate_target_description": "Set the FPS target to -1 to disable the frame rate limit."
+}

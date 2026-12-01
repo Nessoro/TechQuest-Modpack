@@ -20,5 +20,6 @@
   "toast.dynamic_fps.error": "Ошибка аккумулятора Dynamic FPS",
   "toast.dynamic_fps.http_error": "Не удалось загрузить библиотеку",
   "toast.dynamic_fps.no_library": "Загрузка библиотеки отключена",
-  "toast.dynamic_fps.no_support": "Этот компьютер не поддерживается"
+  "toast.dynamic_fps.no_support": "Этот компьютер не поддерживается",
+  "config.dynamic_fps.frame_rate_target_description": "Установите целевую частоту кадров −1, чтобы отключить ограничение."
 }

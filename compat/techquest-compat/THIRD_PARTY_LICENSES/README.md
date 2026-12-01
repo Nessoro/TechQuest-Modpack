@@ -85,3 +85,11 @@ were retranslated by TechQuest, and exact duplicate messages were filled.
 The source translation is **MIT licensed**; the original license is included as
 `THIRD_PARTY_LICENSES/MINWIX_MIT.txt`. The file is not an endorsement of
 TechQuest by Xaero or MinWixMods.
+
+## Promaid display translations
+
+The TechQuest localization overlay includes a selection of English strings by
+Khragg from [Promaid-mod](https://github.com/fadersketch/Promaid-mod/blob/7c84cc0fb477cb35d292cbc4f1e9df31b0dbda3e/promaid_src_neo/assets/promaid/i18n/en_us.json),
+matched to exact strings in the pinned Promaid 1.3.4.1 release. TechQuest adds
+English and Russian translations. Promaid's MIT notice is included in
+`THIRD_PARTY_LICENSES/PROMAID_MIT.txt`. The original JAR remains unchanged.

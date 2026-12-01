@@ -1,0 +1,42 @@
+{
+  "en_us": {
+    "keys": {
+      "item.touhou_little_maid.smart_slab": "Soul Spell",
+      "item.maid_smart.blueprint_book": "Promaid Manual",
+      "key.promaid.build_rotate": "Rotate Blueprint Orientation (90° per press)",
+      "maledictus_death.sub": "Maledictus dies",
+      "physicsmod.menu.physics.title": "Physics Settings (F6)",
+      "entity.naturalist.robin": "American Robin",
+      "patchouli.touhou_little_maid.book.entries.other.broom.name": "Broom",
+      "patchouli.touhou_little_maid.book.entries.other.command.name": "Command",
+      "fml.menu.mods.info.description.promaid": "Promaid extends Touhou Little Maid with construction and blueprints, mining, inventory sorting, cooking, brewing, AI dialogue and memory, combat self-preservation, and return after the owner dies. The NeoForge port keeps the original promaid and maid_smart identifiers. Later additions include the Compression Box, aerial bombing, flight following, Riptide propulsion and supported backpack integrations."
+    },
+    "promaid": {
+      "显示高级项": "Show Advanced",
+      "§a✈ 飞过去": "§a✈ Fly to Target",
+      "§7◀ 返回航图": "§7◀ Back to Patrol Chart",
+      "§e＋ 标记目标点": "§e＋ Mark Target Point",
+      "Unlisted ASCII message": "Unlisted ASCII message"
+    }
+  },
+  "ru_ru": {
+    "keys": {
+      "item.touhou_little_maid.smart_slab": "Душа",
+      "item.maid_smart.blueprint_book": "Руководство Promaid",
+      "key.promaid.build_rotate": "Повернуть чертёж (90° за нажатие)",
+      "maledictus_death.sub": "Маледиктус умирает",
+      "physicsmod.menu.physics.title": "Настройки физики (F6)",
+      "entity.naturalist.robin": "Странствующий дрозд",
+      "patchouli.touhou_little_maid.book.entries.other.broom.name": "Метла",
+      "patchouli.touhou_little_maid.book.entries.other.command.name": "Команда",
+      "fml.menu.mods.info.description.promaid": "Promaid расширяет Touhou Little Maid: добавляет строительство по чертежам, добычу руд, сортировку, готовку, зельеварение, диалоги и память ИИ, самозащиту и возвращение после гибели хозяина. Версия для NeoForge сохраняет исходные идентификаторы promaid и maid_smart. Среди дополнений — компрессионный ящик, бомбометание, следование по воздуху, ускорение трезубцем с «Тягуном» и поддержка рюкзаков."
+    },
+    "promaid": {
+      "显示高级项": "Расширенные настройки",
+      "§a✈ 飞过去": "§a✈ Лететь к цели",
+      "§7◀ 返回航图": "§7◀ Назад к схеме патруля",
+      "§e＋ 标记目标点": "§e＋ Отметить цель",
+      "Unlisted ASCII message": "Unlisted ASCII message"
+    }
+  }
+}

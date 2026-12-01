@@ -7,6 +7,7 @@ hash-pinned Explosion Overhaul tutorial's Skip Guide / Vanilla-like choices in a
 disposable profile. No login, world, server, EULA acceptance or player-pack change.
 """
 import argparse
+import base64
 import concurrent.futures
 import sys
 import hashlib
@@ -76,7 +77,8 @@ def arguments(items, variables):
     return result
 
 
-def observe(profile, parent, launcher, game, report, expected_keys=None, locale_keys=None):
+def observe(profile, parent, launcher, game, report, expected_keys=None, locale_keys=None,
+            literal_cases=None, locale=None):
     libraries = launcher / "libraries"
     selected = {}
     for item in parent["libraries"] + profile["libraries"]:
@@ -148,6 +150,10 @@ def observe(profile, parent, launcher, game, report, expected_keys=None, locale_
     game_args = arguments(parent["arguments"]["game"] + profile["arguments"]["game"], variables)
     cfg = json.loads((ROOT / "modlist.json").read_text())
     wanted_keys = cfg["performance_profile"]["key_defaults"] if expected_keys is None else expected_keys
+    if literal_cases:
+        (report / "promaid-literal-inputs.txt").write_text(
+            "".join(base64.b64encode(text.encode()).decode("ascii") + "\n" for text in literal_cases),
+            encoding="ascii")
     command = ["java", "-Xms1G", "-Xmx5G", "-Dtechquest.probe.dir=" + str(report),
                "-Dtechquest.probe.bindings=" + ",".join(wanted_keys),
                "-Dtechquest.probe.locale.keys=" + ",".join(locale_keys or {}), *jvm,
@@ -192,7 +198,18 @@ def observe(profile, parent, launcher, game, report, expected_keys=None, locale_
                 if observed != normalized:
                     mismatch = {k: {"expected": v, "observed": observed.get(k)} for k, v in normalized.items() if observed.get(k) != v}
                     (report / "locale-mismatches.json").write_text(json.dumps(mismatch, ensure_ascii=False, indent=2))
-                    raise RuntimeError("Actual client Russian resource ordering/translation mismatch: " + str(len(mismatch)))
+                    raise RuntimeError("Actual client resource ordering/translation mismatch: " + str(len(mismatch)))
+            if literal_cases:
+                selected = (report / "selected-language.txt").read_text()
+                if selected != locale:
+                    raise RuntimeError(f"Minecraft loaded {selected} instead of {locale}")
+                actual = json.loads((report / "promaid-literal-values.json").read_text())
+                if actual != literal_cases:
+                    differences = {text: {"expected": value, "observed": actual.get(text)}
+                                   for text, value in literal_cases.items() if actual.get(text) != value}
+                    (report / "promaid-literal-mismatches.json").write_text(
+                        json.dumps(differences, ensure_ascii=False, indent=2))
+                    raise RuntimeError("Promaid literal localization mismatch: " + str(len(differences)))
             if any(value != "NONE" for value in ready["modifiers"].values()):
                 raise RuntimeError("A default key modifier survived the generated plain-key assignment")
             expected_physics = json.loads((ROOT / "compat/physicsmod/physics_client_config.json").read_text())
@@ -282,11 +299,19 @@ def main():
         profile = json.loads((launcher / "versions/neoforge-21.1.264/neoforge-21.1.264.json").read_text())
         game = Path(tmp) / "game"
         if not args.upgrade:
-            shutil.copytree(ROOT / "output/client", game)
-            # CI fixture preference only: skip first-run accessibility welcome.
-            with (game / "options.txt").open("a") as options:
-                options.write("onboardAccessibility:false\n")
-            observe(profile, parent, launcher, game, report)
+            checks = json.loads((ROOT / "compat/localization/runtime-probes.json").read_text(encoding="utf-8"))
+            for locale in ("en_us", "ru_ru"):
+                profile_dir = game / locale
+                shutil.copytree(ROOT / "output/client", profile_dir)
+                # Select the actual game locale in a new disposable profile.
+                options = profile_dir / "options.txt"
+                lines = [line for line in options.read_text().splitlines()
+                         if not line.startswith(("lang:", "onboardAccessibility:"))]
+                options.write_text("\n".join(lines + ["lang:" + locale, "onboardAccessibility:false"]) + "\n")
+                localized_report = report / locale
+                localized_report.mkdir()
+                observe(profile, parent, launcher, profile_dir, localized_report,
+                        locale_keys=checks[locale]["keys"], literal_cases=checks[locale]["promaid"], locale=locale)
             return
         sys.path.insert(0, str(ROOT))
         from scripts.install_client import install

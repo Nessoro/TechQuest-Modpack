@@ -1,0 +1,9 @@
+{
+  "effect.skill_tree_rpgs.crusaders_mark": "Crusader’s Mark",
+  "effect.skill_tree_rpgs.crusaders_mark.description": "Increases damage taken.",
+  "effect.skill_tree_rpgs.leeching_strike": "Leeching Strike",
+  "effect.skill_tree_rpgs.leeching_strike.description": "Your next attack heals you.",
+  "effect.skill_tree_rpgs.seal_of_crusader": "Crusader’s Seal",
+  "effect.skill_tree_rpgs.seal_of_crusader.description": "Increases attack speed.",
+  "skill.skill_tree_rpgs.fireball.description": "Unlocks Fireball."
+}

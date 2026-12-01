@@ -1,0 +1,16 @@
+{
+  "entity.legendary_monsters.fire_breath": "Fire Breath",
+  "entity.legendary_monsters.lightning_strike": "Lightning Strike",
+  "entity.legendary_monsters.electric_burst": "Electric Burst",
+  "entity.legendary_monsters.cloud": "Large Blast Cloud",
+  "entity.legendary_monsters.small_cloud": "Small Blast Cloud",
+  "entity.legendary_monsters.camera_shake": "Camera Shake",
+  "entity.legendary_monsters.annihilation_ground_nuke_strike": "Annihilation Ground Barrage",
+  "entity.legendary_monsters.annihilation_portal": "Annihilation Portal",
+  "entity.legendary_monsters.annihilation_beam": "Annihilation Beam",
+  "entity.legendary_monsters.dimensional_bomb": "Dimensional Bomb",
+  "entity.legendary_monsters.energy_explosion": "Energy Explosion",
+  "entity.legendary_monsters.fire_pillar": "Fire Pillar",
+  "effect.legendary_monsters.soul_eater": "Soul Eater",
+  "effect.legendary_monsters.low_attack_reach": "Reduced Attack Reach"
+}

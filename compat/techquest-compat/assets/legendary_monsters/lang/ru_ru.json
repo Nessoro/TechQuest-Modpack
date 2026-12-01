@@ -147,5 +147,18 @@
   "legendary_monsters.message.possessed_paladin_talk9": "«Это ещё не конец»",
   "legendary_monsters.message.somber_trapdoor": "Нажмите ПКМ по Мрачному люку с Мрачным ключом в руке, чтобы снять замок",
   "legendary_monsters.message.stun": "Оглушение!",
-  "legendary_monsters.message.teleport_machine": "§aПоместите «Кристалл ока» в машину телепортации, чтобы призвать босса"
+  "legendary_monsters.message.teleport_machine": "§aПоместите «Кристалл ока» в машину телепортации, чтобы призвать босса",
+  "entity.legendary_monsters.fire_breath": "Огненное дыхание",
+  "entity.legendary_monsters.lightning_strike": "Удар молнии",
+  "entity.legendary_monsters.electric_burst": "Электрический разряд",
+  "entity.legendary_monsters.cloud": "Большое облако взрыва",
+  "entity.legendary_monsters.small_cloud": "Малое облако взрыва",
+  "entity.legendary_monsters.camera_shake": "Тряска камеры",
+  "entity.legendary_monsters.annihilation_ground_nuke_strike": "Серия взрывов аннигиляции",
+  "entity.legendary_monsters.annihilation_portal": "Портал аннигиляции",
+  "entity.legendary_monsters.annihilation_beam": "Луч аннигиляции",
+  "entity.legendary_monsters.dimensional_bomb": "Межпространственная бомба",
+  "entity.legendary_monsters.energy_explosion": "Взрыв энергии",
+  "entity.legendary_monsters.fire_pillar": "Огненный столб",
+  "effect.legendary_monsters.low_attack_reach": "Уменьшенная дальность атаки"
 }

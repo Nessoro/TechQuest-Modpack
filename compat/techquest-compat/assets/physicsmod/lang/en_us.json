@@ -1,0 +1,16 @@
+{
+  "physicsmod.gui.customizecape": "Customize Cape",
+  "physicsmod.menu.animation.settings.title.short": "Animation Settings",
+  "physicsmod.menu.cape.selection.openFolder": "Open Cape Folder",
+  "physicsmod.menu.cape.selection.title": "Select a Cape",
+  "physicsmod.menu.cloth.customphysicscape": "Custom Physics Cape",
+  "physicsmod.menu.cloth.customphysicscape.info": "Use physics on your Mojang cape when cape physics is enabled.",
+  "physicsmod.menu.physics.collapse.info": "Outside singleplayer, collapse settings can only be changed in the server configuration (config/physicsmod/physics_server_config.json).",
+  "physicsmod.menu.physics.liquid.info": "Fluid physics is incompatible with OptiFine. The mod recommends Iris + Sodium (Fabric) or Oculus + Rubidium (Forge).",
+  "physicsmod.menu.physics.snow.info": "Snow physics is incompatible with OptiFine. The mod recommends Iris + Sodium (Fabric) or Oculus + Rubidium (Forge).",
+  "physicsmod.menu.physics.title": "Physics Settings (F6)",
+  "physicsmod.menu.smoke.smokedistance": "Maximum Smoke Distance",
+  "physicsmod.menu.sound.impactsounds": "Impact Sounds",
+  "physicsmod.menu.sound.impactsounds.info": "Play a sound when physics objects collide with the world or other objects.",
+  "physicsmod.menu.translations": "Translations by GameGeek-Saikel / 游戏极客-Saikel"
+}

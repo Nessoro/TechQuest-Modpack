@@ -1,0 +1,5 @@
+{
+  "inventoryessentials.configuration.title": "Inventory Essentials",
+  "inventoryessentials.configuration.whereDidTheConfigsGo": "Settings Moved to Controls",
+  "inventoryessentials.configuration.whereDidTheConfigsGo.tooltip": "You can now unbind the corresponding Inventory Essentials keys in Controls."
+}

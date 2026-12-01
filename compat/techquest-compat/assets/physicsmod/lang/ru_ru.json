@@ -8,5 +8,14 @@
   "physicsmod.menu.liquid.cudaliquids.info": "Реалистичные жидкости рассчитываются на видеокарте. Сильно влияют на производительность. После включения станут доступны команды создания жидкости.",
   "physicsmod.menu.liquid.cudaliquids.size": "Размер частицы жидкости",
   "physicsmod.menu.liquid.cudaliquids.size.error": "Для изменения этой настройки нужно открыть главное меню.",
-  "physicsmod.menu.liquid.cudaliquids.size.info": "Изменяет размер частиц жидкости."
+  "physicsmod.menu.liquid.cudaliquids.size.info": "Изменяет размер частиц жидкости.",
+  "physicsmod.menu.animation.settings.title.short": "Настройки анимации",
+  "physicsmod.menu.physics.collapse.info": "За пределами одиночной игры параметры обрушений меняются только в конфигурации сервера (config/physicsmod/physics_server_config.json).",
+  "physicsmod.menu.physics.liquid.info": "Физика жидкостей несовместима с OptiFine. Авторы мода рекомендуют Iris + Sodium (Fabric) или Oculus + Rubidium (Forge).",
+  "physicsmod.menu.physics.snow.info": "Физика снега несовместима с OptiFine. Авторы мода рекомендуют Iris + Sodium (Fabric) или Oculus + Rubidium (Forge).",
+  "physicsmod.menu.physics.title": "Настройки физики (F6)",
+  "physicsmod.menu.smoke.smokedistance": "Максимальная дальность дыма",
+  "physicsmod.menu.sound.impactsounds": "Звуки столкновений",
+  "physicsmod.menu.sound.impactsounds.info": "Воспроизводить звук при столкновении физических объектов с миром или друг с другом.",
+  "physicsmod.menu.translations": "Переводы GameGeek-Saikel / 游戏极客-Saikel"
 }

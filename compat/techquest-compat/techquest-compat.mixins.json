@@ -4,7 +4,8 @@
   "package": "techquest.compat.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BetterZoomEarlyTickMixin"
+    "BetterZoomEarlyTickMixin",
+    "PromaidLiteralTranslationsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
