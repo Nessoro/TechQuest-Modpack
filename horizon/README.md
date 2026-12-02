@@ -180,3 +180,11 @@ GitHub Actions [#42382390837](https://github.com/Nessoro/TechQuest-Modpack/actio
 ## 24 ноября — первая нативная промышленная механика
 
 Добавлены [Industrial Transfer](first_party/industrial_transfer/) и оригинальный [content-мод](first_party/industrial_content/): узел перемещения предметов сверху вниз по редстоуну, Rust trait hooks, NBT cooldown и штатное атомарное перемещение через Host. Это не полный порт BuildCraft/IC2. Код и тесты требуют подтверждения CI; игровой запуск не проверен. Следующий этап — энергобуфер и машина обработки руды.
+
+## Migration input and current work
+
+The exact NeoForge 0.3.3.29 source and archive classification are recorded
+under [source](source/CURRENT_MAIN.md). The [feature roadmap](MIGRATION_ROADMAP_RU.md)
+distinguishes existing native implementations, verified game profiles and the
+next industrial work. The current Fluid Pipe trial is documented with
+[Oritech](first_party/oritech/README.md#basic-fluid-pipe-trial).

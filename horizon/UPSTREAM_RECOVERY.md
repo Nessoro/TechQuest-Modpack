@@ -155,3 +155,13 @@ python3 horizon/tools/checkout_horizon_source.py mixins /path/to/verified-mixins
 The previous Small Tank patch, private evidence and prepared game resources
 remain separate inputs. Restoring Mixins does not restore the sealed game
 profiles. [Exact Mixins commit](https://github.com/YKKULTRA/horizon-mixins/commit/5a64af938ec86b00d53d16a408aabc0038fb3e57)
+
+The private Drive copy of `stage32-support.zip` was restored and checked
+against `SHA256SUMS-stage32.txt`. The tracked patch has SHA-256
+`f0784ef98791a4e9294ba1a8f9641149ab4717981437e74d81682e91f8f1d26d`
+and applies cleanly to `f33b426ff271052325e9d3afac25df0f444d8ad5`.
+All 15 files were restored in a separate local worktree. Completing the
+recovery requires the companion `small-tank-untracked.tar.gz` with SHA-256
+`2fffc580c95e967e8603c9e00bfb364c05b87747a3c8a566e37f853683a4ed03`.
+It contains ten Rust source files, including `small_tank.rs`. The
+Sealed 11b world's native validation remains scoped to its recorded build.

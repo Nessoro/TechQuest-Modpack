@@ -887,3 +887,30 @@ The lit state tracks lava. Emitted block light, the source recipes, native
 Fluid Pipe transport and licensed multiplayer remain open. The original
 Fluid Pipe oracle supplies the baseline for extraction at 500 mB per three
 ticks. [Original Fluid Pipe results](../../ORITECH_FLUID_PIPE_REFERENCE_RESULT.json)
+
+## Basic Fluid Pipe trial
+
+Content `0.12.0` and native `0.10.0` add the basic fluid wire and its
+item-less endpoint in a new disposable profile. Use the existing staging
+command with `--fluid-pipes` and its normal progression inputs. The pinned
+Oritech 1.2.13 source recipe converts six copper ingots and three silicon into
+six pipes. The silicon tag resolves to the existing native production path.
+The ordinary item and power entry points still use their existing modules.
+
+Fluid Pipe uses standard Horizon fluid storage. A server ticks its persisted
+face modes every three game ticks. A wrench can toggle extraction on a face
+touching a standard provider. A source may deliver at most 500 mB per pulse.
+A pipe with no extraction mode is passive. The loaded graph rejects incomplete
+discovery once it exceeds 2,048 pipes. It excludes the source container and
+other extraction faces from destination selection. The engine's checked
+fluid move retains rejected fluid at its source. Pipes have no internal fluid
+tank. The current appearance uses a temporary block model.
+
+The Small Tank 11b verification documents the prior native tank. Its tracked patch was recovered in a separate worktree. The companion archive
+and sealed game profiles are separate recovery inputs. This trial uses an
+explicitly different version and does not provide a Small Tank save migration.
+The pinned standard Horizon move has no exact-component transaction for
+custom fluid providers, so the trial excludes them. The 11b integration
+requires recovering the component-preserving provider and testing both ends,
+the original tank crafting recipe and a physical world reopen.
+[Source fluid behavior](../../ORITECH_FLUID_PIPE_REFERENCE_RESULT.json) · [Small Tank 11b](../../ORITECH_SMALL_TANK_RESULT.json)

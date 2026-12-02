@@ -21,16 +21,18 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOCKS = ("basic_generator_block", "powered_furnace_block", "machine_core_1")
 
 
-def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=None, port_pack=None, pulverizer=False, foundry=False, assembler=False, energy_pipes=False, wrench=False, waterlogging=False, machine_use=False, stack_limits=False):
+def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=None, port_pack=None, pulverizer=False, foundry=False, assembler=False, energy_pipes=False, wrench=False, waterlogging=False, machine_use=False, stack_limits=False, fluid_pipes=False):
     if output.exists() or output.is_symlink() or any(p.is_symlink() for p in output.absolute().parents):
         raise ValueError("output must be a new directory without symlinks")
     for parent in output.absolute().parents:
         if (parent / "level.dat").exists() or (parent / "horizon-resources.json").exists():
             raise ValueError("stage outside worlds and resources")
-    pin = json.loads(read_checked(ROOT / "source/techquest-post-pr48-candidate.json"))["modrinth_lock"]["4sYI62kA"]
+    source = "current-main.json" if fluid_pipes else "techquest-post-pr48-candidate.json"
+    pin = json.loads(read_checked(ROOT / "source" / source))["modrinth_lock"]["4sYI62kA"]
     raw = read_checked(jar)
     if pin["version"] != "1.2.13" or hashlib.sha512(raw).hexdigest() != pin["sha512"]:
         raise ValueError("expected pinned Oritech 1.2.13")
+    stack_limits = stack_limits or fluid_pipes
     machine_use = machine_use or stack_limits
     waterlogging = waterlogging or machine_use
     wrench = wrench or waterlogging
@@ -39,7 +41,7 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
     foundry = foundry or assembler
     pulverizer = pulverizer or foundry
     progression = progression or pulverizer
-    version = "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
+    version = "0.12.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
     blocks = (*BLOCKS, "pulverizer_block") if pulverizer else BLOCKS
     if foundry: blocks = (*blocks, "foundry_block")
     if assembler: blocks = (*blocks, "assembler_block")
@@ -84,12 +86,14 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
     data("data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["oritech:" + b for b in blocks]})
     if energy_pipes:
         add_energy_pipes(payloads, raw, data, tight_selection=wrench, waterlogging=waterlogging)
+    if fluid_pipes:
+        add_fluid_pipes(payloads, raw, data)
     progression_report = None
     if progression:
         if any(p is None for p in (neoforge_jar, content_tool, port_pack)):
             raise ValueError("--progression requires --neoforge-jar, --content-tool and --port-pack")
         from stage_oritech_progression import add_progression
-        progression_report = add_progression(payloads, raw, neoforge_jar, content_tool, port_pack, output.absolute().parent, pulverizer=pulverizer, foundry=foundry, assembler=assembler, energy_pipes=energy_pipes, wrench=wrench, machine_use=machine_use, stack_limits=stack_limits)
+        progression_report = add_progression(payloads, raw, neoforge_jar, content_tool, port_pack, output.absolute().parent, pulverizer=pulverizer, foundry=foundry, assembler=assembler, energy_pipes=energy_pipes, wrench=wrench, machine_use=machine_use, stack_limits=stack_limits, fluid_pipes=fluid_pipes)
     with tempfile.TemporaryDirectory(prefix="oritech-stage-", dir=output.absolute().parent) as tmp:
         root = Path(tmp) / "module"
         for name, content in payloads.items():
@@ -109,6 +113,7 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
                   "basic_cable_waterlogging": waterlogging,
                   "machine_menu_and_wrench_neighbor_dispatch": machine_use,
                   "inventory_component_stack_limits": stack_limits,
+                  "basic_fluid_pipes_for_standard_horizon_tanks": fluid_pipes,
                   "java_code_included": False, "original_recipes_ported": bool(progression), "all_original_recipes_ported": False,
                   "progression_subset": progression_report, "full_mod_ported": False, "gameplay_tested": False}
         (root / "techquest-oritech-trial.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -176,11 +181,44 @@ def add_energy_pipes(payloads, raw, data, tight_selection=False, waterlogging=Fa
     data(name, {"values": json.loads(payloads[name])["values"] + ["oritech:energy_pipe", "oritech:energy_pipe_connection"]})
 
 
+def add_fluid_pipes(payloads, raw, data):
+    """Include the basic wire and item-less connection with saved face modes."""
+    directions = ("down", "up", "north", "south", "west", "east")
+    blocks = ("fluid_pipe", "fluid_pipe_connection")
+    for block in blocks:
+        data(f"data/oritech/horizon/block/{block}.json", {
+            "template": "minecraft:iron_block", "item": block == "fluid_pipe",
+            "properties": {"hardness": 1.0, "explosion_resistance": 2.0, "occludes": False},
+            "state_properties": {"extract_" + d: {"type": "boolean"} for d in directions},
+            "default_state": {"extract_" + d: "false" for d in directions},
+        })
+        data(f"assets/oritech/blockstates/{block}.json", {"variants": {"": {"model": "oritech:block/techquest_fluid_pipe"}}})
+    data("assets/oritech/models/block/techquest_fluid_pipe.json", {
+        "parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/copper_block"},
+    })
+    data("assets/oritech/models/item/fluid_pipe.json", {"parent": "oritech:block/techquest_fluid_pipe"})
+    data("assets/oritech/items/fluid_pipe.json", {"model": {"type": "minecraft:model", "model": "oritech:item/fluid_pipe"}})
+    with zipfile.ZipFile(io.BytesIO(raw)) as original:
+        for language in ("en_us", "ru_ru"):
+            name = f"assets/oritech/lang/{language}.json"
+            labels = json.loads(payloads[name])
+            source = json.loads(original.read(name))
+            labels["block.oritech.fluid_pipe"] = source["block.oritech.fluid_pipe"]
+            labels["block.oritech.fluid_pipe_connection"] = source["block.oritech.fluid_pipe"]
+            data(name, labels)
+        for block in blocks:
+            name = f"data/oritech/loot_table/blocks/{block}.json"
+            data(name, json.loads(original.read(name)))
+    name = "data/minecraft/tags/block/mineable/pickaxe.json"
+    data(name, {"values": json.loads(payloads[name])["values"] + ["oritech:" + block for block in blocks]})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("jar", "sdk", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--progression", action="store_true")
+    parser.add_argument("--fluid-pipes", action="store_true", help="experimental basic fluid pipes; implies --stack-limits")
     parser.add_argument("--stack-limits", action="store_true", help="component stack limits for portable-container preparation; implies --machine-use")
     parser.add_argument("--machine-use", action="store_true", help="held-item machine menus and original neighboring-cable wrench dispatch; implies --waterlogging")
     parser.add_argument("--waterlogging", action="store_true", help="basic cable SimpleWaterlogged behavior; implies --wrench")

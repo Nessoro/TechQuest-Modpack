@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "72ff4fc3fd7fd8cbc03fe8efc3a0b647f365adda",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "rust": {
+    "horizon": "1.99.1",
+    "mixins": "1.95.0"
+  },
+  "content": {
+    "version": "0.12.0",
+    "native_version": "0.10.0",
+    "source_version": "1.2.13",
+    "source_jar_sha512": "9a688409643075051d759da1b7dc732dd97f5f3ae584a12c5908689858af145373a69046d9c1881e6e0f41916c742e2850512296e05dbcd39fc0f214ecfc3cdf",
+    "hmod_sha256": "b406dccb444d9ece32e655d53e0ddeddaeed9004fe6d142ec94151feaf0d2121",
+    "sdk_validated": true,
+    "includes_java": false,
+    "recipes": [
+      "oritech:crafting/fluidpipe"
+    ],
+    "small_tank_included": false
+  },
+  "native": {
+    "mixins_applied": true,
+    "injections": 42,
+    "support_modules": 12,
+    "bundles": [
+      "Oritech",
+      "Pretty Pipes",
+      "YUNG",
+      "Terralith Wolves"
+    ],
+    "reviewed_core_corrections": 2,
+    "actual_engine_cargo_check": true,
+    "route_tests_with_real_horizon_core": 3,
+    "synthetic_existing_storage_checks": 8
+  },
+  "recovery": {
+    "tracked_base": "f33b426ff271052325e9d3afac25df0f444d8ad5",
+    "tracked_patch_sha256": "f0784ef98791a4e9294ba1a8f9641149ab4717981437e74d81682e91f8f1d26d",
+    "tracked_files_restored_in_separate_worktree": 15,
+    "missing_archive": "small-tank-untracked.tar.gz",
+    "missing_archive_sha256": "2fffc580c95e967e8603c9e00bfb364c05b87747a3c8a566e37f853683a4ed03"
+  },
+  "test_scope": {
+    "dedicated_server_started": false,
+    "graphical_client_started": false,
+    "licensed_multiplayer": false,
+    "world_save_reopened": false,
+    "complete_survival_chain_tested": false
+  }
+}

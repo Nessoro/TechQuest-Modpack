@@ -1,4 +1,8 @@
 fn create(block: &str, entity: &mut Option<(String, horizon_world::nbt::Compound)>) {
+    if crate::game::techquest_oritech_fluid_pipe::pipe(block) && entity.is_none() {
+        *entity = Some((block.into(), Default::default()));
+        return;
+    }
     if block == "oritech:energy_pipe_connection" && entity.is_none() {
         *entity = Some((
             block.into(),

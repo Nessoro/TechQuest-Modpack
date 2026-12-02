@@ -2,6 +2,7 @@
 // Horizon Game/use/cooldown integration: MIT, LICENSE-HORIZON.
 use super::{
     Game, Hit, techquest_oritech_cable_hit as selection, techquest_oritech_cables as cables,
+    techquest_oritech_fluid_pipe as fluid_pipe,
 };
 use horizon_client_lib::items::ItemStack;
 use horizon_core::geometry::{Direction, Vec3};
@@ -77,7 +78,14 @@ fn attempt(game: &mut Game<'_>) -> bool {
     let Some(hit) = game.clip_ray(eye, view, f64::from(game.block_reach)) else {
         return false;
     };
-    if cables::cable(&game.native_block(hit.pos)) {
+    let block = game.native_block(hit.pos);
+    if fluid_pipe::pipe(&block) {
+        return Direction::ALL
+            .into_iter()
+            .find(|side| side.normal() == hit.face)
+            .is_some_and(|side| fluid_pipe::toggle(game, hit.pos, side));
+    }
+    if cables::cable(&block) {
         if game.keys.held(super::Mapping::Sneak) {
             // Level.destroyBlock(true), not creative player mining: the
             // original Shift wrench also drops one normal cable in creative.
@@ -118,7 +126,11 @@ fn attempt(game: &mut Game<'_>) -> bool {
         };
         let d = face.normal();
         let neighbor = std::array::from_fn(|i| hit.pos[i].saturating_add(d[i]));
-        cables::cable(&game.native_block(neighbor))
-            && cables::toggle_side(game, neighbor, face.opposite())
+        let block = game.native_block(neighbor);
+        if fluid_pipe::pipe(&block) {
+            fluid_pipe::toggle(game, neighbor, face.opposite())
+        } else {
+            cables::cable(&block) && cables::toggle_side(game, neighbor, face.opposite())
+        }
     }
 }

@@ -1,6 +1,6 @@
 [mod]
 id = "techquest_oritech"
-version = "0.8.0"
+version = "0.10.0"
 
 [compatibility]
 horizon_revision = "c78187dffffb60f31517eadcb87413386e8ce729"
@@ -277,3 +277,17 @@ bindings = [
   { name = "maximum", ty = "u32", value = "max" },
   { name = "stack", ty = "&mut horizon_client_lib::items::ItemStack", value = "&mut *stack" },
 ]
+
+[[module]]
+id = "basic_fluid_pipes"
+file = "crates/horizon-client/src/game.rs"
+name = "techquest_oritech_fluid_pipe"
+source = "fluid_pipe.rs"
+visibility = "pub(crate)"
+
+[[module]]
+id = "basic_fluid_route"
+file = "crates/horizon-client/src/game.rs"
+name = "techquest_oritech_fluid_route"
+source = "fluid_pipe_route.rs"
+visibility = "pub(crate)"
