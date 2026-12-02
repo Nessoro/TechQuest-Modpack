@@ -1,6 +1,6 @@
 {
-  "pack_name": "TechQuest: Industrial Frontier — 0.3.3.1",
-  "version": "0.3.3.1",
+  "pack_name": "TechQuest: Industrial Frontier — 0.3.3.29",
+  "version": "0.3.3.29",
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "loader_version": "21.1.264",
@@ -599,6 +599,39 @@
         "server": "required"
       },
       "note": "Iskander Rocket Mod 2.0.1 (rcatlab, MIT) для NeoForge 1.21.1: баллистическая ракета дальностью до 10 000 блоков; огромный кратер и ударная волна, сначала проверять только в отдельном тестовом мире; мод нужен и клиенту, и серверу. Не зависит от Iskandert's Library."
+    },
+    {
+      "project": "building-wands",
+      "group": "Строительство",
+      "required": true,
+      "version_id": "nvMyIx0w",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      },
+      "note": "Original JAR SHA-512, dependencies and metadata verified in Actions run 46165619872; runtime acceptance pending."
+    },
+    {
+      "project": "inventory-essentials",
+      "group": "Интерфейс",
+      "required": true,
+      "version_id": "MVsaPKmO",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      },
+      "note": "Original JAR SHA-512, dependencies and metadata verified in Actions run 46165619872; runtime acceptance pending."
+    },
+    {
+      "project": "touhou-little-maid",
+      "group": "NPC",
+      "required": true,
+      "version_id": "tXG1TkGx",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      },
+      "note": "PR #85 phase 2 only. Official 1.5.3 NeoForge 1.21.1; SHA-512 verified in Actions run 46270693723; required by Promaid 1.3.4.1. Flight runtime pending."
     }
   ],
   "manual_mods": [
@@ -609,23 +642,15 @@
       "required": true,
       "note": "Обязательный IC2 порт. JAR хранится в репозитории и скачивается по закреплённому GitHub commit с SHA-512/SHA-1 проверкой. Публикация требует отдельного соблюдения лицензий IC2 и автора порта.",
       "download_url": "https://raw.githubusercontent.com/Nessoro/TechQuest-Modpack/503b0676cb44764ede56e94975f66e9a3c35c6db/manual-mods/industrial-craft-2-nostalgia-21.1.0-local.26.jar"
-    },
-    {
-      "name": "[SBW] DragonRise: Reforge",
-      "group": "Военная техника",
-      "file_name": "dragonrise_reforge-1.5.1-release.jar",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025",
-      "required": false,
-      "note": "Выпуск 1.5.1 для NeoForge 1.21.1. Требует Superb Warfare. ОЖИДАЕТ ручного добавления оригинального JAR в manual-mods/ и проверки лицензии; НЕ включён в публичный .mrpack, пока файл не предоставлен."
     }
   ],
   "performance_profile": {
     "unified": true,
     "shader_loader_included": false,
-    "notes": "Одна сборка с клиентскими оптимизациями и серверным снижением дальности симуляции; карта/HP только на клиенте, внутриигровое руководство Patchouli. Проверить производительность Spark.",
+    "notes": "Единый профиль: клиент 16 чанков, сервер 14; симуляция 5. Cataclysm: дальняя атака до 256 блоков без изменения особых фаз и правил боссов. Тесты FPS/TPS обязательны.",
     "video_defaults": {
       "graphicsMode": 0,
-      "renderDistance": 6,
+      "renderDistance": 16,
       "simulationDistance": 5,
       "entityDistanceScaling": 0.5,
       "particles": 2,
@@ -639,7 +664,8 @@
       "key.betterzoom.zoom_in": "key.keyboard.unknown",
       "key.betterzoom.zoom_out": "key.keyboard.unknown",
       "gui.xaero_enlarge_map": "key.keyboard.f9",
-      "key.sophisticatedbackpacks.toggle_upgrade_1": "key.keyboard.f10"
+      "key.sophisticatedbackpacks.toggle_upgrade_1": "key.keyboard.f10",
+      "key.promaid.build_rotate": "key.keyboard.unknown"
     }
   },
   "external_mods": [
@@ -678,27 +704,39 @@
       "required": true,
       "group": "Комфорт",
       "note": "Official FTB Maven: pinned NeoForge 1.21.1 JAR, client and server."
+    },
+    {
+      "name": "Promaid",
+      "file_name": "Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar",
+      "version": "1.3.4.1",
+      "group": "NPC",
+      "source": "https://www.curseforge.com/minecraft/mc-mods/promaid/files/9341971",
+      "download_url": "https://mediafilez.forgecdn.net/files/9341/971/Touhou.Little.Maid-Promaid-1.21.1-neoforge-1.3.4.1.jar",
+      "sha256": "7f7e437f95a893753719c0533a59980c303c7169b20d95c622fe025cc4c3d865",
+      "file_size": 18261971,
+      "required": true,
+      "note": "PR #85 phase 2 only; MIT, official CurseForge file 9341971. SHA-1 matched listing and SHA-256/SHA-512 measured from official CDN in run 46270693723. Requires Touhou Little Maid >=1.5.0; both sides. No bundled third-party JAR."
     }
   ],
   "optional_local_mods": [
     {
-      "id": "acceleratedmcwarfare",
-      "name": "AcceleratedMcWarfare (AMW)",
-      "file_name": "acceleratedMcWarfare-1.0.4..jar",
-      "version": "1.0.4-alpha",
+      "id": "dragonrise_reforge",
+      "name": "[SBW] DragonRise: Reforge",
+      "file_name": "dragonrise_reforge-1.5.1-release.jar",
+      "version": "1.5.1",
       "minecraft": "1.21.1",
       "loader": "neoforge",
       "side": "both",
       "required": false,
       "install_mode": "manual_user_import",
-      "source": "https://www.curseforge.com/minecraft/mc-mods/amw/files/9298161",
-      "curseforge_project_id": 1711633,
-      "curseforge_file_id": 9298161,
-      "license": "All Rights Reserved",
+      "source": "https://www.curseforge.com/minecraft/mc-mods/sbw-drr/files/9208025",
+      "curseforge_project_id": 1346094,
+      "curseforge_file_id": 9208025,
+      "license": "GPL-3.0-only",
       "dependencies": [
-        "geckolib"
+        "superb-warfare"
       ],
-      "note": "The official file is client+server but downloads require the publisher's delivery channel. This JAR is not bundled or redistributed by TechQuest. Import the original JAR using the GUI, and copy the same file to the dedicated server. Compatibility with Incoming/Superb Warfare/Explosion Overhaul is untested."
+      "note": "Official CurseForge client/server release; license listed as GPLv3. User imports original JAR; no redistribution or independent checksum yet. Keep the same JAR on client and dedicated server. Runtime compatibility with SBW 0.8.9.2, Incoming is untested."
     }
   ],
   "modrinth_lock": {
@@ -1863,6 +1901,39 @@
       "version_id": "7E52UnH3",
       "filename": "betterblockz-0.2.10-1.21.1-neoforge.jar",
       "sha512": "aa68aea80c5ab0c3d02ea41bb3eaafc3d29e23502dbfb24e7fd470a920ccf07f1fc91acc7c29268324a8ba9f4b09ce48b140ed053f9570982cbefbf55807b8f3",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      }
+    },
+    "XkisZUfp": {
+      "title": "Building Wands",
+      "version": "3.0.5_beta_neoforge_1.21.1",
+      "version_id": "nvMyIx0w",
+      "filename": "BuildingWands-neoforge-MC1.21.1-3.0.5.jar",
+      "sha512": "32bb82014d41163300adaccb647005e43a64ff9f1e5fd1be5ceb3f51f92497959598f3147d78f001523e85d6b922173b9cbba1623fba88e987b74c2d88cbbf3a",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      }
+    },
+    "Boon8xwi": {
+      "title": "Inventory Essentials",
+      "version": "21.1.14+neoforge-1.21.1",
+      "version_id": "MVsaPKmO",
+      "filename": "inventoryessentials-neoforge-1.21.1-21.1.14.jar",
+      "sha512": "c76c09c46f74056323df1f94a76614ad0e622e608db4d95875b725950e0b1c145fbf975397f8226b8df50c40b30e0ac5681d0faf16504c69cb33b5f3850c0e66",
+      "environment": {
+        "client": "required",
+        "server": "required"
+      }
+    },
+    "R0bDWFAW": {
+      "title": "Touhou Little Maid",
+      "version": "1.5.3-neoforge+mc1.21.1",
+      "version_id": "tXG1TkGx",
+      "filename": "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar",
+      "sha512": "147bc10f5cc7159ee16c4918795155b3e52cf6bab5e09f588ed3fec14f8b47bbc512948bb8fef30346a47feba2692b6dbe20781c6cc1dc1d2c6b9377a9649bbe",
       "environment": {
         "client": "required",
         "server": "required"

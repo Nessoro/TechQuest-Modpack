@@ -8,7 +8,7 @@ module.exports = async ({ github, context, core }) => {
   const raw = fs.readFileSync("horizon/source/current-main.json");
   const blob = crypto.createHash("sha1").update("blob " + raw.length + "\0").update(raw).digest("hex");
   if (blob !== source.manifest_blob) throw new Error("Local migration snapshot differs from pinned Git blob");
-  for (const sha of [source.main_commit, source.synced_commit]) {
+  for (const sha of new Set([source.main_commit, source.synced_commit].filter(Boolean))) {
     const manifest = await github.rest.repos.getContent({ owner, repo, path: "modlist.json", ref: sha });
     if (manifest.data.sha !== blob) throw new Error("Pinned source manifest mismatch at " + sha);
     const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {

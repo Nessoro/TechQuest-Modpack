@@ -140,3 +140,18 @@ from its root and apply the patch after the check. List the contents of
 `small-tank-untracked.tar.gz` and extract them into that fresh worktree.
 The backup includes source and build inputs for the verified Linux paths.
 Game resources require separate preparation under the owner's license.
+
+## Verified Mixins mirror
+
+The exact Mixins revision is now also available from the public YKKULTRA
+mirror. The recovery command verifies the same Git commit, tree, Cargo.lock
+and MIT license as the offline bundle. Source recovery does not use a fork's
+moving default branch.
+
+```sh
+python3 horizon/tools/checkout_horizon_source.py mixins /path/to/verified-mixins
+```
+
+The previous Small Tank patch, private evidence and prepared game resources
+remain separate inputs. Restoring Mixins does not restore the sealed game
+profiles. [Exact Mixins commit](https://github.com/YKKULTRA/horizon-mixins/commit/5a64af938ec86b00d53d16a408aabc0038fb3e57)

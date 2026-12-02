@@ -9,6 +9,7 @@
   },
   "mixins": {
     "upstream": "https://github.com/horizon-rust/horizon-mixins",
+    "mirror": "https://github.com/YKKULTRA/horizon-mixins.git",
     "commit": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
     "tree": "1aa65935448bae72719c7a02b503a4216593fbd1",
     "cargo_lock_sha256": "35846f4a621cf8e1e54f6f0f7e13ac848db590d4ec401620501c107954eae6ca",

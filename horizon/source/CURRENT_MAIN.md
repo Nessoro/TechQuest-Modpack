@@ -1,7 +1,20 @@
-# Current Horizon migration input
+# Pinned NeoForge migration source
 
-Pinned NeoForge main commit: `02d4dc3bc0864ba7dc231cf0e703cf196220e55c` (TechQuest 0.3.3.1).
+The Horizon migration input is TechQuest **0.3.3.29**, Minecraft 1.21.1 and NeoForge 21.1.264. The frozen manifest matches Git blob `eca611920b51bc3ea3b4df58f595a5b334aba761` at commit `147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe`. The Horizon build still targets its own pinned 26.3 engine and SDK. [Exact NeoForge build](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46712738685)
 
-`current-main.json` is the exact Git blob of that commit's modlist.json. It contains 88 configured entries (82 Modrinth entries, 2 manual, 3 external, 1 optional local). The official imported component count may differ. This is a planning snapshot only, not a measured Horizon coverage report. The historical `techquest-0.3.3-candidate.json` and its SDK reports remain tied to 918b4bf.
+The [PR #82 archive inventory](https://github.com/Nessoro/TechQuest-Modpack/blob/6238843ce92a195499e705dc1a948602c1354e9c/ops/pr-closure-audit/evidence/minecraft-dependencies-03329.json) is the source of [the classified records](techquest-03329-archives.json). It contains 85 top-level feature mods, 29 top-level support libraries, two first-party archives and 88 embedded dependency declarations. Two embedded payloads have two Maven coordinates each, giving 202 unique physical archive paths from 204 records. Libraries and nested dependencies are mapped to the features using them. NeoForge or Java-specific internals can be replaced by an equivalent Horizon capability. The classification describes the source payloads. Runtime evidence and port work are organized by feature in [the roadmap](../MIGRATION_ROADMAP_RU.md).
 
-Run `python horizon/tools/port_inventory.py --source horizon/source/current-main.json --out horizon/out/current-main`. The official inventory and combined SDK workflows prefer an exact successful, non-expired Build TechQuest alpha artifact. If absent, they check out the pinned original main, compare the manifest byte-for-byte, and run its own `build_pack.py --resolve-only`. Both verify the resulting mrpack identity. Reports distinguish `verified-ci-artifact` from `pinned-source-resolution`; the latter is not a full build, release or runtime test. Historical coverage is never reused.
+The previous input was 0.3.3.1 at `02d4dc3bc0864ba7dc231cf0e703cf196220e55c`. Its 106 shared Modrinth pins all match the new input. The three additions are Building Wands, Inventory Essentials and Touhou Little Maid. Promaid is a new fixed external source. DragonRise moved from manual-source metadata to optional local retention in the accepted pack. Its mandatory authorized acquisition is tracked separately. The former Accelerated MC Warfare option is absent. Boss behavior and localization also changed in the first-party compatibility payload, independently of Modrinth version pins. The exact manifest delta and SHA-512 identities are stored in the classification.
+
+Reproduce the record with the exact audit input and the previous Horizon snapshot.
+
+```sh
+git show 72ff4fc3fd7fd8cbc03fe8efc3a0b647f365adda:horizon/source/current-main.json > /tmp/techquest-0331-horizon-input.json
+python horizon/tools/classify_archive_inventory.py \
+  --audit /path/to/minecraft-dependencies-03329.json \
+  --previous /tmp/techquest-0331-horizon-input.json \
+  --output /tmp/techquest-03329-archives.json
+cmp /tmp/techquest-03329-archives.json horizon/source/techquest-03329-archives.json
+```
+
+The official inventory and combined SDK workflows select an exact successful build for the pinned SHA. If its artifact expires, they check out and byte-compare the same source commit before using its own `build_pack.py --resolve-only`. The fallback resolves source inputs to build data modules. Earlier worldgen, client and server results stay attached to their own Horizon builds.
