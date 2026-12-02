@@ -1,63 +1,37 @@
 # TechQuest: Industrial Frontier
 
-**Технологии, исследование мира и совместная игра с друзьями.**
+TechQuest — технологическая сборка Minecraft для одиночной игры и совместных приключений. Развивайте промышленность, автоматизируйте производство, исследуйте новые миры и осваивайте технику.
 
-[Сайт проекта](https://nessoro.github.io/TechQuest-Modpack/) · [Установка](MODPACK_README_RU.md) · [Релизы](https://github.com/Nessoro/TechQuest-Modpack/releases) · [Каталог модов](https://nessoro.github.io/TechQuest-Modpack/#mods) · [Ошибки и предложения](https://github.com/Nessoro/TechQuest-Modpack/issues)
+**Minecraft Java 1.21.1 · NeoForge 21.1.264 · Java 21**
 
-| Параметр | Значение |
-| --- | --- |
-| Minecraft Java | 1.21.1 |
-| NeoForge | 21.1.264 |
-| Java | 21 |
-| Профиль | Единый Optimized |
-| Версия в `main` на 02.12.2026 | 0.3.3.29 — кандидат, не стабильный релиз |
+[Сайт проекта](https://nessoro.github.io/TechQuest-Modpack/) · [Скачать](https://github.com/Nessoro/TechQuest-Modpack/releases) · [Установка](MODPACK_README_RU.md) · [Каталог модов](https://nessoro.github.io/TechQuest-Modpack/#mods)
 
-## Что входит в сборку
+## Возможности
 
-- Промышленность: BuildCraft Community Edition, IC2: Nostalgia, Create, Mekanism, Modern Industrialization, Applied Energistics 2.
-- Приключения: новые структуры, измерения, магия, мобы и боссы.
-- Военная техника: Superb Warfare и Incoming.
-- Удобство и оптимизация: карты Xaero, JEI, Jade, русский путеводитель Patchouli, оптимизации клиента и диагностика Spark.
+- **Промышленность:** BuildCraft, IC2: Nostalgia, Create, Mekanism, Modern Industrialization и Applied Energistics 2.
+- **Исследование:** новые измерения, подземелья, магия, мобы и боссы.
+- **Техника:** авиация и наземная техника Superb Warfare, дополнения Incoming.
+- **Удобство:** карты мира, справочник рецептов, русский внутриигровой путеводитель и оптимизации производительности.
 
-Точный состав, версии и стороны установки определяет [modlist.json](modlist.json), а не описание на сайте или исторические документы.
+Сборка использует единый профиль Optimized. Полный состав и версии модов указаны в [modlist.json](modlist.json).
 
-## Как начать играть
+## Установка
 
-1. Для Windows 10/11 используйте графический установщик `TechQuest_<версия>.exe`. Python и сторонний лаунчер игроку не нужны.
-2. Установите Java 21 и NeoForge 21.1.264; выберите отдельную папку TechQuest в установщике и официальном Minecraft Launcher.
-3. Начните с нового мира. Перед обновлением сделайте резервную копию существующего профиля и мира.
+1. Скачайте установщик TechQuest для Windows 10/11 или импортируйте файл `.mrpack` в совместимый лаунчер.
+2. Установите Java 21 и NeoForge 21.1.264.
+3. Выберите отдельную папку игры и запустите профиль NeoForge.
 
-Для тестирования кандидата 0.3.3.29 используйте только соответствующий успешный запуск [Build TechQuest alpha](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml), сверяя версию, исходный коммит, BUILD_IDENTITY.json и отчёт безопасности. Наличие артефакта не означает стабильный выпуск.
+Для настройки выделенного сервера, обновления сборки и решения проблем используйте [руководство по установке](MODPACK_README_RU.md).
 
-[Подробное руководство: Windows, .mrpack, сервер и обновления](MODPACK_README_RU.md).
+## Состояние проекта
 
-## Открытые вопросы перед стабильным выпуском
+Текущая версия в основной ветке — **0.3.3.29** (кандидат на выпуск). Тестовые сборки доступны через [GitHub Actions](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml).
 
-| Приоритет | Вопрос | Что нужно подтвердить |
-| --- | --- | --- |
-| Высокий | DragonRise 1.5.1 | В 0.3.3.29 — необязательный ручной импорт. Кандидат 0.3.3.30 ([#89](https://github.com/Nessoro/TechQuest-Modpack/pull/89)) делает мод обязательным; нужен одобренный публичный источник и подтверждение разрешения. |
-| Высокий | IC2: Nostalgia | Закреплённый JAR является обязательным; проверить права на его распространение. |
+## Обратная связь и разработка
 
-Владелец 02.12.2026 подтвердил работоспособность модов разрушения, Physics Mod Lite и производительность клиента/сервера; эти направления не считаются открытыми проблемами. Статус принятия кандидатов и доказательства проверок ведутся в [PR #82](https://github.com/Nessoro/TechQuest-Modpack/pull/82) и журнале разработки. 
+- [Сообщить об ошибке или предложить мод](https://github.com/Nessoro/TechQuest-Modpack/issues)
+- [Документация разработчика](CONTRIBUTING.md) · [Правила для агентов](AGENTS.md)
+- [Журнал изменений и открытые вопросы](docs/TECHQUEST_033_DEVELOPMENT_JOURNAL_RU.md) · [Технические задания](docs/technical-specs/)
+- [Проверка сборок](docs/REPRODUCIBLE_BUILDS_RU.md) · [Публикация и обновления](docs/SECURE_UPDATES_RU.md)
 
-## Разработка
-
-```sh
-python build_pack.py --resolve-only
-python build_pack.py
-python -m unittest discover -s tests -v
-python scripts/sync_site_mods.py
-```
-
-| Документ | Назначение |
-| --- | --- |
-| [CONTRIBUTING.md](CONTRIBUTING.md) / [AGENTS.md](AGENTS.md) | Правила работы и проверки изменений |
-| [Журнал разработки](docs/TECHQUEST_033_DEVELOPMENT_JOURNAL_RU.md) | Решения, версии и история патчей |
-| [Технические задания](docs/technical-specs/) | Спецификации для Codex |
-| [QA](QA_0.3.3_RU.md) / [Аудит PR #82](https://github.com/Nessoro/TechQuest-Modpack/pull/82) | Область и свидетельства испытаний |
-| [Воспроизводимые сборки](docs/REPRODUCIBLE_BUILDS_RU.md) / [Безопасные обновления](docs/SECURE_UPDATES_RU.md) | Версии, целостность и выпуск |
-| [Публикация и сайт](ПУБЛИКАЦИЯ_И_САЙТ.md) | GitHub Pages и публикация |
-
-Ранее описанные микропатчи и эксперименты остаются в журнале, профильных документах и [исторической версии README](https://github.com/Nessoro/TechQuest-Modpack/blob/147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe/README.md). Исторические ветки не являются отдельными актуальными редакциями.
-
-TechQuest не связан с Mojang/Microsoft. Права на сторонние моды принадлежат их авторам; условия распространения проверяются отдельно. Собственный код — по [LICENSE](LICENSE).
+TechQuest — независимый проект, не связанный с Mojang или Microsoft. Сторонние моды принадлежат их авторам. Собственный код распространяется по условиям [LICENSE](LICENSE).
