@@ -1,0 +1,99 @@
+{
+  "source_commit": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "version": "0.3.3.29",
+  "stable_signing_authorized": false,
+  "builds": {
+    "push": {
+      "run": 46712738685,
+      "security_job": 142879147429,
+      "installer_artifact": 15523547968,
+      "pack_artifact": 15523139563,
+      "security_artifact": 15526057654,
+      "unsigned_inputs_artifact": 15525902729,
+      "files_scanned": 116,
+      "infected_files": 0,
+      "clamav_exit_code": 0,
+      "windows_build_identity": {
+        "sha256": "e4fd9112ccb7f05d731d58c12586459b8e552e810bf38d85e13f7dedd6971741",
+        "run_id": "46712738685",
+        "commit": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+        "run_attempt": "1",
+        "version": "0.3.3.29",
+        "filename": "TechQuest_0.3.3.29.exe"
+      },
+      "unsigned_manifest": {
+        "schema": 2,
+        "repository": "Nessoro/TechQuest-Modpack",
+        "tag": "v0.3.3.29",
+        "versionId": "0.3.3.29",
+        "prerelease": true,
+        "pack": {
+          "name": "TechQuest_0.3.3.29.mrpack",
+          "size": 658314,
+          "sha256": "7987da811a713aa739719e76927a1640e52d9ead38805986bba5156c66d016ba",
+          "sha512": "fea010033df7ad0bcae0ec246a1232aa78aae73b89c47a10bad367aac44ee06ab26900cde7c5bd7202df804aa12ac7d82d82609be1c571a269d64dd0ab3afaa2"
+        },
+        "installer": {
+          "name": "TechQuest_0.3.3.29.exe",
+          "size": 72495859,
+          "sha256": "e4fd9112ccb7f05d731d58c12586459b8e552e810bf38d85e13f7dedd6971741",
+          "sha512": "ce005c31f46e8d8453563da948839a5fab28e7c2b83319212ca9c20f09d1fa458dde1341b11c20929623d52affbed01c3b72e46f676225fbbd0041a3dd0c006b"
+        }
+      },
+      "planned_public_urls": {
+        "TechQuest_0.3.3.29.exe": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/TechQuest_0.3.3.29.exe",
+        "TechQuest_0.3.3.29.mrpack": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/TechQuest_0.3.3.29.mrpack",
+        "techquest-release.json": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/techquest-release.json",
+        "techquest-release.sig": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/techquest-release.sig",
+        "SHA256SUMS.txt": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/SHA256SUMS.txt",
+        "SHA512SUMS.txt": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/SHA512SUMS.txt"
+      }
+    },
+    "pr": {
+      "run": 46712786375,
+      "security_job": 142879887071,
+      "installer_artifact": 15521988329,
+      "pack_artifact": 15521753131,
+      "security_artifact": 15524934428,
+      "unsigned_inputs_artifact": 15524674562,
+      "files_scanned": 116,
+      "infected_files": 0,
+      "clamav_exit_code": 0,
+      "windows_build_identity": {
+        "filename": "TechQuest_0.3.3.29.exe",
+        "run_id": "46712786375",
+        "run_attempt": "1",
+        "version": "0.3.3.29",
+        "sha256": "47295dc75d6ed157caed36131bd421de298cf9aef5d4dcd50b9889fe5962c36d",
+        "commit": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe"
+      },
+      "unsigned_manifest": {
+        "schema": 2,
+        "repository": "Nessoro/TechQuest-Modpack",
+        "tag": "v0.3.3.29",
+        "versionId": "0.3.3.29",
+        "prerelease": true,
+        "pack": {
+          "name": "TechQuest_0.3.3.29.mrpack",
+          "size": 658312,
+          "sha256": "3daeb75d5660785cc5eedb609c3c8928a73f70d41b2a849dcae6b24eda95bb90",
+          "sha512": "3f61b86527ae9861382680865e7c1372d1f32a8211b3279be0b502f40d46e8258cd1489d48cc47ee4d3db6205f30d682828e5075d68adce7a009568ef5826184"
+        },
+        "installer": {
+          "name": "TechQuest_0.3.3.29.exe",
+          "size": 72495859,
+          "sha256": "47295dc75d6ed157caed36131bd421de298cf9aef5d4dcd50b9889fe5962c36d",
+          "sha512": "7006478da1fe87dde0214fe33f951faa111aaf4bc72e74c186d9ba5c019c1a8bfd0c93a9b9973aecb53732984983f124f2c8cac0b072adfdeebadfcefdd63250"
+        }
+      },
+      "planned_public_urls": {
+        "TechQuest_0.3.3.29.exe": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/TechQuest_0.3.3.29.exe",
+        "TechQuest_0.3.3.29.mrpack": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/TechQuest_0.3.3.29.mrpack",
+        "techquest-release.json": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/techquest-release.json",
+        "techquest-release.sig": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/techquest-release.sig",
+        "SHA256SUMS.txt": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/SHA256SUMS.txt",
+        "SHA512SUMS.txt": "https://github.com/Nessoro/TechQuest-Modpack/releases/download/v0.3.3.29/SHA512SUMS.txt"
+      }
+    }
+  }
+}
