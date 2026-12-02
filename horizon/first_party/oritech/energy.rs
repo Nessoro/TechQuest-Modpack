@@ -24,7 +24,7 @@ fn declare_energy(
             },
             max_insert: if generator {
                 0
-            } else if matches!(block, "oritech:foundry_block" | "oritech:assembler_block") {
+            } else if ["oritech:foundry_block", "oritech:assembler_block"].contains(&block) {
                 1024
             } else {
                 256

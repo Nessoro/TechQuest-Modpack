@@ -10,11 +10,11 @@ fn declare_slots(block: &str, value: &mut Option<horizon_client_lib::containers:
             slots,
             faces: std::array::from_fn(|_| (0..slots).collect()),
             inputs: if block == "oritech:assembler_block" {
-                vec![0, 1, 2, 3]
+                Vec::from([0, 1, 2, 3])
             } else if block == "oritech:foundry_block" {
-                vec![0, 1]
+                Vec::from([0, 1])
             } else {
-                vec![0]
+                Vec::from([0])
             },
             outputs: (if block == "oritech:assembler_block" {
                 4

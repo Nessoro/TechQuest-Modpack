@@ -18,22 +18,20 @@ fn draw(
         | (u32::from(data.get(1).copied().unwrap_or(0) as u16) << 16);
     game.native_text(
         batch,
-        &format!("Energy: {energy}"),
+        &["Energy: ", &energy.to_string()].concat(),
         [x + 8.0, y + label_y],
         0x404040,
         false,
     );
     let progress = data.get(2).copied().unwrap_or(0);
+    let label = if block == "oritech:basic_generator_block" {
+        "Burn: "
+    } else {
+        "Progress: "
+    };
     game.native_text(
         batch,
-        &format!(
-            "{}: {progress}",
-            if block == "oritech:basic_generator_block" {
-                "Burn"
-            } else {
-                "Progress"
-            }
-        ),
+        &[label, &progress.to_string()].concat(),
         [x + 8.0, y + label_y + 12.0],
         0x404040,
         false,

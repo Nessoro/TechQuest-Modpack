@@ -34,7 +34,22 @@
     "reviewed_core_corrections": 2,
     "actual_engine_cargo_check": true,
     "route_tests_with_real_horizon_core": 3,
-    "synthetic_existing_storage_checks": 8
+    "synthetic_existing_storage_checks": 8,
+    "linked_industrial_engine_test_suite": {
+      "passed": 1110,
+      "failed": 0,
+      "ignored": 133,
+      "bundles": [
+        "Oritech",
+        "Pretty Pipes"
+      ],
+      "core_corrections": 2,
+      "game_resources_supplied": false,
+      "route_cases": 3,
+      "standard_fluid_cases": 12,
+      "hook_source_invariant": true,
+      "test_binary_sha256": "35a318dd7aace259d7f2d674312775ac6b8e23bb807f946f53af823e6faec19a"
+    }
   },
   "recovery": {
     "tracked_base": "f33b426ff271052325e9d3afac25df0f444d8ad5",

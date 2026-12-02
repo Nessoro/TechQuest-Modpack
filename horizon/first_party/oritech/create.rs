@@ -10,16 +10,15 @@ fn create(block: &str, entity: &mut Option<(String, horizon_world::nbt::Compound
         ));
         return;
     }
-    if matches!(
-        block,
-        "oritech:basic_generator_block"
-            | "oritech:powered_furnace_block"
-            | "oritech:pulverizer_block"
-            | "oritech:foundry_block"
-            | "oritech:assembler_block"
-            | "oritech:machine_core_1"
-    ) && entity.is_none()
-    {
+    let machines = [
+        "oritech:basic_generator_block",
+        "oritech:powered_furnace_block",
+        "oritech:pulverizer_block",
+        "oritech:foundry_block",
+        "oritech:assembler_block",
+        "oritech:machine_core_1",
+    ];
+    if entity.is_none() && machines.contains(&block) {
         *entity = Some((
             block.into(),
             [

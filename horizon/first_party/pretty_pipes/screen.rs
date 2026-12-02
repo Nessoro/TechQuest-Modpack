@@ -1,6 +1,6 @@
 fn module_screen(block: &str, screen: &mut Option<crate::mod_api::NativeScreen>) {
     if block == "prettypipes:pipe" && screen.is_none() {
-        let mut slots = vec![None; 67];
+        let mut slots = Vec::from([None; 67]);
         for (i, slot) in slots.iter_mut().take(3).enumerate() {
             *slot = Some([62.0 + i as f32 * 18.0, 49.0]);
         }
