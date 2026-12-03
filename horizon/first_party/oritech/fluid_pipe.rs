@@ -2,6 +2,7 @@
 // Horizon capability integration: MIT, LICENSE-HORIZON.
 use horizon_client_lib::{Result, first_person::Hand};
 use horizon_core::geometry::Direction;
+use horizon_world::chunk::BlockState;
 use std::ops::ControlFlow;
 
 use super::{
@@ -26,7 +27,11 @@ const FACE_KEYS: [&str; 6] = [
 ];
 
 pub(super) fn pipe(id: &str) -> bool {
-    matches!(id, PIPE | CONNECTION)
+    id == PIPE || extractor(id)
+}
+
+pub(super) fn extractor(id: &str) -> bool {
+    id == CONNECTION
 }
 
 fn mode(game: &Game<'_>, pos: Pos, face: Direction) -> Option<FaceMode> {
@@ -65,21 +70,34 @@ fn drainable_fluid(game: &Game<'_>, pos: Pos, face: Direction) -> Option<(String
     Some((first.fluid?, first.amount))
 }
 
+fn with_mode(mut state: BlockState, face: Direction, mode: FaceMode) -> BlockState {
+    state
+        .properties
+        .insert(FACE_KEYS[face as usize].into(), mode.property().into());
+    // The block ID determines whether Horizon gives it an entity and ticker.
+    // Keep the other faces when switching between the two block definitions.
+    let active = FACE_KEYS.into_iter().any(|key| {
+        state
+            .properties
+            .get(key)
+            .is_some_and(|mode| mode == FaceMode::Extract.property())
+    });
+    state.name = if active { CONNECTION } else { PIPE }.into();
+    state
+}
+
 fn write_mode(game: &mut Game<'_>, pos: Pos, face: Direction, mode: FaceMode) -> bool {
     if !pipe(&game.native_block(pos)) {
         return false;
     }
     let registry = game.pack.assets.registry;
-    let Some(mut state) = registry
+    let Some(state) = registry
         .state(game.world.block(pos[0], pos[1], pos[2]))
         .cloned()
     else {
         return false;
     };
-    state
-        .properties
-        .insert(FACE_KEYS[face as usize].into(), mode.property().into());
-    let Ok(next) = registry.resolve(&state) else {
+    let Ok(next) = registry.resolve(&with_mode(state, face, mode)) else {
         return false;
     };
     let dimension = game.dim.id().to_owned();
@@ -166,7 +184,7 @@ pub(super) fn interact(game: &mut Game<'_>, hit: Option<&Hit>) -> ControlFlow<Re
 pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
     if (game.serving.is_none() && game.options.dedicated.is_none())
         || game.world.game_time.rem_euclid(PERIOD_TICKS) != 0
-        || !pipe(&game.native_block(origin))
+        || !extractor(&game.native_block(origin))
     {
         return;
     }
@@ -241,4 +259,74 @@ pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
             .map_or(0, |(_, moved)| moved)
         },
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use horizon_world::{DATA_VERSION, chunk::BlockSection, nbt::Tag, registry::BlockRegistry};
+
+    fn new_pipe() -> BlockState {
+        BlockState {
+            name: PIPE.into(),
+            properties: FACE_KEYS
+                .into_iter()
+                .map(|key| (key.into(), FaceMode::Connected.property().into()))
+                .collect::<std::collections::BTreeMap<_, _>>()
+                .into(),
+        }
+    }
+
+    #[test]
+    fn pipe_loses_its_ticker_only_after_the_last_extraction_face_is_disabled() {
+        use FaceMode::{Closed, Connected, Extract};
+        let relay = with_mode(new_pipe(), Direction::North, Closed);
+        assert!(!extractor(&relay.name));
+        let active = with_mode(relay.clone(), Direction::West, Extract);
+        assert!(extractor(&active.name));
+        let active = with_mode(active, Direction::Up, Extract);
+        let active = with_mode(active, Direction::West, Connected);
+        assert!(extractor(&active.name));
+        assert_eq!(with_mode(active, Direction::Up, Connected), relay);
+    }
+
+    #[test]
+    fn horizon_section_palette_restores_extraction_and_closed_faces() {
+        let relay = new_pipe();
+        let active = with_mode(relay.clone(), Direction::West, FaceMode::Extract);
+        let active = with_mode(active, Direction::North, FaceMode::Closed);
+        let endpoint_default = BlockState {
+            name: CONNECTION.into(),
+            ..relay.clone()
+        };
+        let registry = BlockRegistry::from_nbt(&Tag::Compound(
+            [
+                ("DataVersion".into(), Tag::Int(DATA_VERSION)),
+                (
+                    "states".into(),
+                    Tag::List(vec![
+                        relay.to_nbt(),
+                        endpoint_default.to_nbt(),
+                        active.to_nbt(),
+                    ]),
+                ),
+                (
+                    "defaults".into(),
+                    Tag::Compound(
+                        [(PIPE.into(), Tag::Int(0)), (CONNECTION.into(), Tag::Int(1))].into(),
+                    ),
+                ),
+            ]
+            .into(),
+        ))
+        .unwrap();
+        let relay_id = registry.resolve(&relay).unwrap();
+        let active_id = registry.resolve(&active).unwrap();
+        let mut section = BlockSection::uniform(relay_id, &registry).unwrap();
+        section.set(15, active_id).unwrap();
+        let restored = BlockSection::from_nbt(&section.to_nbt().unwrap(), &registry).unwrap();
+        assert_eq!(registry.state(restored.get(14).unwrap()), Some(&relay));
+        assert_eq!(registry.state(restored.get(15).unwrap()), Some(&active));
+        assert!(extractor(&active.name));
+    }
 }

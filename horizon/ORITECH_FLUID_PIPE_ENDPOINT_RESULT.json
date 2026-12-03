@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "7b5c9618f3e64504b3609c1a5e98e9dae642a255",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "oritech_reference": {
+    "version": "1.2.13",
+    "source_commit": "4069b6dd14b05dfe0c80126618739b64054630ea",
+    "jar_sha512": "9a688409643075051d759da1b7dc732dd97f5f3ae584a12c5908689858af145373a69046d9c1881e6e0f41916c742e2850512296e05dbcd39fc0f214ecfc3cdf",
+    "classes": [
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/fluid/FluidPipeBlock.java",
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/fluid/FluidPipeConnectionBlock.java"
+    ]
+  },
+  "content": {
+    "version": "0.15.0",
+    "native_version": "0.13.0",
+    "sdk_validated": true,
+    "hmod_sha256": "2c70858adfd897f724c1c4f03a94f04e30efa2a493dbfa43eb70a4f89bccdafb",
+    "changed_entries_since_0_14_0": ["horizon-mod.toml"],
+    "pipe_loot_result_for_both_blocks": { "item": "oritech:fluid_pipe", "count": 1 }
+  },
+  "scope": {
+    "extractor_block": "oritech:fluid_pipe_connection",
+    "transit_and_receiver_only_block": "oritech:fluid_pipe",
+    "native_state_transition_requires_an_extraction_face": true,
+    "custom_small_tank_provider": false,
+    "previous_profile_migration": false,
+    "graphical_controls_tested": false,
+    "dedicated_world_tested": false,
+    "world_reopen_tested": false
+  },
+  "validation": {
+    "rust": "1.99.1",
+    "injections": 39,
+    "support_modules": 11,
+    "linked_native_suite": {
+      "passed": 1116,
+      "failed": 0,
+      "ignored": 133,
+      "sha256": "ad792ea99c72e7ac7e6bcb5e72619151de54b75618ad153ca04df6e3571c8d47"
+    },
+    "new_native_cases": ["extractor_type_transition", "section_nbt_palette_round_trip"],
+    "horizon_python_tests": 159,
+    "repository_python_tests": 181
+  }
+}

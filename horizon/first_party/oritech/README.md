@@ -951,3 +951,20 @@ still accepts those pairs. Small Tank integration requires the recovered
 custom provider.
 
 [Test record](../../ORITECH_FLUID_PIPE_FACE_RESULT.json)
+
+### Fluid Pipe extraction tickers
+
+Content `0.15.0` pairs with native `0.13.0`. Switching on the first
+extraction face creates an `oritech:fluid_pipe_connection` with a block
+entity. Switching off the final extraction face returns it to
+`oritech:fluid_pipe`. Transit pipes carry fluid through the route without
+their own block entity or ticker. Both block definitions share the six saved
+face properties. Pick Block on an extractor returns the ordinary pipe item.
+
+A target-only connection stays a transit pipe in this trial. The native
+tests cover the state transition and a round trip through the engine's
+section NBT palette. A dedicated world save and restart still needs 26.3
+game resources. Earlier profiles continue to use their original version
+pairs.
+
+[Test record](../../ORITECH_FLUID_PIPE_ENDPOINT_RESULT.json)

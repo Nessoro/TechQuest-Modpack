@@ -3,7 +3,7 @@ fn tick(
     pos: [i32; 3],
     entity: &mut horizon_client_lib::containers::ModBlockEntity,
 ) {
-    if crate::game::techquest_oritech_fluid_pipe::pipe(&entity.id) {
+    if crate::game::techquest_oritech_fluid_pipe::extractor(&entity.id) {
         crate::game::techquest_oritech_fluid_pipe::tick(game, pos);
         return;
     }

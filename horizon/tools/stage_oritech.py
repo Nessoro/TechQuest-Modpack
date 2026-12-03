@@ -41,7 +41,7 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
     foundry = foundry or assembler
     pulverizer = pulverizer or foundry
     progression = progression or pulverizer
-    version = "0.14.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
+    version = "0.15.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
     blocks = (*BLOCKS, "pulverizer_block") if pulverizer else BLOCKS
     if foundry: blocks = (*blocks, "foundry_block")
     if assembler: blocks = (*blocks, "assembler_block")
@@ -114,6 +114,7 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
                   "machine_menu_and_wrench_neighbor_dispatch": machine_use,
                   "inventory_component_stack_limits": stack_limits,
                   "basic_fluid_pipes_for_standard_horizon_tanks": fluid_pipes,
+                  "fluid_pipe_extractor_ticker_only": fluid_pipes,
                   "java_code_included": False, "original_recipes_ported": bool(progression), "all_original_recipes_ported": False,
                   "progression_subset": progression_report, "full_mod_ported": False, "gameplay_tested": False}
         (root / "techquest-oritech-trial.json").write_text(json.dumps(report, indent=2) + "\n")
