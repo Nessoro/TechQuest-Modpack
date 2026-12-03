@@ -50,7 +50,9 @@
     "fresh_server_getChunkBlocking": 42236,
     "fresh_server_managedBlock": 42232,
     "fresh_workers_generation_task": 17564,
-    "pregen_workers_generation_task": 248
+    "pregen_workers_generation_task": 248,
+    "fresh_repeat_server_getChunkBlocking": 55384,
+    "fresh_repeat_workers_generation_task": 29104
   },
   "noisium": {
     "project": "KuNKN7d2",
@@ -58,6 +60,45 @@
     "version": "2.3.0+mc1.21-1.21.1",
     "sha512": "b50c37d2f69d51742d4407d272cea525b428784d2a39338d34b692937320495cd77d47b2d2321b3976713447028f50823e9ba44ca618900eba4ced907985ec84",
     "isolated_trial_only": true
+  },
+  "scheduling_trial": {
+    "default_case": "stream_fresh_repeat",
+    "single_setting_case": "stream_lithium_queue",
+    "setting": "mixin.bugfix.paper_chunk_patches=false",
+    "sorted_array_set_conflict_present_in_default": true,
+    "sorted_array_set_conflict_present_in_trial": false
+  },
+  "client_runtime": {
+    "mode": "actual_graphical_client_with_integrated_local_server_and_synthetic_input",
+    "started": true,
+    "local_world_joined": true,
+    "saved_and_stopped": true,
+    "first_attempt_cgroup_oom_kill": true,
+    "successful_launch_xmx_gib": 4,
+    "walk_horizontal_blocks": 31.08370585077455,
+    "ground_horizontal_blocks": 0.0,
+    "air_horizontal_blocks": 0.0,
+    "air_vertical_blocks": -58.64442719960991,
+    "npc_horizontal_blocks": 12.185106637823177,
+    "npc_vertical_blocks": -63.72821899351578,
+    "npc_mounted_end": false,
+    "verified_transport_movement": false,
+    "authenticated_network_multiplayer": false,
+    "typed_movement_result_sha256": "3b6dc202fcde358de2a14ac334cbca814a9bc796a281355d6b02f1ed56428963"
+  },
+  "baseline_checks": {
+    "pack_build_run": 46864993153,
+    "windows_self_test_job": 143406047839,
+    "clamav_job": 143406700855,
+    "clamav_files": 116,
+    "clamav_infected": 0,
+    "clamav_exit_code": 0,
+    "client_menu_smoke_run": 46864993291,
+    "availability_audit_run": 46864993253,
+    "availability_audit_error": "Naturalist read timed out",
+    "naturalist_modrinth_recheck_http_status": 200,
+    "naturalist_locked_version_id_observed": "9Yn8ig4c",
+    "local_repository_tests": 269
   },
   "cases": [
     {
@@ -299,6 +340,66 @@
         "jfr": "0a1a6bdafc3ba07b53e1eb00213bd75beb1ad54f18f566007fdcceea36624d2b"
       },
       "new_chunks_per_second": 0.0
+    },
+    {
+      "name": "stream_fresh_repeat",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 44.064182187,
+      "average_tps": 6.808250717711204,
+      "cpu_equivalent_cores": 1.723395198343296,
+      "peak_java_heap_bytes": 4189545968,
+      "gc_collection_millis": 4863,
+      "disk_io_bytes": {
+        "read_bytes": 9252864,
+        "write_bytes": 18640896
+      },
+      "loaded_chunks": 232,
+      "new_chunk_load_events": 232,
+      "loaded_chunks_per_second": 5.265047221696665,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 4.436475,
+      "p95_mspt": 873.936691,
+      "p99_mspt": 1863.252634,
+      "scope": "fresh_copy_with_unchanged_scheduling",
+      "capture_sha256": {
+        "sparkprofile": "f78ba121f5148271ce1b940b0079eb60e965a75f7df7f561e3c0e1ddd234b97c",
+        "jfr": "894fef2de39f93ca787414df3e925e3e9df4207ca7f92eaa84319bd6722d2ba7"
+      },
+      "new_chunks_per_second": 5.265
+    },
+    {
+      "name": "stream_lithium_queue",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 43.552778188,
+      "average_tps": 6.888194335273389,
+      "cpu_equivalent_cores": 1.7463868704696466,
+      "peak_java_heap_bytes": 3684393456,
+      "gc_collection_millis": 4528,
+      "disk_io_bytes": {
+        "read_bytes": 9228288,
+        "write_bytes": 19165184
+      },
+      "loaded_chunks": 211,
+      "new_chunk_load_events": 211,
+      "loaded_chunks_per_second": 4.844696682475617,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 5.02352,
+      "p95_mspt": 864.869346,
+      "p99_mspt": 1731.429969,
+      "scope": "fresh_copy_with_modernfix_paper_chunk_patches_disabled",
+      "capture_sha256": {
+        "sparkprofile": "249eee6edc031100b38837e982ffb59eabd4f1016d10f097061abea4a8d6a7f7",
+        "jfr": "3b4d002ebe544620dd2075cb7d86d5a496d674c98f50478b0c2471e4e6423f6a"
+      },
+      "new_chunks_per_second": 4.845
     },
     {
       "name": "stream_noisium",
