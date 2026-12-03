@@ -4,7 +4,7 @@ use horizon_core::geometry::Direction;
 
 use super::{
     Game,
-    techquest_oritech_fluid_route::{Leg, Pos, adjacent, route},
+    techquest_oritech_fluid_route::{Leg, Pos, adjacent, cauldron_offer, distribute, route},
 };
 
 pub(super) const PIPE: &str = "oritech:fluid_pipe";
@@ -30,12 +30,33 @@ fn extracting(game: &Game<'_>, pos: Pos, face: Direction) -> bool {
         == Some("true")
 }
 
-fn standard_provider(game: &Game<'_>, pos: Pos, face: Direction) -> bool {
+fn standard_block(game: &Game<'_>, pos: Pos) -> Option<String> {
     // The pinned atomic engine move refuses custom source providers. Using
     // it for just one half of a custom transfer would drop component data.
+    let block = game.native_block(pos);
     let mut custom = false;
-    game.native_custom_block_fluids(&game.native_block(pos), &mut custom);
-    !custom && game.native_fluid_tanks(game.dim.id(), pos, face).is_some()
+    game.native_custom_block_fluids(&block, &mut custom);
+    (!custom).then_some(block)
+}
+
+fn standard_provider(game: &Game<'_>, pos: Pos, face: Direction) -> bool {
+    standard_block(game, pos).is_some()
+        && game.native_fluid_tanks(game.dim.id(), pos, face).is_some()
+}
+
+fn cauldron(block: &str) -> bool {
+    matches!(
+        block,
+        "minecraft:cauldron" | "minecraft:water_cauldron" | "minecraft:lava_cauldron"
+    )
+}
+
+fn drainable_fluid(game: &Game<'_>, pos: Pos, face: Direction) -> Option<(String, i32)> {
+    let first = game
+        .native_fluid_tanks(game.dim.id(), pos, face)?
+        .into_iter()
+        .find(|tank| tank.can_drain && tank.amount > 0)?;
+    Some((first.fluid?, first.amount))
 }
 
 pub(super) fn toggle(game: &mut Game<'_>, pos: Pos, face: Direction) -> bool {
@@ -70,39 +91,72 @@ pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
     {
         return;
     }
-    let dimension = game.dim.id().to_owned();
-    for face in Direction::ALL {
-        let Some(source) = adjacent(origin, face) else {
-            continue;
-        };
-        if !extracting(game, origin, face) || !standard_provider(game, source, face.opposite()) {
-            continue;
-        }
-        let Some(destinations) = route(origin, source, |node, side, next| {
-            if pipe(&game.native_block(next)) {
-                Leg::Pipe
-            } else if !extracting(game, node, side)
-                && standard_provider(game, next, side.opposite())
-            {
-                Leg::Receiver
-            } else {
-                Leg::Closed
+    let Some((source, source_face, fluid, source_cauldron)) =
+        Direction::ALL.into_iter().find_map(|face| {
+            if !extracting(game, origin, face) {
+                return None;
             }
-        }) else {
-            continue;
-        };
-        for target in destinations {
-            let moved = game.native_move_fluids(
+            let source = adjacent(origin, face)?;
+            let block = standard_block(game, source)?;
+            let side = face.opposite();
+            let (fluid, _) = drainable_fluid(game, source, side)?;
+            Some((source, side, fluid, cauldron(&block)))
+        })
+    else {
+        return;
+    };
+
+    let Some(destinations) = route(origin, source, |node, side, next| {
+        if pipe(&game.native_block(next)) {
+            Leg::Pipe
+        } else if !extracting(game, node, side) && standard_provider(game, next, side.opposite()) {
+            Leg::Receiver
+        } else {
+            Leg::Closed
+        }
+    }) else {
+        return;
+    };
+
+    let dimension = game.dim.id().to_owned();
+    distribute(
+        destinations,
+        if source_cauldron { 1000 } else { RATE_MB },
+        |target, budget| {
+            let Some((current, amount)) = drainable_fluid(game, source, source_face) else {
+                return 0;
+            };
+            // A multi-tank provider can expose another fluid once the selected
+            // one is exhausted. The reference keeps one fluid for this pulse.
+            if current != fluid {
+                return 0;
+            }
+
+            let target_face = Direction::ALL[target.face];
+            let limit = if source_cauldron && cauldron(&game.native_block(target.pos)) {
+                let Some(tanks) = game.native_fluid_tanks(&dimension, target.pos, target_face)
+                else {
+                    return 0;
+                };
+                let Some(tank) = tanks.first() else {
+                    return 0;
+                };
+                cauldron_offer(&fluid, amount, tank.amount, budget)
+            } else {
+                budget
+            };
+            if limit == 0 {
+                return 0;
+            }
+            game.native_move_fluids(
                 &dimension,
                 source,
-                face.opposite(),
+                source_face,
                 target.pos,
-                Direction::ALL[target.face],
-                RATE_MB,
-            );
-            if moved.is_some_and(|(_, amount)| amount > 0) {
-                break;
-            }
-        }
-    }
+                target_face,
+                limit,
+            )
+            .map_or(0, |(_, moved)| moved)
+        },
+    );
 }

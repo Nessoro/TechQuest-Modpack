@@ -61,6 +61,46 @@ pub(super) fn route(
     Some(destinations)
 }
 
+/// Spend one extractor's budget over the network, even when a destination
+/// refuses all of the fluid or accepts only part of the current offer.
+pub(super) fn distribute(
+    destinations: BTreeSet<Endpoint>,
+    mut remaining: i32,
+    mut transfer: impl FnMut(Endpoint, i32) -> i32,
+) {
+    for endpoint in destinations {
+        if remaining <= 0 {
+            break;
+        }
+        remaining -= transfer(endpoint, remaining).clamp(0, remaining);
+    }
+}
+
+/// Horizon represents water levels as 333, 666 and 1000 mB. Find a shared
+/// step before draining one cauldron into another, since a 1 mB remainder
+/// cannot be put back into the source by the stock move.
+pub(super) fn cauldron_offer(fluid: &str, from: i32, to: i32, budget: i32) -> i32 {
+    if fluid == "minecraft:lava" {
+        return if from == 1000 && to == 0 && budget >= 1000 {
+            1000
+        } else {
+            0
+        };
+    }
+    const LEVELS: [i32; 4] = [0, 333, 666, 1000];
+    if fluid != "minecraft:water" || !LEVELS.contains(&from) || !LEVELS.contains(&to) {
+        return 0;
+    }
+    LEVELS
+        .into_iter()
+        .filter_map(|left| {
+            let moved = from - left;
+            (moved > 0 && moved <= budget && LEVELS.contains(&(to + moved))).then_some(moved)
+        })
+        .max()
+        .unwrap_or(0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,5 +144,35 @@ mod tests {
             _ => Leg::Closed,
         });
         assert!(targets.is_none());
+    }
+
+    #[test]
+    fn one_budget_crosses_a_refusal_and_a_partial_fill() {
+        let destinations = (0..4)
+            .map(|x| Endpoint {
+                pos: [x, 0, 0],
+                face: 0,
+            })
+            .collect();
+        let mut attempts = Vec::new();
+        distribute(destinations, 500, |endpoint, limit| {
+            let received = [0, 250, 600, 0][endpoint.pos[0] as usize].min(limit);
+            attempts.push((endpoint.pos[0], limit, received));
+            received
+        });
+        assert_eq!(attempts, [(0, 500, 0), (1, 500, 250), (2, 250, 250)]);
+    }
+
+    #[test]
+    fn cauldron_moves_only_a_quantity_both_levels_can_hold() {
+        assert_eq!(cauldron_offer("minecraft:water", 1000, 0, 500), 0);
+        assert_eq!(cauldron_offer("minecraft:water", 1000, 0, 667), 0);
+        assert_eq!(cauldron_offer("minecraft:water", 1000, 0, 1000), 1000);
+        assert_eq!(cauldron_offer("minecraft:water", 1000, 666, 500), 334);
+        assert_eq!(cauldron_offer("minecraft:water", 666, 333, 500), 333);
+        assert_eq!(cauldron_offer("minecraft:water", 666, 666, 1000), 0);
+        assert_eq!(cauldron_offer("minecraft:lava", 1000, 0, 500), 0);
+        assert_eq!(cauldron_offer("minecraft:lava", 1000, 0, 1000), 1000);
+        assert_eq!(cauldron_offer("minecraft:lava", 1000, 333, 1000), 0);
     }
 }

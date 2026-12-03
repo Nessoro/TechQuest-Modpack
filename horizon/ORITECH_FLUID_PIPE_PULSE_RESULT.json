@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "f241129c48374738ccd354259f2c0eeffe09758f",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "oritech_reference": {
+    "version": "1.2.13",
+    "commit": "4069b6dd14b05dfe0c80126618739b64054630ea",
+    "class": "common/src/main/java/rearth/oritech/block/entity/pipes/FluidPipeInterfaceEntity.java"
+  },
+  "content": {
+    "version": "0.13.0",
+    "native_version": "0.11.0",
+    "sdk_validated": true,
+    "hmod_sha256": "46ced0cad48bd800c5d3e6ab71d9f0d7b2cd12c3bc8afef627a2b24b1ac31c85"
+  },
+  "scope": {
+    "ordinary_limit_mB": 500,
+    "source_cauldron_limit_mB": 1000,
+    "period_ticks": 3,
+    "source_count_per_pulse": 1,
+    "retains_one_fluid_per_pulse": true,
+    "receiver_order": "deterministic position and face",
+    "custom_storage_included": false,
+    "licensed_runtime_run": false,
+    "world_reopen_tested": false
+  },
+  "validation": {
+    "injections": 39,
+    "support_modules": 11,
+    "linked_native_suite": {
+      "passed": 1112,
+      "failed": 0,
+      "ignored": 133,
+      "sha256": "53ceb990d6a58e8a67d451b1369f9a2b02b971681e387fcec3bbd915bc83a7af"
+    },
+    "native_route_cases": 5,
+    "horizon_python_tests": 159,
+    "repository_python_tests": 181
+  }
+}

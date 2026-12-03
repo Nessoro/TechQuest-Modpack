@@ -109,17 +109,22 @@ class IsolatedInstallTests(unittest.TestCase):
             installer.check_native_pairs(mods, native, core)
 
     def test_fluid_pipes_require_their_native_bundle_and_both_core_corrections(self):
-        mods = {"oritech": {"version": "0.12.0"}, "prettypipes": {"version": "0.10.0"}}
-        native = [{"id": "techquest_oritech", "version": "0.10.0"},
-                  {"id": "techquest_pretty_pipes", "version": "0.10.0"}]
         core = [json.loads(installer.CORE_PATCH.read_text()),
                 json.loads(installer.WORLD_CORE_PATCH.read_text())]
-        installer.check_native_pairs(mods, native, core)
-        with self.assertRaisesRegex(ValueError, "world-pack feature correction"):
-            installer.check_native_pairs(mods, native, core[:1])
-        native[0]["version"] = "0.9.0"
-        with self.assertRaisesRegex(ValueError, "Oritech content/native"):
-            installer.check_native_pairs(mods, native, core)
+        for content, expected_native, mismatched_native in (
+            ("0.12.0", "0.10.0", "0.11.0"),
+            ("0.13.0", "0.11.0", "0.10.0"),
+        ):
+            with self.subTest(content=content):
+                mods = {"oritech": {"version": content}, "prettypipes": {"version": "0.10.0"}}
+                native = [{"id": "techquest_oritech", "version": expected_native},
+                          {"id": "techquest_pretty_pipes", "version": "0.10.0"}]
+                installer.check_native_pairs(mods, native, core)
+                with self.assertRaisesRegex(ValueError, "world-pack feature correction"):
+                    installer.check_native_pairs(mods, native, core[:1])
+                native[0]["version"] = mismatched_native
+                with self.assertRaisesRegex(ValueError, "Oritech content/native"):
+                    installer.check_native_pairs(mods, native, core)
 
     def test_machine_dispatch_rejects_the_prior_wrench_engine(self):
         mods = {"oritech": {"version": "0.9.0"}, "prettypipes": {"version": "0.10.0"}}

@@ -914,3 +914,22 @@ custom fluid providers, so the trial excludes them. The 11b integration
 requires recovering the component-preserving provider and testing both ends,
 the original tank crafting recipe and a physical world reopen.
 [Source fluid behavior](../../ORITECH_FLUID_PIPE_REFERENCE_RESULT.json) · [Small Tank 11b](../../ORITECH_SMALL_TANK_RESULT.json)
+
+### One source per pulse
+
+Content `0.13.0` pairs with native `0.11.0`. One interface selects one
+drainable side and one fluid every three ticks. A target that rejects the
+fluid leaves the budget intact. After a partial fill, the remaining budget
+can reach later receivers. The first drainable source and destination order
+are deterministic. The original source shuffles destinations.
+
+The regular budget is 500 mB. A vanilla cauldron supplies up to 1000 mB.
+Between cauldrons, some forms of a third of a bucket differ by 1 mB. The
+route requests only a quantity both levels can represent exactly. The
+existing atomic standard-storage move handles the commit. If a
+multi-tank provider switches its first drainable fluid, the interface pauses
+that source until the next pulse. The `0.12.0` pairing remains available in
+the installer for its earlier sealed build. Custom Small Tank integration
+and fresh gameplay still require the recovery inputs.
+
+[Original 1.2.13 source](https://github.com/Rearth/Oritech/blob/4069b6dd14b05dfe0c80126618739b64054630ea/common/src/main/java/rearth/oritech/block/entity/pipes/FluidPipeInterfaceEntity.java) · [Test record](../../ORITECH_FLUID_PIPE_PULSE_RESULT.json)
