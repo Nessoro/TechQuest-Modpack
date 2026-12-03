@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "16295ba8f1c524d387065ca52452124ba8556c96",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "oritech_reference": {
+    "version": "1.2.13",
+    "source_commit": "4069b6dd14b05dfe0c80126618739b64054630ea",
+    "jar_sha512": "9a688409643075051d759da1b7dc732dd97f5f3ae584a12c5908689858af145373a69046d9c1881e6e0f41916c742e2850512296e05dbcd39fc0f214ecfc3cdf",
+    "classes": {
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/AbstractPipeBlock.java": "6d674d9c85448be3a6d2c399f267091549698c82b9f166a7113bc94f41acc7ee",
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/GenericPipeBlock.java": "ed3a14fa0664245fe33291faae2a72a83b049c321805d85212ee4581ef6d28eb"
+    },
+    "earlier_native_energy_cable_evidence": "ORITECH_WATERLOGGING_RESULT.json"
+  },
+  "content": {
+    "version": "0.18.0",
+    "native_version": "0.15.0",
+    "sdk_validated": true,
+    "hmod_sha256": "499dda30f3ecb8a2dff11c84379697d509256fb3754140e11adee9132a856480",
+    "binding_template": "minecraft:heavy_core",
+    "inherited_property": "waterlogged",
+    "changed_entries_since_0_17_0": [
+      "horizon-mod.toml",
+      "data/oritech/horizon/block/fluid_pipe.json",
+      "data/oritech/horizon/block/fluid_pipe_connection.json"
+    ]
+  },
+  "validation": {
+    "rust": "1.99.1",
+    "injections": 39,
+    "support_modules": 12,
+    "linked_native_suite": {
+      "passed": 1121,
+      "failed": 0,
+      "ignored": 133,
+      "sha256": "bd4498dd296f009f999c5e85ac558d952f4d47ccd9f80515e408fcb65d4b15df"
+    },
+    "new_native_case": "wet_and_dry_pipe_kind_transition_and_state_nbt",
+    "native_content_overlay_with_synthetic_base": {
+      "blocks": ["oritech:fluid_pipe", "oritech:fluid_pipe_connection"],
+      "source_water_states_per_block": 4096,
+      "dry_states_per_block": 4096,
+      "native_classes_inherited_per_block": ["HeavyCoreBlock", "SimpleWaterloggedBlock"]
+    },
+    "horizon_python_tests": 160,
+    "repository_python_tests": 181
+  },
+  "scope": {
+    "production_native_code_changed": false,
+    "previous_profile_migration": false,
+    "graphical_fluid_pipe_bucket_tested": false,
+    "dedicated_fluid_pipe_world_tested": false,
+    "world_reopen_tested": false
+  }
+}

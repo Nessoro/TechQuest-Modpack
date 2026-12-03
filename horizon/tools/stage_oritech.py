@@ -42,7 +42,7 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
     foundry = foundry or assembler
     pulverizer = pulverizer or foundry
     progression = progression or pulverizer
-    version = "0.17.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
+    version = "0.18.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
     blocks = (*BLOCKS, "pulverizer_block") if pulverizer else BLOCKS
     if foundry: blocks = (*blocks, "foundry_block")
     if assembler: blocks = (*blocks, "assembler_block")
@@ -224,13 +224,20 @@ def add_fluid_pipe_layout(data):
             })
     blocks = ("fluid_pipe", "fluid_pipe_connection")
     for block in blocks:
-        data(f"data/oritech/horizon/block/{block}.json", {
-            "template": "minecraft:iron_block", "item": block == "fluid_pipe",
-            "properties": {"hardness": 1.0, "explosion_resistance": 2.0, "occludes": False},
+        # Use the same inherited waterlogging binding as the energy cables.
+        # Neither the local geometry keys nor the model selectors depend on it.
+        item = block == "fluid_pipe"
+        definition = {
+            "template": "minecraft:heavy_core", "item": item,
+            "properties": {"hardness": 1.0, "explosion_resistance": 2.0,
+                           "occludes": False, "sounds": "minecraft:iron_block"},
             "state_properties": {key: {"type": "enum", "values": list(modes)} for key in properties},
             "default_state": dict.fromkeys(properties, "idle"),
             "shapes": shapes, "collision_shapes": shapes,
-        })
+        }
+        if item:
+            definition["components"] = {"minecraft:rarity": "common"}
+        data(f"data/oritech/horizon/block/{block}.json", definition)
         data(f"assets/oritech/blockstates/{block}.json", {"multipart": parts})
     data("assets/oritech/models/item/fluid_pipe.json", {"parent": root + "core"})
     data("assets/oritech/items/fluid_pipe.json", {"model": {"type": "minecraft:model", "model": "oritech:item/fluid_pipe"}})

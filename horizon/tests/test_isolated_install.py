@@ -119,6 +119,7 @@ class IsolatedInstallTests(unittest.TestCase):
             ("0.15.0", "0.13.0", "0.12.0"),
             ("0.16.0", "0.14.0", "0.13.0"),
             ("0.17.0", "0.15.0", "0.14.0"),
+            ("0.18.0", "0.15.0", "0.14.0"),
         ):
             with self.subTest(content=content):
                 mods = {"oritech": {"version": content}, "prettypipes": {"version": "0.10.0"}}
@@ -137,6 +138,11 @@ class IsolatedInstallTests(unittest.TestCase):
         for block in ("fluid_pipe", "fluid_pipe_connection"):
             with self.subTest(block=block):
                 definition = layout[f"data/oritech/horizon/block/{block}.json"]
+                self.assertEqual(definition["template"], "minecraft:heavy_core")
+                self.assertNotIn("waterlogged", definition["state_properties"])
+                self.assertEqual(definition["properties"]["sounds"], "minecraft:iron_block")
+                if definition["item"]:
+                    self.assertEqual(definition["components"]["minecraft:rarity"], "common")
                 outline = definition["shapes"]
                 self.assertEqual(outline, definition["collision_shapes"])
                 self.assertEqual(len(outline["values"]), 4**6)

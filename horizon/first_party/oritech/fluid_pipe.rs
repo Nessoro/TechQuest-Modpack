@@ -381,7 +381,9 @@ pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use horizon_world::{DATA_VERSION, chunk::BlockSection, nbt::Tag, registry::BlockRegistry};
+    use horizon_world::{
+        DATA_VERSION, chunk::BlockSection, fluid::FluidState, nbt::Tag, registry::BlockRegistry,
+    };
 
     fn new_pipe() -> BlockState {
         BlockState {
@@ -445,6 +447,27 @@ mod tests {
         assert_eq!(registry.state(restored.get(14).unwrap()), Some(&relay));
         assert_eq!(registry.state(restored.get(15).unwrap()), Some(&active));
         assert!(extractor(&active.name));
+    }
+
+    #[test]
+    fn water_source_survives_switching_extraction_and_pipe_kind() {
+        for wet in [false, true] {
+            let mut pipe = new_pipe();
+            pipe.properties
+                .insert("waterlogged".into(), wet.to_string());
+            let active = with_mode(pipe.clone(), Direction::West, FaceMode::Extract);
+            assert_eq!(active.name, CONNECTION);
+            let restored = BlockState::from_nbt(&active.to_nbt()).unwrap();
+            let expected = if wet {
+                FluidState::WATER
+            } else {
+                FluidState::EMPTY
+            };
+            assert_eq!(FluidState::from_block(&restored).unwrap(), expected);
+            let ordinary = with_mode(restored, Direction::West, FaceMode::Idle);
+            assert_eq!(ordinary, pipe);
+            assert_eq!(FluidState::from_block(&ordinary).unwrap(), expected);
+        }
     }
 
     #[test]

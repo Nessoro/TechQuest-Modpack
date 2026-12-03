@@ -1006,3 +1006,18 @@ trial keeps its own version pair for the new idle state.
 The SDK and native asset binding were exercised with synthetic data.
 Placement, collision and persistence in a playable world still need
 prepared 26.3 resources. [Test record](../../ORITECH_FLUID_PIPE_LAYOUT_RESULT.json)
+
+### Fluid Pipe waterlogging
+
+Content `0.18.0` uses native `0.15.0`. Both Fluid Pipe blocks inherit
+`waterlogged` from the pinned Horizon Heavy Core template, as the energy
+cables already do. The engine's SimpleWaterloggedBlock binding owns water
+placement, bucket use and neighbor water ticks. The pipe's face modes select
+the same shape and model in water and in air. The ordinary pipe retains its
+common rarity and metal sound.
+
+The native state test verifies that changing the active extractor back to
+a transit pipe preserves its water source. The earlier energy-cable report
+covers the shared engine binding in actual gameplay. The new fluid pipe
+still needs a dedicated and graphical check in a prepared 26.3 world.
+[Fluid Pipe test record](../../ORITECH_FLUID_PIPE_WATERLOGGING_RESULT.json) · [Energy cable test record](../../ORITECH_WATERLOGGING_RESULT.json)
