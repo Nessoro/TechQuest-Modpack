@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "cfe7088bab7bd492c6b2cbce55297fe5800bcc3d",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "oritech_reference": {
+    "version": "1.2.13",
+    "source_commit": "4069b6dd14b05dfe0c80126618739b64054630ea",
+    "jar_sha512": "9a688409643075051d759da1b7dc732dd97f5f3ae584a12c5908689858af145373a69046d9c1881e6e0f41916c742e2850512296e05dbcd39fc0f214ecfc3cdf",
+    "classes": {
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/GenericPipeBlock.java": "ed3a14fa0664245fe33291faae2a72a83b049c321805d85212ee4581ef6d28eb",
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/ExtractablePipeConnectionBlock.java": "024cd60ac9f3d765fc4089ee6760ea8e4d0ee16d31d6ed49d94466d324568abe"
+    }
+  },
+  "content": {
+    "version": "0.16.0",
+    "native_version": "0.14.0",
+    "sdk_validated": true,
+    "hmod_sha256": "351df81b0708f932a469cca5f469d6e268929344a8e5233593075283949d9f4a",
+    "changed_entries_since_0_15_0": ["horizon-mod.toml"]
+  },
+  "scope": {
+    "direct_input_uses_connected_arm_selection": true,
+    "clickable_shape": "prototype cube with cube-face fallback",
+    "client_prediction": "known cauldrons and configured native standard tank faces",
+    "server_validates_provider": true,
+    "custom_small_tank_provider": false,
+    "game_client_started": false,
+    "dedicated_world_tested": false,
+    "remote_hand_packets_tested_live": false
+  },
+  "validation": {
+    "rust": "1.99.1",
+    "injections": 39,
+    "support_modules": 11,
+    "linked_native_suite": {
+      "passed": 1118,
+      "failed": 0,
+      "ignored": 133,
+      "sha256": "a7475bea7e4fca7715c2e197bc4a56e06eb47195c0c3557a437e45035bf9e732"
+    },
+    "new_native_cases": ["fluid_arm_and_cube_fallback", "extraction_hand_precedence"],
+    "energy_pipe_synthetic_rays_matching_previous_head": 9600,
+    "horizon_python_tests": 159,
+    "repository_python_tests": 181
+  }
+}

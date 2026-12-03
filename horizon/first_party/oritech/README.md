@@ -968,3 +968,23 @@ game resources. Earlier profiles continue to use their original version
 pairs.
 
 [Test record](../../ORITECH_FLUID_PIPE_ENDPOINT_RESULT.json)
+
+### Fluid Pipe arm selection and network input
+
+Content `0.16.0` pairs with native `0.14.0`. Empty-hand extraction and a
+direct wrench click use the ray through the pipe's connected arms. An
+empty part of the current cube outline still uses the clicked cube face.
+The physical and rendered shapes still use the prototype cube.
+
+The remote client recognizes cauldrons and native standard tank faces
+declared by the local mod set. It consumes that click before a second hand
+can act. The server validates the provider, toggles the face and handles
+the swing. An offhand wrench and a sneaking click with an item use the
+existing item paths. A fluid block with zero tanks on the contacted face
+is unavailable for that connection.
+
+The resulting code covers the ray and hand rules in native tests.
+Graphical targeting and the two-hand packet sequence still need a live
+client and server with prepared Minecraft 26.3 resources.
+
+[Test record](../../ORITECH_FLUID_PIPE_INPUT_RESULT.json)

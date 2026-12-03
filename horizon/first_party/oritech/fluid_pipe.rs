@@ -1,12 +1,12 @@
 // Selected Oritech fluid pipe behavior: Rearth, CC0-1.0; LICENSE-ORITECH.
 // Horizon capability integration: MIT, LICENSE-HORIZON.
-use horizon_client_lib::{Result, first_person::Hand};
-use horizon_core::geometry::Direction;
+use horizon_client_lib::{Result, first_person::Hand, items::ItemStack};
+use horizon_core::geometry::{Direction, Vec3};
 use horizon_world::chunk::BlockState;
 use std::ops::ControlFlow;
 
 use super::{
-    Game, Hit,
+    Game, Hit, techquest_oritech_cable_hit as selection,
     techquest_oritech_fluid_route::{
         FaceMode, Leg, Pos, adjacent, cauldron_offer, distribute, route,
     },
@@ -52,7 +52,29 @@ fn standard_block(game: &Game<'_>, pos: Pos) -> Option<String> {
 
 fn standard_provider(game: &Game<'_>, pos: Pos, face: Direction) -> bool {
     standard_block(game, pos).is_some()
-        && game.native_fluid_tanks(game.dim.id(), pos, face).is_some()
+        && game
+            .native_fluid_tanks(game.dim.id(), pos, face)
+            .is_some_and(|tanks| !tanks.is_empty())
+}
+
+fn client_provider(game: &Game<'_>, pos: Pos, face: Direction) -> bool {
+    let Some(block) = standard_block(game, pos) else {
+        return false;
+    };
+    if cauldron(&block) {
+        return true;
+    }
+    if block.starts_with("minecraft:") {
+        return false;
+    }
+    // The remote client does not own fluid tank inventories. The native
+    // declaration is enough to recognize a face without reading contents.
+    let mut fluids = None;
+    game.native_block_entity_fluids(&block, &mut fluids);
+    fluids.is_some_and(|fluids| {
+        let count = fluids.tanks.len().min(16);
+        fluids.faces[face as usize].iter().any(|&tank| tank < count)
+    })
 }
 
 fn cauldron(block: &str) -> bool {
@@ -134,35 +156,95 @@ pub(super) fn toggle_connection(game: &mut Game<'_>, pos: Pos, face: Direction) 
     changed
 }
 
+fn select_face(
+    game: &Game<'_>,
+    hit: &Hit,
+    provider: impl Fn(&Game<'_>, Pos, Direction) -> bool,
+) -> Option<Direction> {
+    let eye = game.eye_position()?;
+    let look = super::pick_view_vector(game.yaw, game.pitch);
+    let local = Vec3::new(
+        eye[0] - f64::from(hit.pos[0]),
+        eye[1] - f64::from(hit.pos[1]),
+        eye[2] - f64::from(hit.pos[2]),
+    );
+    let end = local.add_vector(Vec3::new(look[0] * 5.0, look[1] * 5.0, look[2] * 5.0));
+    let mut mask = 0;
+    for (bit, side) in selection::MASK_SIDES.into_iter().enumerate() {
+        if !matches!(
+            mode(game, hit.pos, side),
+            Some(FaceMode::Connected | FaceMode::Extract)
+        ) {
+            continue;
+        }
+        let Some(next) = adjacent(hit.pos, side) else {
+            continue;
+        };
+        let peer = side.opposite();
+        let connected = if pipe(&game.native_block(next)) {
+            matches!(
+                mode(game, next, peer),
+                Some(FaceMode::Connected | FaceMode::Extract)
+            )
+        } else {
+            provider(game, next, peer)
+        };
+        if connected {
+            mask |= 1 << bit;
+        }
+    }
+    selection::select_fluid_side(mask, local, end, hit.face)
+}
+
+pub(super) fn wrench_face(game: &Game<'_>, hit: &Hit) -> Option<Direction> {
+    select_face(game, hit, standard_provider)
+}
+
+fn extraction_input(main: Option<&ItemStack>, offhand: Option<&ItemStack>, sneaking: bool) -> bool {
+    main.is_none() && offhand.is_none_or(|stack| !sneaking && &*stack.item != WRENCH)
+}
+
+fn extraction_target(
+    game: &Game<'_>,
+    hit: &Hit,
+    provider: impl Fn(&Game<'_>, Pos, Direction) -> bool + Copy,
+) -> Option<(Direction, Pos)> {
+    if !pipe(&game.native_block(hit.pos)) {
+        return None;
+    }
+    let face = select_face(game, hit, provider)?;
+    let target = adjacent(hit.pos, face)?;
+    (mode(game, hit.pos, face).is_some() && provider(game, target, face.opposite()))
+        .then_some((face, target))
+}
+
+pub(super) fn predicts_extraction(game: &Game<'_>, hit: &Hit, sneaking: bool) -> bool {
+    extraction_input(
+        game.stack_in(game.selected),
+        game.offhand.as_ref(),
+        sneaking,
+    ) && extraction_target(game, hit, client_provider).is_some()
+}
+
 pub(super) fn interact(game: &mut Game<'_>, hit: Option<&Hit>) -> ControlFlow<Result<bool>> {
-    if (game.serving.is_none() && game.options.dedicated.is_none())
+    if !game.native_authoritative()
         || game.spectator()
         || game.hand != Hand::Main
-        || game.held().is_some()
-        || game
-            .offhand
-            .as_ref()
-            .is_some_and(|stack| &*stack.item == WRENCH)
-        || (game.keys.held(super::Mapping::Sneak) && game.offhand.is_some())
+        || !extraction_input(
+            game.held(),
+            game.offhand.as_ref(),
+            game.keys.held(super::Mapping::Sneak),
+        )
     {
         return ControlFlow::Continue(());
     }
 
-    let Some(hit) = hit.filter(|hit| pipe(&game.native_block(hit.pos))) else {
+    let Some(hit) = hit else {
         return ControlFlow::Continue(());
     };
-    let Some(face) = Direction::ALL
-        .into_iter()
-        .find(|side| side.normal() == hit.face)
-    else {
+    let Some((face, target)) = extraction_target(game, hit, standard_provider) else {
         return ControlFlow::Continue(());
     };
-    let Some(target) = adjacent(hit.pos, face) else {
-        return ControlFlow::Continue(());
-    };
-    if !standard_provider(game, target, face.opposite()) || mode(game, hit.pos, face).is_none() {
-        return ControlFlow::Continue(());
-    }
 
     // The existing Game::use_hand hook enters before click cancellation.
     // Forward both engine hooks once, just as the machine menu does.
@@ -328,5 +410,16 @@ mod tests {
         assert_eq!(registry.state(restored.get(14).unwrap()), Some(&relay));
         assert_eq!(registry.state(restored.get(15).unwrap()), Some(&active));
         assert!(extractor(&active.name));
+    }
+
+    #[test]
+    fn extraction_input_preserves_wrench_and_secondary_uses() {
+        let wrench = ItemStack::new(WRENCH, 1);
+        let torch = ItemStack::new("minecraft:torch", 1);
+        assert!(extraction_input(None, None, true));
+        assert!(extraction_input(None, Some(&torch), false));
+        assert!(!extraction_input(None, Some(&torch), true));
+        assert!(!extraction_input(None, Some(&wrench), false));
+        assert!(!extraction_input(Some(&torch), None, false));
     }
 }

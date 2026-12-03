@@ -85,9 +85,7 @@ fn attempt(game: &mut Game<'_>) -> bool {
                 .native_machine_destroy_block(hit.pos, None, false)
                 .is_some();
         }
-        return Direction::ALL
-            .into_iter()
-            .find(|side| side.normal() == hit.face)
+        return fluid_pipe::wrench_face(game, &hit)
             .is_some_and(|side| fluid_pipe::toggle_connection(game, hit.pos, side));
     }
     if cables::cable(&block) {

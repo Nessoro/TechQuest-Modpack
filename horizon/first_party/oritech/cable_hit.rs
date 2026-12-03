@@ -49,9 +49,28 @@ pub(super) fn selection_hit(mask: u8, start: Vec3, end: Vec3) -> bool {
 /// Local coordinates and original N/E/S/W/U/D mask bits. The actual energy
 /// cable is thin, but its wrench side selector tests thicker outer pieces.
 pub(super) fn select_side(mask: u8, start: Vec3, end: Vec3) -> Option<Direction> {
-    if !selection_hit(mask, start, end) {
-        return None;
+    selection_hit(mask, start, end).then(|| active_side(mask, start, end).0)
+}
+
+/// Fluid pipes still use a cube outline. Prefer a real arm or center hit,
+/// then keep the clicked cube face for the rest of the temporary outline.
+pub(super) fn select_fluid_side(
+    mask: u8,
+    start: Vec3,
+    end: Vec3,
+    cube_normal: [i32; 3],
+) -> Option<Direction> {
+    let (side, hit) = active_side(mask, start, end);
+    if hit {
+        Some(side)
+    } else {
+        Direction::ALL
+            .into_iter()
+            .find(|side| side.normal() == cube_normal)
     }
+}
+
+fn active_side(mask: u8, start: Vec3, end: Vec3) -> (Direction, bool) {
     let mut nearest = f64::MAX;
     let mut selected = (0..6).find(|i| mask & (1 << i) != 0).unwrap_or(6);
     let mut point = Vec3::ZERO;
@@ -80,5 +99,34 @@ pub(super) fn select_side(mask: u8, start: Vec3, end: Vec3) -> Option<Direction>
         let d = MASK_SIDES[selected].normal();
         Vec3::new(f64::from(d[0]), f64::from(d[1]), f64::from(d[2]))
     };
-    Some(Direction::approximate_nearest(difference))
+    (
+        Direction::approximate_nearest(difference),
+        nearest < f64::MAX,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fluid_arm_can_select_east_from_a_north_face_click() {
+        let start = Vec3::new(0.84, 0.5, -2.0);
+        let end = Vec3::new(0.84, 0.5, 3.0);
+        let north = Direction::North.normal();
+        let east_arm = 1
+            << MASK_SIDES
+                .iter()
+                .position(|&s| s == Direction::East)
+                .unwrap();
+        assert_eq!(
+            select_fluid_side(east_arm, start, end, north),
+            Some(Direction::East)
+        );
+        assert_eq!(
+            select_fluid_side(0, start, end, north),
+            Some(Direction::North)
+        );
+        assert_eq!(select_fluid_side(0, start, end, [0; 3]), None);
+    }
 }
