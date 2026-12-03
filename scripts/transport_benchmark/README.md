@@ -46,3 +46,25 @@ python scripts/transport_benchmark/run_case.py "$server" /absolute/path/to/first
 ```
 
 Case modes are `idle`, `walk`, `stream`, `ground`, `air`, and `npc`. The probe starts measuring after 100 server ticks and saves CPU, heap, GC collection time, I/O, tick percentiles, and chunk load events. Spark and JFR captures are saved locally and cover a wider interval than the tick window. Check actual displacement before using a run as evidence of movement. `stream` moves a server-side test entity at 1.75 blocks per tick and can isolate chunk streaming. `ground`, `air`, and `npc` exercise mounted entities in a server-side harness. Use a real client session to validate the player input path, and use authenticated multiplayer to validate the network path.
+
+## Controlled vehicle calibration
+
+Run this separately from the dedicated stream probe. The client must be the clean accepted `0.3.3.29` payload and requires its matching `.mrpack`, Java 21, a prepared official NeoForge `1.21.1` launcher cache, Xvfb, and Linux X11/XTest libraries. The runner verifies every client JAR against the pack, creates a temporary profile, and opens an unpublished single-player copy of a closed test world. Keep the same graphics settings, CPU quota and JVM heap for comparisons. The runner uses Xvfb to accept the experimental-world backup prompt for that copy.
+
+```bash
+python scripts/transport_benchmark/launch_vehicle_calibration.py \
+  --cache /path/to/isolated/official-launcher-cache \
+  --payload /path/to/verified/0.3.3.29/client \
+  --mrpack /path/to/TechQuest_0.3.3.29.mrpack \
+  --world /path/to/closed-test-snapshot/transport-baseline \
+  --report /path/to/new-results
+
+python scripts/transport_benchmark/summarize_vehicle_calibration.py \
+  /path/to/new-results/trace.json --jfr /path/to/new-results/client-YYYY-MM-DD-HHMMSS.jfr
+```
+
+Ground and helicopter trials send stock mapped player controls through the integrated client. The helicopter pitch controller sends the stock Superb Warfare mouse-input message. The Promaid trial uses the baton interaction on the vehicle and then on the tamed maid, supplies a travel target, and observes the maid in seat zero. The test only supplies input, a charged vehicle, a road or launch pad, and an isolated rider. Normal game code supplies the engine, movement, collision and Promaid decisions.
+
+Check the control verdict before comparing TPS. The trace requires seat zero, powered displacement, and sustained ground contact or airborne engine readiness. The raw sample records the route, server tick, energy, entity tick counters, effective ticket-level transitions, chunk loads, JVM heap, GC, Linux filesystem I/O and rolling client-side packet rates. JFR summaries use only the recorded measurement time. Chunk-blocking parks are observed JFR events and can omit shorter waits. JFR CPU sample groups can overlap. Integrated packet rates cover the local Minecraft protocol and process CPU covers both client and server.
+
+Use `--case AIR --origin 4096 4096 --repeat 3` for repeated traversals from the same launch point within one client process. Use a fresh process for each cold replicate and restore a pristine world copy for each fresh replicate. Verify region contents before each trial, then use generation, chunk loads and route coordinates to qualify the terrain and route pairing. Consecutive runs in the same process have a shared cache and JIT history. The calibration road occupies terrain generated during setup, so its trace cannot qualify as a fresh-terrain ground benchmark. Spark and JFR files are kept in the report directory. Keep these profiles separate from the earlier synthetic evidence.
