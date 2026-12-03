@@ -8,7 +8,7 @@ use horizon_client_lib::items::ItemStack;
 use horizon_core::geometry::{Direction, Vec3};
 use std::{cell::RefCell, ops::ControlFlow};
 
-const WRENCH: &str = "oritech:wrench";
+pub(super) const WRENCH: &str = "oritech:wrench";
 thread_local! {
     // Outer None: not a wrench turn. Some(None): the vanilla block phase
     // has not reached item use. Some(Some(result)): one item attempt ran.
@@ -80,10 +80,15 @@ fn attempt(game: &mut Game<'_>) -> bool {
     };
     let block = game.native_block(hit.pos);
     if fluid_pipe::pipe(&block) {
+        if game.keys.held(super::Mapping::Sneak) {
+            return game
+                .native_machine_destroy_block(hit.pos, None, false)
+                .is_some();
+        }
         return Direction::ALL
             .into_iter()
             .find(|side| side.normal() == hit.face)
-            .is_some_and(|side| fluid_pipe::toggle(game, hit.pos, side));
+            .is_some_and(|side| fluid_pipe::toggle_connection(game, hit.pos, side));
     }
     if cables::cable(&block) {
         if game.keys.held(super::Mapping::Sneak) {
@@ -128,7 +133,7 @@ fn attempt(game: &mut Game<'_>) -> bool {
         let neighbor = std::array::from_fn(|i| hit.pos[i].saturating_add(d[i]));
         let block = game.native_block(neighbor);
         if fluid_pipe::pipe(&block) {
-            fluid_pipe::toggle(game, neighbor, face.opposite())
+            fluid_pipe::toggle_connection(game, neighbor, face.opposite())
         } else {
             cables::cable(&block) && cables::toggle_side(game, neighbor, face.opposite())
         }

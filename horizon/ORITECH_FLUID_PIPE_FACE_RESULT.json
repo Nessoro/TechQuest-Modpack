@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "b6497e4fbefe1cc1d1d2d1edab596cf8ec2cdd70",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "oritech_reference": {
+    "version": "1.2.13",
+    "commit": "4069b6dd14b05dfe0c80126618739b64054630ea",
+    "classes": [
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/ExtractablePipeConnectionBlock.java",
+      "common/src/main/java/rearth/oritech/block/blocks/pipes/GenericPipeBlock.java"
+    ]
+  },
+  "content": {
+    "version": "0.14.0",
+    "native_version": "0.12.0",
+    "sdk_validated": true,
+    "hmod_sha256": "cd254abe3f616ba1882cc2dd276c3bd4d7b7ea7ec8b6d05fc4cfe88734481efe",
+    "blocks": ["oritech:fluid_pipe", "oritech:fluid_pipe_connection"],
+    "faces_per_block": 6,
+    "modes": ["closed", "connected", "extract"],
+    "default_mode": "connected",
+    "recipe_output_count": 6
+  },
+  "validation": {
+    "rust": "1.99.1",
+    "injections": 39,
+    "support_modules": 11,
+    "linked_native_suite": {
+      "passed": 1114,
+      "failed": 0,
+      "ignored": 133,
+      "sha256": "0b71133d7a3213463eba9702b007331cfb6cd1694d84eed202cb35b37eac90dd"
+    },
+    "native_route_cases": 7,
+    "horizon_python_tests": 159,
+    "repository_python_tests": 181
+  },
+  "scope": {
+    "standard_horizon_fluid_providers": true,
+    "custom_small_tank_provider": false,
+    "previous_profile_migration": false,
+    "graphical_controls_tested": false,
+    "dedicated_world_tested": false,
+    "world_reopen_tested": false
+  }
+}

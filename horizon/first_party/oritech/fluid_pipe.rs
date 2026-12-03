@@ -1,33 +1,39 @@
 // Selected Oritech fluid pipe behavior: Rearth, CC0-1.0; LICENSE-ORITECH.
 // Horizon capability integration: MIT, LICENSE-HORIZON.
+use horizon_client_lib::{Result, first_person::Hand};
 use horizon_core::geometry::Direction;
+use std::ops::ControlFlow;
 
 use super::{
-    Game,
-    techquest_oritech_fluid_route::{Leg, Pos, adjacent, cauldron_offer, distribute, route},
+    Game, Hit,
+    techquest_oritech_fluid_route::{
+        FaceMode, Leg, Pos, adjacent, cauldron_offer, distribute, route,
+    },
+    techquest_oritech_wrench::WRENCH,
 };
 
 pub(super) const PIPE: &str = "oritech:fluid_pipe";
 pub(super) const CONNECTION: &str = "oritech:fluid_pipe_connection";
 const RATE_MB: i32 = 500;
 const PERIOD_TICKS: i64 = 3;
-const EXTRACTION_KEYS: [&str; 6] = [
-    "extract_down",
-    "extract_up",
-    "extract_north",
-    "extract_south",
-    "extract_west",
-    "extract_east",
+const FACE_KEYS: [&str; 6] = [
+    "mode_down",
+    "mode_up",
+    "mode_north",
+    "mode_south",
+    "mode_west",
+    "mode_east",
 ];
 
 pub(super) fn pipe(id: &str) -> bool {
     matches!(id, PIPE | CONNECTION)
 }
 
-fn extracting(game: &Game<'_>, pos: Pos, face: Direction) -> bool {
-    game.native_block_property(pos, EXTRACTION_KEYS[face as usize])
-        .as_deref()
-        == Some("true")
+fn mode(game: &Game<'_>, pos: Pos, face: Direction) -> Option<FaceMode> {
+    FaceMode::parse(
+        game.native_block_property(pos, FACE_KEYS[face as usize])?
+            .as_str(),
+    )
 }
 
 fn standard_block(game: &Game<'_>, pos: Pos) -> Option<String> {
@@ -59,11 +65,8 @@ fn drainable_fluid(game: &Game<'_>, pos: Pos, face: Direction) -> Option<(String
     Some((first.fluid?, first.amount))
 }
 
-pub(super) fn toggle(game: &mut Game<'_>, pos: Pos, face: Direction) -> bool {
-    let Some(source) = adjacent(pos, face) else {
-        return false;
-    };
-    if !pipe(&game.native_block(pos)) || !standard_provider(game, source, face.opposite()) {
+fn write_mode(game: &mut Game<'_>, pos: Pos, face: Direction, mode: FaceMode) -> bool {
+    if !pipe(&game.native_block(pos)) {
         return false;
     }
     let registry = game.pack.assets.registry;
@@ -73,15 +76,91 @@ pub(super) fn toggle(game: &mut Game<'_>, pos: Pos, face: Direction) -> bool {
     else {
         return false;
     };
-    state.properties.insert(
-        EXTRACTION_KEYS[face as usize].into(),
-        (!extracting(game, pos, face)).to_string(),
-    );
+    state
+        .properties
+        .insert(FACE_KEYS[face as usize].into(), mode.property().into());
     let Ok(next) = registry.resolve(&state) else {
         return false;
     };
     let dimension = game.dim.id().to_owned();
     game.native_set_block(&dimension, pos, next, 3)
+}
+
+pub(super) fn toggle_connection(game: &mut Game<'_>, pos: Pos, face: Direction) -> bool {
+    let Some(current) = mode(game, pos, face) else {
+        return false;
+    };
+    let Some(next) = adjacent(pos, face) else {
+        return false;
+    };
+    let peer = if pipe(&game.native_block(next)) {
+        let Some(peer) = mode(game, next, face.opposite()) else {
+            return false;
+        };
+        Some(peer)
+    } else {
+        None
+    };
+    if peer.is_none() && !standard_provider(game, next, face.opposite()) {
+        return false;
+    }
+    let desired = current.connection_toggle(peer);
+    let mut changed = false;
+    if current != desired {
+        changed = write_mode(game, pos, face, desired);
+    }
+    // Both sides must be open to carry fluid, including across chunk edges.
+    if peer.is_some_and(|other| other != desired) {
+        changed |= write_mode(game, next, face.opposite(), desired);
+    }
+    changed
+}
+
+pub(super) fn interact(game: &mut Game<'_>, hit: Option<&Hit>) -> ControlFlow<Result<bool>> {
+    if (game.serving.is_none() && game.options.dedicated.is_none())
+        || game.spectator()
+        || game.hand != Hand::Main
+        || game.held().is_some()
+        || game
+            .offhand
+            .as_ref()
+            .is_some_and(|stack| &*stack.item == WRENCH)
+        || (game.keys.held(super::Mapping::Sneak) && game.offhand.is_some())
+    {
+        return ControlFlow::Continue(());
+    }
+
+    let Some(hit) = hit.filter(|hit| pipe(&game.native_block(hit.pos))) else {
+        return ControlFlow::Continue(());
+    };
+    let Some(face) = Direction::ALL
+        .into_iter()
+        .find(|side| side.normal() == hit.face)
+    else {
+        return ControlFlow::Continue(());
+    };
+    let Some(target) = adjacent(hit.pos, face) else {
+        return ControlFlow::Continue(());
+    };
+    if !standard_provider(game, target, face.opposite()) || mode(game, hit.pos, face).is_none() {
+        return ControlFlow::Continue(());
+    }
+
+    // The existing Game::use_hand hook enters before click cancellation.
+    // Forward both engine hooks once, just as the machine menu does.
+    let mut canceled = false;
+    game.native_right_click_block(hit.pos, hit.face, &mut canceled);
+    game.native_right_click_block_v2(hit.pos, hit.face, game.hand, &mut canceled);
+    let changed = !canceled
+        && standard_provider(game, target, face.opposite())
+        && mode(game, hit.pos, face)
+            .is_some_and(|current| write_mode(game, hit.pos, face, current.extraction_toggle()));
+    game.use_failed = !changed;
+    if changed {
+        game.trigger_default_block_use(hit.pos);
+        game.swing_arm();
+    }
+    ControlFlow::Break(Ok(true))
 }
 
 pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
@@ -93,7 +172,7 @@ pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
     }
     let Some((source, source_face, fluid, source_cauldron)) =
         Direction::ALL.into_iter().find_map(|face| {
-            if !extracting(game, origin, face) {
+            if mode(game, origin, face) != Some(FaceMode::Extract) {
                 return None;
             }
             let source = adjacent(origin, face)?;
@@ -107,9 +186,12 @@ pub(super) fn tick(game: &mut Game<'_>, origin: Pos) {
     };
 
     let Some(destinations) = route(origin, source, |node, side, next| {
+        let Some(local) = mode(game, node, side) else {
+            return Leg::Closed;
+        };
         if pipe(&game.native_block(next)) {
-            Leg::Pipe
-        } else if !extracting(game, node, side) && standard_provider(game, next, side.opposite()) {
+            local.pipe_leg(mode(game, next, side.opposite()).unwrap_or(FaceMode::Closed))
+        } else if local == FaceMode::Connected && standard_provider(game, next, side.opposite()) {
             Leg::Receiver
         } else {
             Leg::Closed

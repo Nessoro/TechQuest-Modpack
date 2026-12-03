@@ -933,3 +933,21 @@ the installer for its earlier sealed build. Custom Small Tank integration
 and fresh gameplay still require the recovery inputs.
 
 [Original 1.2.13 source](https://github.com/Rearth/Oritech/blob/4069b6dd14b05dfe0c80126618739b64054630ea/common/src/main/java/rearth/oritech/block/entity/pipes/FluidPipeInterfaceEntity.java) · [Test record](../../ORITECH_FLUID_PIPE_PULSE_RESULT.json)
+
+### Fluid Pipe face controls
+
+Content `0.14.0` pairs with native `0.12.0`. Use the pipe with an empty
+main hand on the face beside a standard fluid provider to toggle extraction.
+Use the Oritech wrench on the pipe or the face of its neighbor to open or
+close that connection. A wrench click on the pipe while sneaking uses the
+engine's normal block destruction and drop path. A link between pipes
+requires both faces to be open. The states are `closed`, `connected`, and
+`extract`. New pipes default to connected on all six faces.
+
+The trial uses cube-based face selection. Exact hit shapes, sound, control
+variants with held items, and world reload still require gameplay tests.
+Keep earlier trial worlds with their original version pair. The installer
+still accepts those pairs. Small Tank integration requires the recovered
+custom provider.
+
+[Test record](../../ORITECH_FLUID_PIPE_FACE_RESULT.json)

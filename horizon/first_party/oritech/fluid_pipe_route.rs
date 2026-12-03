@@ -19,6 +19,55 @@ pub(super) enum Leg {
     Closed,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum FaceMode {
+    Closed,
+    Connected,
+    Extract,
+}
+
+impl FaceMode {
+    pub(super) fn parse(state: &str) -> Option<Self> {
+        match state {
+            "closed" => Some(Self::Closed),
+            "connected" => Some(Self::Connected),
+            "extract" => Some(Self::Extract),
+            _ => None,
+        }
+    }
+
+    pub(super) fn property(self) -> &'static str {
+        match self {
+            Self::Closed => "closed",
+            Self::Connected => "connected",
+            Self::Extract => "extract",
+        }
+    }
+
+    pub(super) fn extraction_toggle(self) -> Self {
+        match self {
+            Self::Extract => Self::Connected,
+            _ => Self::Extract,
+        }
+    }
+
+    pub(super) fn connection_toggle(self, peer: Option<Self>) -> Self {
+        if self == Self::Closed || peer == Some(Self::Closed) {
+            Self::Connected
+        } else {
+            Self::Closed
+        }
+    }
+
+    pub(super) fn pipe_leg(self, peer: Self) -> Leg {
+        if self == Self::Closed || peer == Self::Closed {
+            Leg::Closed
+        } else {
+            Leg::Pipe
+        }
+    }
+}
+
 pub(super) fn adjacent(pos: Pos, face: Direction) -> Option<Pos> {
     let [x, y, z] = face.normal();
     Some([
@@ -174,5 +223,47 @@ mod tests {
         assert_eq!(cauldron_offer("minecraft:lava", 1000, 0, 500), 0);
         assert_eq!(cauldron_offer("minecraft:lava", 1000, 0, 1000), 1000);
         assert_eq!(cauldron_offer("minecraft:lava", 1000, 333, 1000), 0);
+    }
+
+    #[test]
+    fn wrench_modes_are_separate_from_extraction_and_persist_as_state_names() {
+        for mode in [FaceMode::Closed, FaceMode::Connected, FaceMode::Extract] {
+            assert_eq!(FaceMode::parse(mode.property()), Some(mode));
+        }
+        assert_eq!(FaceMode::parse("true"), None);
+        assert_eq!(FaceMode::Connected.extraction_toggle(), FaceMode::Extract);
+        assert_eq!(FaceMode::Extract.extraction_toggle(), FaceMode::Connected);
+        assert_eq!(FaceMode::Extract.connection_toggle(None), FaceMode::Closed);
+        assert_eq!(
+            FaceMode::Closed.connection_toggle(None),
+            FaceMode::Connected
+        );
+        assert_eq!(
+            FaceMode::Connected.connection_toggle(Some(FaceMode::Closed)),
+            FaceMode::Connected
+        );
+    }
+
+    #[test]
+    fn closing_either_face_blocks_the_route_until_the_edge_is_reopened() {
+        use FaceMode::{Closed, Connected};
+        let west = [15, 64, 0];
+        let east = [16, 64, 0];
+        let inlet = [14, 64, 0];
+        let outlet = [17, 64, 0];
+        for (west_mode, east_mode, count) in [
+            (Connected, Closed, 0),
+            (Closed, Connected, 0),
+            (Connected, Connected, 1),
+        ] {
+            let leg = |from: Pos, _, next: Pos| match (from, next) {
+                (p, q) if p == west && q == east => west_mode.pipe_leg(east_mode),
+                (p, q) if p == east && q == west => east_mode.pipe_leg(west_mode),
+                (p, q) if (p == west && q == inlet) || (p == east && q == outlet) => Leg::Receiver,
+                _ => Leg::Closed,
+            };
+            assert_eq!(route(west, inlet, leg).unwrap().len(), count);
+            assert_eq!(route(east, outlet, leg).unwrap().len(), count);
+        }
     }
 }
