@@ -988,3 +988,21 @@ Graphical targeting and the two-hand packet sequence still need a live
 client and server with prepared Minecraft 26.3 resources.
 
 [Test record](../../ORITECH_FLUID_PIPE_INPUT_RESULT.json)
+
+### Fluid Pipe outlines and neighbor changes
+
+Content `0.17.0` pairs with native `0.15.0`. The collision, selection, and
+local multipart models use the same center and six possible arms. The
+extracting arms use their own copper model. The six face states distinguish
+an available but idle side from a side the player closed with the wrench.
+An idle side opens automatically when a compatible neighbor arrives.
+
+The server refreshes affected pipes after block changes and when chunks
+join the level. It retains the last shape for an unloaded neighboring
+chunk. When a loaded provider goes away, the arm retracts and its
+extraction mode clears. Transit pipes still have no block entities. This
+trial keeps its own version pair for the new idle state.
+
+The SDK and native asset binding were exercised with synthetic data.
+Placement, collision and persistence in a playable world still need
+prepared 26.3 resources. [Test record](../../ORITECH_FLUID_PIPE_LAYOUT_RESULT.json)

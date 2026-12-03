@@ -52,13 +52,13 @@ pub(super) fn select_side(mask: u8, start: Vec3, end: Vec3) -> Option<Direction>
     selection_hit(mask, start, end).then(|| active_side(mask, start, end).0)
 }
 
-/// Fluid pipes still use a cube outline. Prefer a real arm or center hit,
-/// then keep the clicked cube face for the rest of the temporary outline.
+/// Prefer the clicked arm or center. If the five-block selection ray
+/// misses, use the face already resolved by the engine's outline ray.
 pub(super) fn select_fluid_side(
     mask: u8,
     start: Vec3,
     end: Vec3,
-    cube_normal: [i32; 3],
+    hit_normal: [i32; 3],
 ) -> Option<Direction> {
     let (side, hit) = active_side(mask, start, end);
     if hit {
@@ -66,7 +66,7 @@ pub(super) fn select_fluid_side(
     } else {
         Direction::ALL
             .into_iter()
-            .find(|side| side.normal() == cube_normal)
+            .find(|side| side.normal() == hit_normal)
     }
 }
 

@@ -9,6 +9,7 @@ ore generation/loot and the first route's materials; it is not a full mod port.
 import argparse
 import hashlib
 import io
+from itertools import product
 import json
 from pathlib import Path
 import subprocess
@@ -41,7 +42,7 @@ def stage(jar, sdk, output, progression=False, neoforge_jar=None, content_tool=N
     foundry = foundry or assembler
     pulverizer = pulverizer or foundry
     progression = progression or pulverizer
-    version = "0.16.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
+    version = "0.17.0" if fluid_pipes else "0.10.0" if stack_limits else "0.9.0" if machine_use else "0.8.0" if waterlogging else "0.7.0" if wrench else "0.6.0" if energy_pipes else "0.5.0" if assembler else "0.4.0" if foundry else "0.3.0" if pulverizer else "0.2.0" if progression else "0.1.0"
     blocks = (*BLOCKS, "pulverizer_block") if pulverizer else BLOCKS
     if foundry: blocks = (*blocks, "foundry_block")
     if assembler: blocks = (*blocks, "assembler_block")
@@ -182,24 +183,63 @@ def add_energy_pipes(payloads, raw, data, tight_selection=False, waterlogging=Fa
     data(name, {"values": json.loads(payloads[name])["values"] + ["oritech:energy_pipe", "oritech:energy_pipe_connection"]})
 
 
-def add_fluid_pipes(payloads, raw, data):
-    """Include the basic wire and item-less connection with saved face modes."""
-    directions = ("down", "up", "north", "south", "west", "east")
+def add_fluid_pipe_layout(data):
+    """Use the thick pipe outline for collision and simple local models."""
+    boxes = {
+        "core": [5, 5, 5, 11, 11, 11],
+        "down": [5, 0, 5, 11, 5, 11],
+        "up": [5, 11, 5, 11, 16, 11],
+        "north": [5, 5, 0, 11, 11, 5],
+        "south": [5, 5, 11, 11, 11, 16],
+        "west": [0, 5, 5, 5, 11, 11],
+        "east": [11, 5, 5, 16, 11, 11],
+    }
+    directions = tuple(name for name in boxes if name != "core")
+    modes = ("idle", "closed", "connected", "extract")
+    active_modes = ("connected", "extract")
+    properties = ["mode_" + side for side in directions]
+    normalized = {name: [v / 16 for v in bounds] for name, bounds in boxes.items()}
+    shapes = {"properties": properties, "values": {
+        ",".join(combo): [normalized["core"], *(
+            normalized[side] for side, mode in zip(directions, combo) if mode in active_modes
+        )]
+        for combo in product(modes, repeat=len(directions))
+    }}
+    root = "oritech:block/techquest_fluid_"
+    parts = [{"apply": {"model": root + "core"}}]
+    for name, bounds in boxes.items():
+        if name == "core":
+            textures = [("core", "minecraft:block/copper_block")]
+        else:
+            textures = [(name, "minecraft:block/copper_block"),
+                        (name + "_extract", "minecraft:block/exposed_cut_copper")]
+            parts.extend({"when": {"mode_" + name: mode}, "apply": {"model": root + model}}
+                         for mode, (model, _) in zip(active_modes, textures))
+        for model, texture in textures:
+            data(f"assets/oritech/models/block/techquest_fluid_{model}.json", {
+                "parent": "minecraft:block/block",
+                "textures": {"pipe": texture, "particle": texture},
+                "elements": [{"from": bounds[:3], "to": bounds[3:],
+                              "faces": {side: {"texture": "#pipe"} for side in directions}}],
+            })
     blocks = ("fluid_pipe", "fluid_pipe_connection")
     for block in blocks:
         data(f"data/oritech/horizon/block/{block}.json", {
             "template": "minecraft:iron_block", "item": block == "fluid_pipe",
             "properties": {"hardness": 1.0, "explosion_resistance": 2.0, "occludes": False},
-            "state_properties": {"mode_" + d: {"type": "enum", "values": ["closed", "connected", "extract"]}
-                                 for d in directions},
-            "default_state": {"mode_" + d: "connected" for d in directions},
+            "state_properties": {key: {"type": "enum", "values": list(modes)} for key in properties},
+            "default_state": dict.fromkeys(properties, "idle"),
+            "shapes": shapes, "collision_shapes": shapes,
         })
-        data(f"assets/oritech/blockstates/{block}.json", {"variants": {"": {"model": "oritech:block/techquest_fluid_pipe"}}})
-    data("assets/oritech/models/block/techquest_fluid_pipe.json", {
-        "parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/copper_block"},
-    })
-    data("assets/oritech/models/item/fluid_pipe.json", {"parent": "oritech:block/techquest_fluid_pipe"})
+        data(f"assets/oritech/blockstates/{block}.json", {"multipart": parts})
+    data("assets/oritech/models/item/fluid_pipe.json", {"parent": root + "core"})
     data("assets/oritech/items/fluid_pipe.json", {"model": {"type": "minecraft:model", "model": "oritech:item/fluid_pipe"}})
+
+
+def add_fluid_pipes(payloads, raw, data):
+    """Include the basic pipe and item-less connection with saved face modes."""
+    add_fluid_pipe_layout(data)
+    blocks = ("fluid_pipe", "fluid_pipe_connection")
     with zipfile.ZipFile(io.BytesIO(raw)) as original:
         for language in ("en_us", "ru_ru"):
             name = f"assets/oritech/lang/{language}.json"

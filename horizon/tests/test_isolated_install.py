@@ -10,6 +10,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import install_isolated_server as installer
+from stage_oritech import add_fluid_pipe_layout
 
 
 class IsolatedInstallTests(unittest.TestCase):
@@ -117,6 +118,7 @@ class IsolatedInstallTests(unittest.TestCase):
             ("0.14.0", "0.12.0", "0.11.0"),
             ("0.15.0", "0.13.0", "0.12.0"),
             ("0.16.0", "0.14.0", "0.13.0"),
+            ("0.17.0", "0.15.0", "0.14.0"),
         ):
             with self.subTest(content=content):
                 mods = {"oritech": {"version": content}, "prettypipes": {"version": "0.10.0"}}
@@ -128,6 +130,27 @@ class IsolatedInstallTests(unittest.TestCase):
                 native[0]["version"] = mismatched_native
                 with self.assertRaisesRegex(ValueError, "Oritech content/native"):
                     installer.check_native_pairs(mods, native, core)
+
+    def test_fluid_pipe_outline_collision_and_models_agree_for_every_face_state(self):
+        layout = {}
+        add_fluid_pipe_layout(layout.__setitem__)
+        for block in ("fluid_pipe", "fluid_pipe_connection"):
+            with self.subTest(block=block):
+                definition = layout[f"data/oritech/horizon/block/{block}.json"]
+                outline = definition["shapes"]
+                self.assertEqual(outline, definition["collision_shapes"])
+                self.assertEqual(len(outline["values"]), 4**6)
+                selectors = layout[f"assets/oritech/blockstates/{block}.json"]["multipart"]
+                for combination, boxes in outline["values"].items():
+                    state = dict(zip(outline["properties"], combination.split(",")))
+                    self.assertEqual(len(boxes), 1 + sum(mode in ("connected", "extract")
+                                                         for mode in state.values()), state)
+                    models = [part["apply"]["model"].split(":", 1)[1] for part in selectors
+                              if all(state[key] == mode for key, mode in part.get("when", {}).items())]
+                    visible = [element for model in models
+                               for element in layout[f"assets/oritech/models/{model}.json"]["elements"]]
+                    self.assertEqual(boxes, [[v / 16 for v in element["from"] + element["to"]]
+                                             for element in visible], state)
 
     def test_machine_dispatch_rejects_the_prior_wrench_engine(self):
         mods = {"oritech": {"version": "0.9.0"}, "prettypipes": {"version": "0.10.0"}}

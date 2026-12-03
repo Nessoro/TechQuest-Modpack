@@ -1,6 +1,6 @@
 [mod]
 id = "techquest_oritech"
-version = "0.14.0"
+version = "0.15.0"
 
 [compatibility]
 horizon_revision = "c78187dffffb60f31517eadcb87413386e8ce729"
@@ -290,4 +290,11 @@ id = "basic_fluid_route"
 file = "crates/horizon-client/src/game.rs"
 name = "techquest_oritech_fluid_route"
 source = "fluid_pipe_route.rs"
+visibility = "pub(crate)"
+
+[[module]]
+id = "basic_fluid_topology"
+file = "crates/horizon-client/src/game.rs"
+name = "techquest_oritech_fluid_topology"
+source = "fluid_pipe_topology.rs"
 visibility = "pub(crate)"

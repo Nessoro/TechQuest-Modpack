@@ -21,6 +21,7 @@ pub(super) enum Leg {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum FaceMode {
+    Idle,
     Closed,
     Connected,
     Extract,
@@ -29,6 +30,7 @@ pub(super) enum FaceMode {
 impl FaceMode {
     pub(super) fn parse(state: &str) -> Option<Self> {
         match state {
+            "idle" => Some(Self::Idle),
             "closed" => Some(Self::Closed),
             "connected" => Some(Self::Connected),
             "extract" => Some(Self::Extract),
@@ -38,6 +40,7 @@ impl FaceMode {
 
     pub(super) fn property(self) -> &'static str {
         match self {
+            Self::Idle => "idle",
             Self::Closed => "closed",
             Self::Connected => "connected",
             Self::Extract => "extract",
@@ -60,12 +63,37 @@ impl FaceMode {
     }
 
     pub(super) fn pipe_leg(self, peer: Self) -> Leg {
-        if self == Self::Closed || peer == Self::Closed {
-            Leg::Closed
-        } else {
+        if self == Self::Connected && peer == Self::Connected {
             Leg::Pipe
+        } else {
+            Leg::Closed
         }
     }
+
+    pub(super) fn has_arm(self) -> bool {
+        matches!(self, Self::Connected | Self::Extract)
+    }
+
+    /// An unloaded neighbor leaves its last observed shape in place.
+    pub(super) fn with_neighbor(self, neighbor: Option<Neighbor>) -> Self {
+        if self == Self::Closed {
+            return self;
+        }
+        match neighbor {
+            None => self,
+            Some(Neighbor::Pipe) => Self::Connected,
+            Some(Neighbor::Provider) if self == Self::Extract => Self::Extract,
+            Some(Neighbor::Provider) => Self::Connected,
+            Some(Neighbor::Absent) => Self::Idle,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Neighbor {
+    Absent,
+    Pipe,
+    Provider,
 }
 
 pub(super) fn adjacent(pos: Pos, face: Direction) -> Option<Pos> {
@@ -227,7 +255,12 @@ mod tests {
 
     #[test]
     fn wrench_modes_are_separate_from_extraction_and_persist_as_state_names() {
-        for mode in [FaceMode::Closed, FaceMode::Connected, FaceMode::Extract] {
+        for mode in [
+            FaceMode::Idle,
+            FaceMode::Closed,
+            FaceMode::Connected,
+            FaceMode::Extract,
+        ] {
             assert_eq!(FaceMode::parse(mode.property()), Some(mode));
         }
         assert_eq!(FaceMode::parse("true"), None);
@@ -242,6 +275,25 @@ mod tests {
             FaceMode::Connected.connection_toggle(Some(FaceMode::Closed)),
             FaceMode::Connected
         );
+    }
+
+    #[test]
+    fn topology_distinguishes_idle_closed_and_unloaded_faces() {
+        use FaceMode::{Closed, Connected, Extract, Idle};
+        use Neighbor::{Absent, Pipe, Provider};
+        assert_eq!(Idle.with_neighbor(Some(Pipe)), Connected);
+        assert_eq!(Connected.with_neighbor(Some(Absent)), Idle);
+        assert_eq!(Closed.with_neighbor(Some(Pipe)), Closed);
+        assert_eq!(Closed.with_neighbor(Some(Provider)), Closed);
+        assert_eq!(Extract.with_neighbor(Some(Provider)), Extract);
+        assert_eq!(Extract.with_neighbor(Some(Pipe)), Connected);
+        assert_eq!(Extract.with_neighbor(Some(Absent)), Idle);
+        assert_eq!(Extract.with_neighbor(None), Extract);
+        assert_eq!(Connected.with_neighbor(None), Connected);
+        assert_eq!(Idle.pipe_leg(Connected), Leg::Closed);
+        assert_eq!(Extract.pipe_leg(Connected), Leg::Closed);
+        assert!(!Idle.has_arm() && !Closed.has_arm());
+        assert!(Connected.has_arm() && Extract.has_arm());
     }
 
     #[test]

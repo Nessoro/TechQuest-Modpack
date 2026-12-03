@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "previous_horizon_head": "c3e21d8814fab175eaee325cc706205352fcaef3",
+  "neoforge_source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "horizon": "c78187dffffb60f31517eadcb87413386e8ce729",
+  "mixins": "5a64af938ec86b00d53d16a408aabc0038fb3e57",
+  "oritech_reference": {
+    "version": "1.2.13",
+    "source_commit": "4069b6dd14b05dfe0c80126618739b64054630ea",
+    "jar_sha512": "9a688409643075051d759da1b7dc732dd97f5f3ae584a12c5908689858af145373a69046d9c1881e6e0f41916c742e2850512296e05dbcd39fc0f214ecfc3cdf",
+    "shape_class": "common/src/main/java/rearth/oritech/block/blocks/pipes/GenericPipeBlock.java",
+    "shape_class_sha256": "ed3a14fa0664245fe33291faae2a72a83b049c321805d85212ee4581ef6d28eb",
+    "shape_definition": "THICK_SHAPES"
+  },
+  "content": {
+    "version": "0.17.0",
+    "native_version": "0.15.0",
+    "sdk_validated": true,
+    "hmod_sha256": "8e2be9f33cce4dafeb0e49754e57f5c91485ee01b64f40adf47ac46e5a31f65a",
+    "face_modes": ["idle", "closed", "connected", "extract"],
+    "states_per_block": 4096,
+    "blocks": ["oritech:fluid_pipe", "oritech:fluid_pipe_connection"],
+    "matching_recipe_loot_and_locale_entries_since_0_16_0": 44,
+    "local_models": true,
+    "selection_and_collision_share_bounds": true
+  },
+  "scope": {
+    "topology_updates_on_block_changes_and_chunk_load": true,
+    "unloaded_neighbor_preserves_shape": true,
+    "custom_small_tank_provider": false,
+    "previous_profile_migration": false,
+    "graphical_client_tested": false,
+    "dedicated_world_tested": false,
+    "world_reopen_tested": false
+  },
+  "validation": {
+    "rust": "1.99.1",
+    "injections": 39,
+    "support_modules": 12,
+    "linked_native_suite": {
+      "passed": 1120,
+      "failed": 0,
+      "ignored": 133,
+      "sha256": "3dc812b16e38ec32d8b6c6aa71fc9f966536f6b73ae10529ba278340d3cf6872"
+    },
+    "new_native_cases": ["idle_closed_and_unloaded_faces", "loaded_chunk_and_neighbor_edges"],
+    "native_asset_binding_and_geometry_states": 8192,
+    "horizon_python_tests": 160,
+    "repository_python_tests": 181
+  }
+}

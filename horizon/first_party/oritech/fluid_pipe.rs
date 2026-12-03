@@ -8,7 +8,7 @@ use std::ops::ControlFlow;
 use super::{
     Game, Hit, techquest_oritech_cable_hit as selection,
     techquest_oritech_fluid_route::{
-        FaceMode, Leg, Pos, adjacent, cauldron_offer, distribute, route,
+        FaceMode, Leg, Neighbor, Pos, adjacent, cauldron_offer, distribute, route,
     },
     techquest_oritech_wrench::WRENCH,
 };
@@ -96,6 +96,11 @@ fn with_mode(mut state: BlockState, face: Direction, mode: FaceMode) -> BlockSta
     state
         .properties
         .insert(FACE_KEYS[face as usize].into(), mode.property().into());
+    set_block_kind(&mut state);
+    state
+}
+
+fn set_block_kind(state: &mut BlockState) {
     // The block ID determines whether Horizon gives it an entity and ticker.
     // Keep the other faces when switching between the two block definitions.
     let active = FACE_KEYS.into_iter().any(|key| {
@@ -104,26 +109,78 @@ fn with_mode(mut state: BlockState, face: Direction, mode: FaceMode) -> BlockSta
             .get(key)
             .is_some_and(|mode| mode == FaceMode::Extract.property())
     });
-    state.name = if active { CONNECTION } else { PIPE }.into();
-    state
+    let name = if active { CONNECTION } else { PIPE };
+    if state.name != name {
+        state.name = name.into();
+    }
 }
 
-fn write_mode(game: &mut Game<'_>, pos: Pos, face: Direction, mode: FaceMode) -> bool {
-    if !pipe(&game.native_block(pos)) {
-        return false;
-    }
-    let registry = game.pack.assets.registry;
-    let Some(state) = registry
+fn pipe_state(game: &Game<'_>, pos: Pos) -> Option<BlockState> {
+    game.pack
+        .assets
+        .registry
         .state(game.world.block(pos[0], pos[1], pos[2]))
+        .filter(|state| pipe(&state.name))
         .cloned()
-    else {
-        return false;
-    };
-    let Ok(next) = registry.resolve(&with_mode(state, face, mode)) else {
+}
+
+fn write_state(game: &mut Game<'_>, pos: Pos, state: &BlockState) -> bool {
+    let Ok(next) = game.pack.assets.registry.resolve(state) else {
         return false;
     };
     let dimension = game.dim.id().to_owned();
     game.native_set_block(&dimension, pos, next, 3)
+}
+
+fn write_mode(game: &mut Game<'_>, pos: Pos, face: Direction, mode: FaceMode) -> bool {
+    pipe_state(game, pos).is_some_and(|state| write_state(game, pos, &with_mode(state, face, mode)))
+}
+
+pub(super) fn refresh_shape(game: &mut Game<'_>, pos: Pos) {
+    let Some(mut state) = pipe_state(game, pos) else {
+        return;
+    };
+    let mut dirty = false;
+    for (side, key) in Direction::ALL.into_iter().zip(FACE_KEYS) {
+        let Some(current) = state
+            .properties
+            .get(key)
+            .and_then(|mode| FaceMode::parse(mode))
+        else {
+            return;
+        };
+        let neighbor = adjacent(pos, side).and_then(|next| {
+            if !game.world.loaded(next[0], next[2]) {
+                return None;
+            }
+            let peer = side.opposite();
+            if pipe(&game.native_block(next)) {
+                return mode(game, next, peer).map(|mode| {
+                    if mode == FaceMode::Closed {
+                        Neighbor::Absent
+                    } else {
+                        Neighbor::Pipe
+                    }
+                });
+            }
+            Some(if standard_provider(game, next, peer) {
+                Neighbor::Provider
+            } else {
+                Neighbor::Absent
+            })
+        });
+        let updated = current.with_neighbor(neighbor);
+        if updated != current {
+            state
+                .properties
+                .insert(key.into(), updated.property().into());
+            dirty = true;
+        }
+    }
+    if dirty {
+        set_block_kind(&mut state);
+        write_state(game, pos, &state);
+    }
 }
 
 pub(super) fn toggle_connection(game: &mut Game<'_>, pos: Pos, face: Direction) -> bool {
@@ -156,11 +213,7 @@ pub(super) fn toggle_connection(game: &mut Game<'_>, pos: Pos, face: Direction) 
     changed
 }
 
-fn select_face(
-    game: &Game<'_>,
-    hit: &Hit,
-    provider: impl Fn(&Game<'_>, Pos, Direction) -> bool,
-) -> Option<Direction> {
+fn select_face(game: &Game<'_>, hit: &Hit) -> Option<Direction> {
     let eye = game.eye_position()?;
     let look = super::pick_view_vector(game.yaw, game.pitch);
     let local = Vec3::new(
@@ -171,25 +224,7 @@ fn select_face(
     let end = local.add_vector(Vec3::new(look[0] * 5.0, look[1] * 5.0, look[2] * 5.0));
     let mut mask = 0;
     for (bit, side) in selection::MASK_SIDES.into_iter().enumerate() {
-        if !matches!(
-            mode(game, hit.pos, side),
-            Some(FaceMode::Connected | FaceMode::Extract)
-        ) {
-            continue;
-        }
-        let Some(next) = adjacent(hit.pos, side) else {
-            continue;
-        };
-        let peer = side.opposite();
-        let connected = if pipe(&game.native_block(next)) {
-            matches!(
-                mode(game, next, peer),
-                Some(FaceMode::Connected | FaceMode::Extract)
-            )
-        } else {
-            provider(game, next, peer)
-        };
-        if connected {
+        if mode(game, hit.pos, side).is_some_and(FaceMode::has_arm) {
             mask |= 1 << bit;
         }
     }
@@ -197,7 +232,7 @@ fn select_face(
 }
 
 pub(super) fn wrench_face(game: &Game<'_>, hit: &Hit) -> Option<Direction> {
-    select_face(game, hit, standard_provider)
+    select_face(game, hit)
 }
 
 fn extraction_input(main: Option<&ItemStack>, offhand: Option<&ItemStack>, sneaking: bool) -> bool {
@@ -207,12 +242,12 @@ fn extraction_input(main: Option<&ItemStack>, offhand: Option<&ItemStack>, sneak
 fn extraction_target(
     game: &Game<'_>,
     hit: &Hit,
-    provider: impl Fn(&Game<'_>, Pos, Direction) -> bool + Copy,
+    provider: impl Fn(&Game<'_>, Pos, Direction) -> bool,
 ) -> Option<(Direction, Pos)> {
     if !pipe(&game.native_block(hit.pos)) {
         return None;
     }
-    let face = select_face(game, hit, provider)?;
+    let face = select_face(game, hit)?;
     let target = adjacent(hit.pos, face)?;
     (mode(game, hit.pos, face).is_some() && provider(game, target, face.opposite()))
         .then_some((face, target))
@@ -353,7 +388,7 @@ mod tests {
             name: PIPE.into(),
             properties: FACE_KEYS
                 .into_iter()
-                .map(|key| (key.into(), FaceMode::Connected.property().into()))
+                .map(|key| (key.into(), FaceMode::Idle.property().into()))
                 .collect::<std::collections::BTreeMap<_, _>>()
                 .into(),
         }
@@ -361,15 +396,15 @@ mod tests {
 
     #[test]
     fn pipe_loses_its_ticker_only_after_the_last_extraction_face_is_disabled() {
-        use FaceMode::{Closed, Connected, Extract};
+        use FaceMode::{Closed, Extract, Idle};
         let relay = with_mode(new_pipe(), Direction::North, Closed);
         assert!(!extractor(&relay.name));
         let active = with_mode(relay.clone(), Direction::West, Extract);
         assert!(extractor(&active.name));
         let active = with_mode(active, Direction::Up, Extract);
-        let active = with_mode(active, Direction::West, Connected);
+        let active = with_mode(active, Direction::West, Idle);
         assert!(extractor(&active.name));
-        assert_eq!(with_mode(active, Direction::Up, Connected), relay);
+        assert_eq!(with_mode(active, Direction::Up, Idle), relay);
     }
 
     #[test]
