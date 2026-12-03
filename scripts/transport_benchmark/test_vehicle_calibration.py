@@ -4,7 +4,7 @@ from datetime import datetime
 import unittest
 from unittest.mock import patch
 
-from summarize_vehicle_calibration import attach_jfr, read_events, summarize
+from summarize_vehicle_calibration import attach_jfr, compare_routes, read_events, summarize
 
 
 def trial(scenario, distance, *, airborne, ready, target):
@@ -13,6 +13,7 @@ def trial(scenario, distance, *, airborne, ready, target):
         {
             "tick": tick, "epochMillis": start + tick * 50, "elapsedMs": tick * 50,
             "mspt": 1 + tick % 20, "x": 0, "y": 100, "z": distance * tick / 180,
+            "horizontalVelocity": distance / 180,
             "driver": True, "seat": 0, "power": 1.0, "energy": 10000 - tick,
             "mainEngineHealth": 50, "onGround": not airborne, "engineStarted": ready,
             "engineReady": ready, "batonBound": target, "targetActive": target,
@@ -46,6 +47,12 @@ class ControlEvidenceTests(unittest.TestCase):
             sample["batonBound"] = True
             sample["targetActive"] = True
         self.assertEqual(summarize(case)["control_calibration"], "PASS")
+
+    def test_two_valid_flights_with_different_routes_are_not_comparable(self):
+        left = trial("AIR", 90, airborne=True, ready=True, target=False)
+        right = trial("AIR", 120, airborne=True, ready=True, target=False)
+        self.assertEqual(compare_routes(left, right, (summarize(left), summarize(right)))["verdict"], "BLOCKED")
+        self.assertEqual(compare_routes(left, left, (summarize(left), summarize(left)))["verdict"], "PASS")
 
     def test_jfr_parser_handles_an_event_split_across_reads(self):
         events = [{"type": "fixture", "values": {"padding": "}" * 66000}}, {"type": "second"}]

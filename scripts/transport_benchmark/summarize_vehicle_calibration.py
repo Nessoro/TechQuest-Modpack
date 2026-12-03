@@ -8,6 +8,7 @@ import json
 from math import ceil, hypot
 from pathlib import Path
 import re
+from statistics import median
 import subprocess
 
 
@@ -91,6 +92,25 @@ def milliseconds(duration):
     return (3600 * hours + 60 * minutes + seconds) * 1000
 
 
+def compare_routes(left, right, summaries):
+    left_stats, right_stats = summaries
+    lhs, rhs = left["samples"], right["samples"]
+    if (left["scenario"] != right["scenario"] or len(lhs) != len(rhs)
+        or left_stats["control_calibration"] != "PASS" or right_stats["control_calibration"] != "PASS"):
+        return {"verdict": "BLOCKED", "reason": "scenario, window or control qualification differs"}
+    distance_delta = abs(left_stats["horizontal_displacement"] - right_stats["horizontal_displacement"])
+    distance_ratio = distance_delta / left_stats["horizontal_displacement"]
+    left_speed, right_speed = (median(tick["horizontalVelocity"] for tick in series[1:]) for series in (lhs, rhs))
+    speed_ratio = abs(left_speed - right_speed) / left_speed if left_speed > 0 else None
+    horizontal = max(hypot(a["x"] - b["x"], a["z"] - b["z"]) for a, b in zip(lhs, rhs))
+    vertical = max(abs(a["y"] - b["y"]) for a, b in zip(lhs, rhs))
+    matched = (horizontal <= 8 and vertical <= 8 and distance_ratio <= 0.1
+               and speed_ratio is not None and speed_ratio <= 0.1)
+    return {"verdict": "PASS" if matched else "BLOCKED", "max_horizontal_separation": horizontal,
+            "max_vertical_separation": vertical, "relative_distance_delta": distance_ratio,
+            "relative_median_velocity_delta": speed_ratio}
+
+
 def read_events(stream):
     # A recorded stack can be much larger than its packed JFR event. Decode one
     # JSON event at a time instead of retaining the expanded recording in RAM.
@@ -124,6 +144,10 @@ def profile_event(profile, kind, fields):
     if kind == "jdk.GCPhasePause":
         counts["gc_pauses"] += 1
         profile["gc_pause_ms"] += milliseconds(fields["duration"])
+        return
+    if kind in ("minecraft.ChunkRegionRead", "minecraft.ChunkRegionWrite"):
+        counter = "chunk_region_reads" if kind.endswith("Read") else "chunk_region_writes"
+        counts[counter] += 1
         return
     thread = fields.get("sampledThread", fields.get("eventThread")) or {}
     if thread.get("javaName") != "Server thread":
@@ -159,7 +183,8 @@ def attach_jfr(path, trials, cases):
         start, end = (trial["samples"][index]["epochMillis"] for index in (0, -1))
         windows.append((start, end, profile))
         case["jfr"] = profile
-    event_types = "jdk.GCPhasePause,jdk.ExecutionSample,jdk.ThreadPark,minecraft.ChunkGeneration"
+    event_types = ("jdk.GCPhasePause,jdk.ExecutionSample,jdk.ThreadPark,minecraft.ChunkGeneration,"
+                   "minecraft.ChunkRegionRead,minecraft.ChunkRegionWrite")
     command = ["jfr", "print", "--events", event_types, "--stack-depth", "128", "--json", str(path)]
     with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as profiler:
         try:
@@ -180,12 +205,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
     parser.add_argument("--jfr", type=Path)
+    parser.add_argument("--compare", type=Path, help="check trajectory matching against another trace")
     args = parser.parse_args()
     trace = json.loads(args.trace.read_text())
     cases = [summarize(trial) for trial in trace["trials"]]
     if args.jfr:
         attach_jfr(args.jfr, trace["trials"], cases)
-    print(json.dumps({"fixture_failed": trace["fixtureFailed"], "cases": cases}, indent=2))
+    result = {"fixture_failed": trace["fixtureFailed"], "cases": cases}
+    if args.compare:
+        other = json.loads(args.compare.read_text())["trials"]
+        references = [summarize(trial) for trial in other]
+        result["route_comparisons"] = [
+            dict(compare_routes(left, right, (cases[i], references[j])), trial=i + 1, reference=j + 1)
+            for i, left in enumerate(trace["trials"]) for j, right in enumerate(other)
+            if left["scenario"] == right["scenario"]]
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

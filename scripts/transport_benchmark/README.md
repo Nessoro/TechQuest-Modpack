@@ -68,3 +68,20 @@ Ground and helicopter trials send stock mapped player controls through the integ
 Check the control verdict before comparing TPS. The trace requires seat zero, powered displacement, and sustained ground contact or airborne engine readiness. The raw sample records the route, server tick, energy, entity tick counters, effective ticket-level transitions, chunk loads, JVM heap, GC, Linux filesystem I/O and rolling client-side packet rates. JFR summaries use only the recorded measurement time. Chunk-blocking parks are observed JFR events and can omit shorter waits. JFR CPU sample groups can overlap. Integrated packet rates cover the local Minecraft protocol and process CPU covers both client and server.
 
 Use `--case AIR --origin 4096 4096 --repeat 3` for repeated traversals from the same launch point within one client process. Use a fresh process for each cold replicate and restore a pristine world copy for each fresh replicate. Verify region contents before each trial, then use generation, chunk loads and route coordinates to qualify the terrain and route pairing. Consecutive runs in the same process have a shared cache and JIT history. The calibration road occupies terrain generated during setup, so its trace cannot qualify as a fresh-terrain ground benchmark. Spark and JFR files are kept in the report directory. Keep these profiles separate from the earlier synthetic evidence.
+
+Run the analyzer with `--compare /path/to/other/trace.json` to check two trajectories. The comparison requires the same vehicle and window, qualified control, no more than eight blocks of separation horizontally or vertically at any aligned tick, and at most ten percent difference in displacement and median horizontal speed. Check cache and launch inputs separately before using a passing trajectory pair to compare performance.
+
+For the AH-6 corridor check, keep an untouched snapshot at the test seed and a second closed snapshot with the selected corridor generated. The report uses seed `725117024`, the original separate `transport-baseline` world and the same launch point in each snapshot.
+
+```bash
+common=(--cache "$CACHE" --payload "$CLIENT" --mrpack "$PACK" --case AIR --origin 4096 4096)
+launcher=scripts/transport_benchmark/launch_vehicle_calibration.py
+python "$launcher" "${common[@]}" --world "$PREGENERATED" --report "$RESULTS/pregenerated" --repeat 3
+for replicate in 1 2; do
+  python "$launcher" "${common[@]}" --world "$UNEXPLORED" --report "$RESULTS/fresh-$replicate"
+  python scripts/transport_benchmark/summarize_vehicle_calibration.py \
+    "$RESULTS/fresh-$replicate/trace.json" --compare "$RESULTS/pregenerated/trace.json"
+done
+```
+
+`PREGENERATED` and `UNEXPLORED` each point to a separate directory named `transport-baseline`. Choose unused report directories and run these processes sequentially. The pregenerated baseline's first run starts a fresh JVM. File cache warmth requires separate evidence from chunk reads and disk I/O.
