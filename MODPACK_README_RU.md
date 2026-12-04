@@ -8,9 +8,9 @@
 
 ## 1. Скачать нужную версию
 
-- [Публичные выпуски](https://github.com/Nessoro/TechQuest-Modpack/releases) — опубликованные версии сборки.
-- [Тестовые сборки](https://github.com/Nessoro/TechQuest-Modpack/actions/workflows/build-alpha.yml) — выберите успешную сборку нужной версии и коммита.
-- Для 0.3.3.29: артефакт `TechQuest_0.3.3.29` содержит `TechQuest_0.3.3.29.exe`; `TechQuest-1.21.1-alpha-build` содержит `TechQuest_0.3.3.29.mrpack` и серверные материалы. Сверьте BUILD_IDENTITY.json, версию, SHA коммита и отчёт `TechQuest-Security-Audit` того же запуска.
+- Кандидат 0.3.3.29 доступен в [проверенной сборке GitHub Actions](https://github.com/Nessoro/TechQuest-Modpack/actions/runs/46864993153). Для скачивания артефактов войдите в GitHub.
+- Артефакт `TechQuest_0.3.3.29` содержит `TechQuest_0.3.3.29.exe`, а `TechQuest-1.21.1-alpha-build` — `TechQuest_0.3.3.29.mrpack` и серверные материалы. Сверьте `BUILD_IDENTITY.json`, версию, SHA коммита и отчёт `TechQuest-Security-Audit` того же запуска.
+- Ранее опубликованные версии доступны в [GitHub Releases](https://github.com/Nessoro/TechQuest-Modpack/releases).
 
 Правила проверки файлов и публикации описаны в [документации выпуска](docs/SECURE_UPDATES_RU.md).
 
@@ -18,7 +18,7 @@
 
 1. Извлеките и запустите EXE. Python, PowerShell и Prism Launcher не нужны.
 2. Выберите отдельную пустую папку, например `C:\Games\TechQuest-Optimized`, и нажмите «Установить TechQuest». Не используйте общую `.minecraft`.
-3. Установите Java 21 и NeoForge 21.1.264. Для NeoForge используйте кнопку в GUI или официальный установщик.
+3. Установите Java 21 и NeoForge 21.1.264, если их ещё нет. Для NeoForge используйте кнопку «Установить NeoForge» или официальный установщик и выберите `Install client`.
 4. В официальном Minecraft Launcher откройте «Установки» → профиль NeoForge 21.1.264 → «Изменить» → «Папка игры» и укажите выбранную папку TechQuest.
 5. Войдите в свою учётную запись Microsoft, запустите профиль NeoForge и создайте новый обычный тестовый мир.
 
@@ -47,7 +47,7 @@
 
 Стартовые клиентские настройки манифеста: Fast, 16 чанков прорисовки, 5 симуляции, 60 FPS, минимальные частицы. Существующий `options.txt` сохраняется. В профиле манифеста указана серверная дальность 14; сверяйте фактический `server.properties`.
 
-При лагах различайте FPS клиента и TPS сервера. Для диагностики клиента используйте Spark: `/sparkc profiler`, через пару минут `/sparkc profiler --stop`. Для серверных лагов профилируйте отдельно сервер. Масштабные разрушения проверяйте в отдельном мире.
+При лагах различайте FPS клиента и TPS сервера. Для клиента запустите `/sparkc profiler start` и через пару минут выполните `/sparkc profiler stop`. Для сервера используйте `spark profiler start` и `spark profiler stop` в консоли сервера. Масштабные разрушения проверяйте в отдельном мире.
 
 Порядок испытаний новой версии приведён в [QA](QA_0.3.3_RU.md).
 

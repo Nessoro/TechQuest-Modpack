@@ -4,7 +4,7 @@ TechQuest — технологическая сборка Minecraft для од�
 
 **Minecraft Java 1.21.1 · NeoForge 21.1.264 · Java 21**
 
-[Сайт проекта](https://nessoro.github.io/TechQuest-Modpack/) · [Скачать](https://github.com/Nessoro/TechQuest-Modpack/releases) · [Установка](MODPACK_README_RU.md) · [Каталог модов](https://nessoro.github.io/TechQuest-Modpack/#mods)
+[Сайт проекта](https://nessoro.github.io/TechQuest-Modpack/) · [Скачать и установить](MODPACK_README_RU.md) · [Каталог модов](https://nessoro.github.io/TechQuest-Modpack/#mods)
 
 ## Возможности
 
@@ -17,11 +17,11 @@ TechQuest — технологическая сборка Minecraft для од�
 
 ## Установка
 
-1. Скачайте установщик TechQuest для Windows 10/11 или импортируйте файл `.mrpack` в совместимый лаунчер.
-2. Установите Java 21 и NeoForge 21.1.264.
-3. Выберите отдельную папку игры и запустите профиль NeoForge.
+1. Запустите `TechQuest_0.3.3.29.exe` в Windows 10/11 и установите сборку в отдельную папку.
+2. Установите Java 21 и NeoForge 21.1.264, если их ещё нет.
+3. Укажите выбранную папку в профиле NeoForge официального Minecraft Launcher и запустите игру.
 
-Для настройки выделенного сервера, обновления сборки и решения проблем используйте [руководство по установке](MODPACK_README_RU.md).
+В Modrinth-совместимый лаунчер можно импортировать `TechQuest_0.3.3.29.mrpack`. Установка, обновление и настройка сервера описаны в [руководстве](MODPACK_README_RU.md).
 
 ## Состояние проекта
 
