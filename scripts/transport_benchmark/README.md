@@ -76,12 +76,15 @@ For the AH-6 corridor check, keep an untouched snapshot at the test seed and a s
 ```bash
 common=(--cache "$CACHE" --payload "$CLIENT" --mrpack "$PACK" --case AIR --origin 4096 4096)
 launcher=scripts/transport_benchmark/launch_vehicle_calibration.py
-python "$launcher" "${common[@]}" --world "$PREGENERATED" --report "$RESULTS/pregenerated" --repeat 3
+python "$launcher" "${common[@]}" --world "$PREGENERATED" --report "$RESULTS/pregenerated-1" --repeat 3
 for replicate in 1 2; do
   python "$launcher" "${common[@]}" --world "$UNEXPLORED" --report "$RESULTS/fresh-$replicate"
+done
+python "$launcher" "${common[@]}" --world "$PREGENERATED" --report "$RESULTS/pregenerated-2" --repeat 2
+for replicate in 1 2; do
   python scripts/transport_benchmark/summarize_vehicle_calibration.py \
-    "$RESULTS/fresh-$replicate/trace.json" --compare "$RESULTS/pregenerated/trace.json"
+    "$RESULTS/fresh-$replicate/trace.json" --compare "$RESULTS/pregenerated-$replicate/trace.json"
 done
 ```
 
-`PREGENERATED` and `UNEXPLORED` each point to a separate directory named `transport-baseline`. Choose unused report directories and run these processes sequentially. The pregenerated baseline's first run starts a fresh JVM. File cache warmth requires separate evidence from chunk reads and disk I/O.
+`PREGENERATED` and `UNEXPLORED` each point to a separate directory named `transport-baseline`. Choose unused report directories and run these processes sequentially. The first run in each pregenerated directory starts a fresh JVM. File cache warmth requires separate evidence from chunk reads and disk I/O. See the [control validation report](../../docs/TRANSPORT_CONTROLLED_03329_RU.md) and [machine-readable evidence](../../docs/evidence/transport-controlled-03329.json) for the recorded inputs and results.
