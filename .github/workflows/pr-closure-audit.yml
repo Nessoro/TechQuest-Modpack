@@ -1,0 +1,31 @@
+name: PR closure audit (read-only, operations only)
+on:
+  push:
+    branches: ['ops/pr-closure-audit']
+  pull_request:
+    branches: ['ops/pr-closure-audit-base']
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test read-only audit logic
+        run: python -m unittest discover -s ops/pr-closure-audit -p 'test_*.py' -v
+      - name: Read live GitHub PR states
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python ops/pr-closure-audit/check.py | tee pr-closure-audit.json
+      - name: Upload audit snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-closure-audit-read-only
+          path: pr-closure-audit.json
+          if-no-files-found: warn

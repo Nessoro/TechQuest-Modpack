@@ -1,0 +1,94 @@
+{
+  "version": "0.3.3.28",
+  "source_sha": "e276652035a70690fe2cb9535a4f1997edc664a4",
+  "tree": "0fcbb695c70e95f226dea0e370b986996963012e",
+  "previous_head": "e55d2cdc47e444f3c5497046e3e28deef6ea6de9",
+  "accepted_main": "43d48cd54477a0acd5a3d462522564e296d09708",
+  "base_sha": "7bd02f828d94325b4cb60fbc12af0eba234afcac",
+  "current_coverage": {
+    "schema_version": 2,
+    "jar_count": 116,
+    "namespace_count": 98,
+    "total_english_keys": 42491,
+    "total_missing_keys": 0,
+    "total_placeholder_mismatches": 0,
+    "warning_count": 1,
+    "chinese_missing_english_count": 0,
+    "chinese_missing_russian_count": 0,
+    "han_value_count": 0,
+    "guide_resource_count": 369,
+    "han_resource_count": 0,
+    "promaid_dictionary_keys": 7632,
+    "promaid_reviewed_literals": 335
+  },
+  "pack_downloads_retained": 114,
+  "compat_jar_sha256": "040f8857209fca78f2e82aa2aa8a38318b677e8618ed5fffd13375c3b2b92545",
+  "new_stock_screen_strings_per_locale": 13,
+  "shortened_display_strings_per_locale": 2,
+  "compiled_game_mod_code_identical_to_027": true,
+  "repository_tests": 269,
+  "local_visual_check": {
+    "client_resolution": [
+      960,
+      600
+    ],
+    "scope": "Stock Promaid configuration and patrol chart rendered in isolated profiles with a synthetic target",
+    "before_027": "The category help and target-count button clipped. In the Russian profile, several captions used the upstream English fallback.",
+    "after_028": "The checked controls and help lines fit. The sampled English and Russian views display their selected locale.",
+    "screenshot_sha256": {
+      "en_us": {
+        "config": "9fed326fbfed4b612c35856f2ed25f67f5c48c918570eb83764ef629c92da95c",
+        "patrol": "454d7de06321c6e5facae2c1d976cc24ae24daf7c8b55f3eef6eb340930c30a6"
+      },
+      "ru_ru": {
+        "config": "811b969de6444f46ef27b607c04057b1532ccc3e24958c23a023e2ff37d2415d",
+        "patrol": "2ccc67c9241802ab54548f736045408f410816c250ec8e3d1bd5df31b9dfcbeb"
+      }
+    }
+  },
+  "verified_pack": {
+    "artifact_id": 15516097799,
+    "archive_sha256": "a3302cfb2d189b91cf17bab66f010610faa167e5dfbece21be3ced98c4120849",
+    "mrpack_sha256": "3787a911ea8cafd6209ca31ea23f6973687da3d17bef8df6d70d0d6e00b4b5e6"
+  },
+  "verified_locale_report": {
+    "artifact_id": 15515967915,
+    "archive_sha256": "a4ae5dcf45f290fba4b1524e1973f8617578fa2618026a756121af34b9bc4210"
+  },
+  "verified_client_artifact": {
+    "artifact_id": 15515474052,
+    "archive_sha256": "c289ec19c52b4dbc95652728374aca547a081d5b09dedda38ec972819fc5a50c",
+    "cases_per_locale": 21,
+    "exact_source": "e276652035a70690fe2cb9535a4f1997edc664a4"
+  },
+  "verified_windows_artifact": {
+    "artifact_id": 15515728356,
+    "archive_sha256": "99ef499c34f8009ba4dbd72955d5b2a51edee1431f763d701102027bdc5be2fb",
+    "native_self_test": "PASS",
+    "exe_sha256": "d004b88d580eb79117446c6224507f58e353024a093beec7400c63fd9ae51abb"
+  },
+  "candidate_runs": {
+    "build": 46701956598,
+    "client_runtime": 46701956082,
+    "pr_build": 46701976932,
+    "pr_client_runtime": 46701977509
+  },
+  "verified_pr_security_artifact": {
+    "artifact_id": 15520316969,
+    "archive_sha256": "df868b07bb22b61d2573502819580e7ff837b84a382b8799bbd893264296fcb9",
+    "job_id": 142840639798,
+    "windows_exe_sha256": "df54bc25af985419ad228e3d57027a18dea26da14718de9584050ba4ba5de9ea",
+    "scanned_files": 116,
+    "infected_files": 0,
+    "exit_code": 0
+  },
+  "verified_security_artifact": {
+    "artifact_id": 15521915268,
+    "archive_sha256": "4468bfbbc7c6156592bf4434f566add0ecfe9c3a6a49b3c733cdf5ae4bdc8ee0",
+    "job_id": 142840867985,
+    "windows_exe_sha256": "d004b88d580eb79117446c6224507f58e353024a093beec7400c63fd9ae51abb",
+    "scanned_files": 116,
+    "infected_files": 0,
+    "exit_code": 0
+  }
+}

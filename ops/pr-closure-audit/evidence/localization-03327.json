@@ -1,0 +1,80 @@
+{
+  "version": "0.3.3.27",
+  "source_sha": "e55d2cdc47e444f3c5497046e3e28deef6ea6de9",
+  "tree": "ded0eb51bbcc07a3e350675a7e5236676e1051c1",
+  "previous_verified_head": "eaa1464c42eb0c32cee3e6b797ab2bf6ab56ac56",
+  "accepted_main": "43d48cd54477a0acd5a3d462522564e296d09708",
+  "reviewed_source_templates": {
+    "remaining_after_026": 48,
+    "translated_screen_templates": 37,
+    "translated_ride_notifications": 2,
+    "diagnostic_only": 9,
+    "diagnostic_call_targets": [
+      "com.maidsmart.tool.PromaidLog.log",
+      "com.maidsmart.combat.MaidMountCompat.logDrive"
+    ]
+  },
+  "superb_warfare_localized_texts": 4,
+  "coverage": {
+    "schema_version": 2,
+    "jar_count": 116,
+    "namespace_count": 98,
+    "total_english_keys": 42478,
+    "total_missing_keys": 0,
+    "total_placeholder_mismatches": 0,
+    "warning_count": 1,
+    "chinese_missing_english_count": 0,
+    "chinese_missing_russian_count": 0,
+    "han_value_count": 0,
+    "guide_resource_count": 369,
+    "han_resource_count": 0,
+    "promaid_dictionary_keys": 7632,
+    "promaid_reviewed_literals": 335
+  },
+  "verified_unchanged_pinned_items": 114,
+  "reproducible_compatibility_jar_sha256": "f0bf5d672c8c65b362164a9f58e01139a329400875059c6028bbec2b1eabb161",
+  "repository_tests": 269,
+  "native_minecraft_local_artifact_scope": "Title screen, resource loading, literal handler and compiled injection methods in isolated profiles",
+  "candidate_runs": {
+    "build": 46697162330,
+    "runtime": 46697162452,
+    "pr_build": 46697176726,
+    "pr_runtime": 46697176744
+  },
+  "local_checks": {
+    "minecraft_both_locales": "PASS",
+    "localized_handler_cases_per_locale": 7,
+    "manifest_security": "PASS",
+    "dotnet_pack_contract": "PASS",
+    "repository_tests": "PASS"
+  },
+  "verified_pack": {
+    "artifact_id": 15514698307,
+    "archive_sha256": "97652f5280a43b7baa05957cbf82bc5b576d3d75fbafce66215716ad9ae59d4a",
+    "mrpack_sha256": "1e45e5db7c942ced05ef7ea19a7817a2c9219e8227f4a06408a2557641c2fa7f"
+  },
+  "verified_locale_report": {
+    "artifact_id": 15514118612,
+    "archive_sha256": "cf4719bf32fb96511178aec23c2fbfc07a0a9fa9893e124b0b730c2152eebc65"
+  },
+  "verified_client_artifact": {
+    "artifact_id": 15515105950,
+    "archive_sha256": "2c582f26ea60b16a664089763464d88a8ab45aedac6a835a1472fbcb9bd95e55",
+    "cases_per_locale": 21,
+    "exact_source": "e55d2cdc47e444f3c5497046e3e28deef6ea6de9"
+  },
+  "verified_windows_artifact": {
+    "artifact_id": 15512774984,
+    "archive_sha256": "d25473cc82e0bc7aa73456dfbede2653e533dd5684a63b52e8920a9652a74b88",
+    "native_self_test": "PASS",
+    "exe_sha256": "59be1872d3d3580befe910a14a88907a190bfab8bce64c8f315d225b7d36cfa8"
+  },
+  "verified_security_artifact": {
+    "artifact_id": 15516943975,
+    "job_id": 142824611206,
+    "scanned_files": 116,
+    "infected_files": 0,
+    "exit_code": 0,
+    "windows_exe_sha256": "59be1872d3d3580befe910a14a88907a190bfab8bce64c8f315d225b7d36cfa8"
+  }
+}

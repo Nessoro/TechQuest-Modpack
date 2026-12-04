@@ -1,0 +1,13 @@
+{
+  "identical_source_records": 114,
+  "identical_default_options": true,
+  "preserved": {
+    "dragonrise_recipes": 196,
+    "all_compat_data": 205,
+    "boss_mixins": 4
+  },
+  "ci_accepted_pack_sha256": "915661b9a9c13dedbdc4e18335761037f8349be6f25b4a8e7d412bbb311bfdcf",
+  "ci_candidate_pack_sha256": "7987da811a713aa739719e76927a1640e52d9ead38805986bba5156c66d016ba",
+  "ci_candidate_pack_sha512": "fea010033df7ad0bcae0ec246a1232aa78aae73b89c47a10bad367aac44ee06ab26900cde7c5bd7202df804aa12ac7d82d82609be1c571a269d64dd0ab3afaa2",
+  "reproducible_compat_sha256": "040f8857209fca78f2e82aa2aa8a38318b677e8618ed5fffd13375c3b2b92545"
+}

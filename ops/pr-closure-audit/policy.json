@@ -1,0 +1,81 @@
+{
+  "repository": "Nessoro/TechQuest-Modpack",
+  "scope_exclusions": [
+    8,
+    59
+  ],
+  "keep_open": [
+    78,
+    79,
+    89,
+    82
+  ],
+  "candidates": [
+    {
+      "pr": 76,
+      "successor": 86,
+      "reason": "Duplicate reserved 0.3.3.10; weaker bridge intentionally abandoned"
+    },
+    {
+      "pr": 75,
+      "successor": 86,
+      "reason": "Phase-4 guarded Netherite damage bridge accepted in 0.3.3.22"
+    },
+    {
+      "pr": 74,
+      "successor": 86,
+      "reason": "Selective Obliterator tracking accepted in 0.3.3.22"
+    },
+    {
+      "pr": 77,
+      "successor": 86,
+      "reason": "Corrected boss bridge and pinned JAR audit accepted. Retain branch as base of #78."
+    },
+    {
+      "pr": 72,
+      "successor": 73,
+      "reason": "Failed version superseded"
+    },
+    {
+      "pr": 70,
+      "successor": 77,
+      "reason": "World-tick fix inherited; preserve branch as base of #73"
+    },
+    {
+      "pr": 66,
+      "successor": 77,
+      "reason": "Tracking/config migration inherited; preserve stacked branch"
+    },
+    {
+      "pr": 68,
+      "successor": 73,
+      "reason": "Lethal damage port; file-level review required"
+    },
+    {
+      "pr": 67,
+      "successor": 77,
+      "reason": "Version guard; verify ancestry and files"
+    },
+    {
+      "pr": 63,
+      "successor": 77,
+      "reason": "Damage tags; verify file-level preservation"
+    },
+    {
+      "pr": 62,
+      "successor": 77,
+      "reason": "Range defaults; verify file-level preservation"
+    },
+    {
+      "pr": 58,
+      "successor": 77,
+      "reason": "Browser CORS; verify actual application and tests"
+    }
+  ],
+  "rules": {
+    "never_merge_to_main": true,
+    "never_delete_branches": true,
+    "never_publish": true,
+    "read_only_automation": true
+  }
+}

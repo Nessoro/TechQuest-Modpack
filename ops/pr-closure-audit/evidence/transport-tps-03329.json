@@ -1,0 +1,435 @@
+{
+  "source": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "version": "0.3.3.29",
+  "environment": {
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.264",
+    "java": "21.0.13.1",
+    "linux_cpu_quota_cores": 2,
+    "linux_memory_limit_gib": 8,
+    "jvm_heap_flags": [
+      "-Xms2G",
+      "-Xmx4G"
+    ],
+    "view_distance": 14,
+    "simulation_distance": 5,
+    "seed": 725117024,
+    "online_mode": true,
+    "pinned_server_downloads": 97,
+    "first_party_overrides": 2,
+    "dragonrise_present": false
+  },
+  "profile_tools": {
+    "spark": "1.10.124",
+    "chunky": "1.4.23",
+    "jfr": "minecraft built-in"
+  },
+  "corridor": {
+    "dimension": "minecraft:overworld",
+    "corners": [
+      3840,
+      3840,
+      4352,
+      4896
+    ],
+    "processed_chunks": 2211,
+    "wall_seconds": 183,
+    "chunky_finished": true,
+    "server_flushed_and_restarted": true
+  },
+  "stream": {
+    "start_xz": [
+      4096,
+      4096
+    ],
+    "blocks_per_tick": 1.75,
+    "ticks": 300,
+    "warmup_server_ticks": 100
+  },
+  "spark_inclusive_sample_ms": {
+    "fresh_server_getChunkBlocking": 42236,
+    "fresh_server_managedBlock": 42232,
+    "fresh_workers_generation_task": 17564,
+    "pregen_workers_generation_task": 248,
+    "fresh_repeat_server_getChunkBlocking": 55384,
+    "fresh_repeat_workers_generation_task": 29104
+  },
+  "noisium": {
+    "project": "KuNKN7d2",
+    "release": "nJBE6tif",
+    "version": "2.3.0+mc1.21-1.21.1",
+    "sha512": "b50c37d2f69d51742d4407d272cea525b428784d2a39338d34b692937320495cd77d47b2d2321b3976713447028f50823e9ba44ca618900eba4ced907985ec84",
+    "isolated_trial_only": true
+  },
+  "scheduling_trial": {
+    "default_case": "stream_fresh_repeat",
+    "single_setting_case": "stream_lithium_queue",
+    "setting": "mixin.bugfix.paper_chunk_patches=false",
+    "sorted_array_set_conflict_present_in_default": true,
+    "sorted_array_set_conflict_present_in_trial": false
+  },
+  "client_runtime": {
+    "mode": "actual_graphical_client_with_integrated_local_server_and_synthetic_input",
+    "started": true,
+    "local_world_joined": true,
+    "saved_and_stopped": true,
+    "first_attempt_cgroup_oom_kill": true,
+    "successful_launch_xmx_gib": 4,
+    "walk_horizontal_blocks": 31.08370585077455,
+    "ground_horizontal_blocks": 0.0,
+    "air_horizontal_blocks": 0.0,
+    "air_vertical_blocks": -58.64442719960991,
+    "npc_horizontal_blocks": 12.185106637823177,
+    "npc_vertical_blocks": -63.72821899351578,
+    "npc_mounted_end": false,
+    "verified_transport_movement": false,
+    "authenticated_network_multiplayer": false,
+    "typed_movement_result_sha256": "3b6dc202fcde358de2a14ac334cbca814a9bc796a281355d6b02f1ed56428963"
+  },
+  "baseline_checks": {
+    "pack_build_run": 46864993153,
+    "windows_self_test_job": 143406047839,
+    "clamav_job": 143406700855,
+    "clamav_files": 116,
+    "clamav_infected": 0,
+    "clamav_exit_code": 0,
+    "client_menu_smoke_run": 46864993291,
+    "availability_audit_run": 46864993253,
+    "availability_audit_error": "Naturalist read timed out",
+    "naturalist_modrinth_recheck_http_status": 200,
+    "naturalist_locked_version_id_observed": "9Yn8ig4c",
+    "local_repository_tests": 269
+  },
+  "cases": [
+    {
+      "name": "idle_a",
+      "mode": "idle",
+      "ticks": 220,
+      "seconds": 2.146601602,
+      "average_tps": 20.0,
+      "cpu_equivalent_cores": 1.979873673829486,
+      "peak_java_heap_bytes": 2962443552,
+      "disk_io_bytes": {
+        "read_bytes": 188416,
+        "write_bytes": 507904
+      },
+      "loaded_chunks": 0,
+      "new_chunk_load_events": 0,
+      "loaded_chunks_per_second": 0.0,
+      "horizontal_distance": 0.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 2.099348,
+      "p95_mspt": 20.148566,
+      "p99_mspt": 41.1463,
+      "gc_collection_millis": 117,
+      "scope": "rejected_as_sustained_after_initial_catchup",
+      "capture_sha256": {
+        "sparkprofile": "78cf517debb6f212f6861fb780b7bd32310fa859d575e9fa1e1b47f196ed257c",
+        "jfr": "58dbfc60f4d4c54b2f3a91eaf8abacabe07110e77bfceccc0f0bfbd8d40a9802"
+      },
+      "new_chunks_per_second": 0.0
+    },
+    {
+      "name": "idle_b",
+      "mode": "idle",
+      "ticks": 600,
+      "seconds": 29.905603036,
+      "average_tps": 20.0,
+      "cpu_equivalent_cores": 0.9208976647903634,
+      "peak_java_heap_bytes": 3798820552,
+      "disk_io_bytes": {
+        "read_bytes": 0,
+        "write_bytes": 25227264
+      },
+      "loaded_chunks": 571,
+      "new_chunk_load_events": 0,
+      "loaded_chunks_per_second": 19.093412004186547,
+      "horizontal_distance": 0.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 12.010099,
+      "p95_mspt": 43.303081,
+      "p99_mspt": 55.968585,
+      "gc_collection_millis": 140,
+      "scope": "stationary_on_prepared_terrain_with_background_chunk_loads",
+      "capture_sha256": {
+        "sparkprofile": "2dd4eacffd04ec00ec301ba1b4c8bd83e87cbf608c658d1cdfed030effe12f80",
+        "jfr": "0a3ae7c50e2b2e49b80150c4b102d2b784a637929f22a113adf041304fd09ec4"
+      },
+      "new_chunks_per_second": 0.0
+    },
+    {
+      "name": "walk_a",
+      "mode": "walk",
+      "ticks": 260,
+      "seconds": 12.959839937,
+      "average_tps": 20.0,
+      "cpu_equivalent_cores": 1.9282645558495064,
+      "peak_java_heap_bytes": 3689943312,
+      "disk_io_bytes": {
+        "read_bytes": 122880,
+        "write_bytes": 7008256
+      },
+      "loaded_chunks": 61,
+      "new_chunk_load_events": 61,
+      "loaded_chunks_per_second": 4.706848255575026,
+      "horizontal_distance": 55.90000000000037,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 14.084943,
+      "p95_mspt": 40.97471,
+      "p99_mspt": 81.055419,
+      "gc_collection_millis": 183,
+      "scope": "scripted_server_player_walking",
+      "capture_sha256": {
+        "sparkprofile": "c35fe193c97f8ee22c9fddde049e85e6f4c9e6f7c4820850f3c8973249f43c93",
+        "jfr": "65943d2b393fe1fe514a0653a51c4969f788af708b11f7bd561a7c83eba3d907"
+      },
+      "new_chunks_per_second": 4.707
+    },
+    {
+      "name": "ground_a",
+      "mode": "ground",
+      "ticks": 260,
+      "seconds": 12.930651234,
+      "average_tps": 20.0,
+      "cpu_equivalent_cores": 1.9333906349793673,
+      "peak_java_heap_bytes": 3868223464,
+      "disk_io_bytes": {
+        "read_bytes": 28672,
+        "write_bytes": 3911680
+      },
+      "loaded_chunks": 56,
+      "new_chunk_load_events": 56,
+      "loaded_chunks_per_second": 4.330795022353783,
+      "horizontal_distance": 0.0,
+      "vertical_delta": 0.0,
+      "still_mounted": true,
+      "npc_control_ticks": 0,
+      "median_mspt": 38.903125,
+      "p95_mspt": 72.089988,
+      "p99_mspt": 87.277685,
+      "gc_collection_millis": 252,
+      "scope": "mounted_static_control",
+      "capture_sha256": {
+        "sparkprofile": "2d212ecabc93690c53995a212ebad1b3cfd2804894de6d22049c9f6665875ea6",
+        "jfr": "cac397f73189d43c50485e6460083aa5caf9d2dfd59bb783b0fc30490dced192"
+      },
+      "new_chunks_per_second": 4.331
+    },
+    {
+      "name": "air_a",
+      "mode": "air",
+      "ticks": 300,
+      "seconds": 15.026600001,
+      "average_tps": 19.96459611489195,
+      "cpu_equivalent_cores": 1.8926437116917572,
+      "peak_java_heap_bytes": 3943016024,
+      "disk_io_bytes": {
+        "read_bytes": 544768,
+        "write_bytes": 29032448
+      },
+      "loaded_chunks": 112,
+      "new_chunk_load_events": 108,
+      "loaded_chunks_per_second": 7.453449216226328,
+      "horizontal_distance": 0.0042562258187138925,
+      "vertical_delta": 0.0,
+      "still_mounted": true,
+      "npc_control_ticks": 0,
+      "median_mspt": 16.076719,
+      "p95_mspt": 55.314158,
+      "p99_mspt": 103.939215,
+      "gc_collection_millis": 228,
+      "scope": "mounted_static_control",
+      "capture_sha256": {
+        "sparkprofile": "decb0cef956128f8c8c5226071d1c7e50583147ccedcda600ea2cbb2f1e0acf0",
+        "jfr": "0d36b14a4e3699a45e6c84e922454055140f79585f0e0211085f7dac2aff16aa"
+      },
+      "new_chunks_per_second": 7.187
+    },
+    {
+      "name": "npc_a",
+      "mode": "npc",
+      "ticks": 300,
+      "seconds": 14.965030463,
+      "average_tps": 20.0,
+      "cpu_equivalent_cores": 1.7534210882414558,
+      "peak_java_heap_bytes": 3949087520,
+      "disk_io_bytes": {
+        "read_bytes": 868352,
+        "write_bytes": 47992832
+      },
+      "loaded_chunks": 136,
+      "new_chunk_load_events": 131,
+      "loaded_chunks_per_second": 9.087853201251448,
+      "horizontal_distance": 0.0,
+      "vertical_delta": 0.0,
+      "still_mounted": true,
+      "npc_control_ticks": 300,
+      "median_mspt": 14.373264,
+      "p95_mspt": 39.27356,
+      "p99_mspt": 72.064459,
+      "gc_collection_millis": 150,
+      "scope": "mounted_static_control_despite_300_promaid_driver_calls",
+      "capture_sha256": {
+        "sparkprofile": "8a2d056630a69b660d6fce83af62652863b61a4a0b86782fca2743b4f669e959",
+        "jfr": "00f68a3cf3e889ebe072e07f91f8eff76302219b0ddb4cd49f4f84d074e95adb"
+      },
+      "new_chunks_per_second": 8.754
+    },
+    {
+      "name": "stream_fresh",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 29.678284805,
+      "average_tps": 10.108400871921614,
+      "cpu_equivalent_cores": 1.4097849749373346,
+      "peak_java_heap_bytes": 3940294352,
+      "disk_io_bytes": {
+        "read_bytes": 540672,
+        "write_bytes": 34103296
+      },
+      "loaded_chunks": 210,
+      "new_chunk_load_events": 210,
+      "loaded_chunks_per_second": 7.07588061034513,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 1.25183,
+      "p95_mspt": 683.096707,
+      "p99_mspt": 1792.89944,
+      "gc_collection_millis": 176,
+      "scope": "scripted_transport_rate_with_fresh_generation",
+      "capture_sha256": {
+        "sparkprofile": "1590b65a4189e5ff8191e58aee43eab953787f370f5d203f30e1716da7149ddb",
+        "jfr": "54ff663c10f9fc9831d20016a6acfbbd59f51013dddcc0f609ca55a4b7f864dd"
+      },
+      "new_chunks_per_second": 7.076
+    },
+    {
+      "name": "stream_pregen",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 13.496281142,
+      "average_tps": 20.0,
+      "cpu_equivalent_cores": 1.9590581821624593,
+      "peak_java_heap_bytes": 3699402032,
+      "disk_io_bytes": {
+        "read_bytes": 0,
+        "write_bytes": 14462976
+      },
+      "loaded_chunks": 621,
+      "new_chunk_load_events": 0,
+      "loaded_chunks_per_second": 46.01267515593371,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 15.200382,
+      "p95_mspt": 48.298517,
+      "p99_mspt": 89.562561,
+      "gc_collection_millis": 185,
+      "scope": "same_scripted_transport_rate_after_chunky_and_server_restart",
+      "capture_sha256": {
+        "sparkprofile": "9abfb2cde369c98f5fc75f3016e04e61212b0e13f4303e89cc7d52fa6ec316db",
+        "jfr": "0a1a6bdafc3ba07b53e1eb00213bd75beb1ad54f18f566007fdcceea36624d2b"
+      },
+      "new_chunks_per_second": 0.0
+    },
+    {
+      "name": "stream_fresh_repeat",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 44.064182187,
+      "average_tps": 6.808250717711204,
+      "cpu_equivalent_cores": 1.723395198343296,
+      "peak_java_heap_bytes": 4189545968,
+      "gc_collection_millis": 4863,
+      "disk_io_bytes": {
+        "read_bytes": 9252864,
+        "write_bytes": 18640896
+      },
+      "loaded_chunks": 232,
+      "new_chunk_load_events": 232,
+      "loaded_chunks_per_second": 5.265047221696665,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 4.436475,
+      "p95_mspt": 873.936691,
+      "p99_mspt": 1863.252634,
+      "scope": "fresh_copy_with_unchanged_scheduling",
+      "capture_sha256": {
+        "sparkprofile": "f78ba121f5148271ce1b940b0079eb60e965a75f7df7f561e3c0e1ddd234b97c",
+        "jfr": "894fef2de39f93ca787414df3e925e3e9df4207ca7f92eaa84319bd6722d2ba7"
+      },
+      "new_chunks_per_second": 5.265
+    },
+    {
+      "name": "stream_lithium_queue",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 43.552778188,
+      "average_tps": 6.888194335273389,
+      "cpu_equivalent_cores": 1.7463868704696466,
+      "peak_java_heap_bytes": 3684393456,
+      "gc_collection_millis": 4528,
+      "disk_io_bytes": {
+        "read_bytes": 9228288,
+        "write_bytes": 19165184
+      },
+      "loaded_chunks": 211,
+      "new_chunk_load_events": 211,
+      "loaded_chunks_per_second": 4.844696682475617,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 5.02352,
+      "p95_mspt": 864.869346,
+      "p99_mspt": 1731.429969,
+      "scope": "fresh_copy_with_modernfix_paper_chunk_patches_disabled",
+      "capture_sha256": {
+        "sparkprofile": "249eee6edc031100b38837e982ffb59eabd4f1016d10f097061abea4a8d6a7f7",
+        "jfr": "3b4d002ebe544620dd2075cb7d86d5a496d674c98f50478b0c2471e4e6423f6a"
+      },
+      "new_chunks_per_second": 4.845
+    },
+    {
+      "name": "stream_noisium",
+      "mode": "stream",
+      "ticks": 300,
+      "seconds": 40.757333537,
+      "average_tps": 7.360638539507408,
+      "cpu_equivalent_cores": 1.5317488800714916,
+      "peak_java_heap_bytes": 3905986704,
+      "gc_collection_millis": 544,
+      "disk_io_bytes": {
+        "read_bytes": 2232320,
+        "write_bytes": 15462400
+      },
+      "loaded_chunks": 216,
+      "new_chunk_load_events": 216,
+      "loaded_chunks_per_second": 5.299659748445334,
+      "horizontal_distance": 525.0,
+      "vertical_delta": 0.0,
+      "still_mounted": false,
+      "npc_control_ticks": 0,
+      "median_mspt": 5.466634,
+      "p95_mspt": 1101.68914,
+      "p99_mspt": 1705.003722,
+      "scope": "exploratory_fresh_generation_with_additional_noisium",
+      "capture_sha256": {
+        "sparkprofile": "4cffc91a17b4d1c4a9136194d6177b25957eaf4608c7635f09a995dd3d2ea3fa",
+        "jfr": "41edf04f297a8fc704834a7fd6c7b45fa20c1e3d4080b54393ab58feac43a34d"
+      },
+      "new_chunks_per_second": 5.3
+    }
+  ]
+}

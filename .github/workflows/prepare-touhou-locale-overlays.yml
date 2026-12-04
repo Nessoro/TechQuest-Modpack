@@ -1,0 +1,85 @@
+name: Prepare Touhou and Promaid locale overlays (operations only)
+on:
+  push:
+    branches: [ops/pr-closure-audit]
+    paths: ['.github/workflows/prepare-touhou-locale-overlays.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    if: github.repository == 'Nessoro/TechQuest-Modpack' && github.ref == 'refs/heads/ops/pr-closure-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact failed .20 locale report and corrected color signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/Nessoro/TechQuest-Modpack/actions/runs/46284287367/artifacts > "$RUNNER_TEMP/artifacts.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          rows=json.loads((Path(os.environ["RUNNER_TEMP"])/"artifacts.json").read_text())["artifacts"]
+          a=next(x for x in rows if x["id"]==15319731397)
+          assert a["digest"]=="sha256:d9988fa5e4b8388491cadc348d97691f520f5e36f34fdc08add08e9e486037e2"
+          assert a["workflow_run"]["head_sha"]=="10b408dde24dfd92478a73c0d63f244fb96d4e6a"
+          PY
+          gh api repos/Nessoro/TechQuest-Modpack/actions/artifacts/15319731397/zip > "$RUNNER_TEMP/locale.zip"
+          echo "d9988fa5e4b8388491cadc348d97691f520f5e36f34fdc08add08e9e486037e2  $RUNNER_TEMP/locale.zip" | sha256sum -c
+          git worktree add --detach "$RUNNER_TEMP/candidate" 10b408dde24dfd92478a73c0d63f244fb96d4e6a
+          export PYTHONPATH="$RUNNER_TEMP/candidate"
+          python - <<'PY'
+          import json, os, re, zipfile
+          from pathlib import Path
+          from scripts.audit_localizations import value_signature
+          root=Path("ops/pr-closure-audit")
+          out=root/"prepared-locales"
+          assert not out.exists()
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"locale.zip") as z:
+              report=json.loads(z.read("locale-report.json"))
+          assert report["total_missing_keys"]==748
+          assert report["total_placeholder_mismatches"]==0
+          assert {ns:v["missing_count"] for ns,v in report["namespaces"].items() if v["missing_count"]}=={"maid_smart":744,"touhou_little_maid":4}
+          rows={}
+          for p in sorted((root/"locale-translation-input").glob("*.txt")):
+              for line in p.read_text(encoding="utf-8").splitlines():
+                  n, text=line.split("|",1)
+                  i=int(n)
+                  assert i not in rows and text.strip()
+                  rows[i]=text
+          assert set(rows)==set(range(744))
+          maid=report["namespaces"]["maid_smart"]["missing_english"]
+          assert list(maid)==sorted(maid)
+          translated={"maid_smart":dict(zip(maid,(rows[i] for i in range(744)),strict=True)),
+                      "touhou_little_maid":{
+                          "ai.touhou_little_maid.chat.download_url":"URL: ",
+                          "ai.touhou_little_maid.chat.llm.deepseek_secret_key_missing":"Ключ API DeepSeek не настроен. Перейдите по ссылке ниже, зарегистрируйте аккаунт и приобретите услугу, затем укажите секретный ключ в настройках сайта LLM.",
+                          "config.touhou_little_maid.global_ai.maid_history_compress_token_limit":"Порог сжатия истории чата горничной (K токенов)",
+                          "config.touhou_little_maid.global_ai.maid_history_compress_token_limit.tooltip":"Когда предыдущий запрос к ИИ горничной достигнет этого расхода токенов, контекст будет сжат перед следующим сообщением игрока. Единица: K токенов, 1K = 1024 токена"
+                      }}
+          for namespace, mapping in translated.items():
+              english=report["namespaces"][namespace]["missing_english"]
+              assert set(mapping)==set(english)
+              for key,value in mapping.items():
+                  assert value!=english[key],key
+                  assert value_signature(value)==value_signature(english[key]),key
+                  assert re.findall(r"§.",value)==re.findall(r"§.",english[key]),key
+              dest=out/namespace/"lang"/"ru_ru.json"
+              dest.parent.mkdir(parents=True)
+              dest.write_text(json.dumps(mapping,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+              print(namespace,len(mapping),"exact keys; formatter and legacy color signatures verified")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ops/pr-closure-audit/prepared-locales
+          git commit -m "audit: preserve reviewed translations for 748 exact missing keys [skip ci]"
+          git push origin HEAD:refs/heads/ops/pr-closure-audit
+          git rev-parse HEAD
+          git rev-parse HEAD:ops/pr-closure-audit/prepared-locales/maid_smart/lang/ru_ru.json
+          git rev-parse HEAD:ops/pr-closure-audit/prepared-locales/touhou_little_maid/lang/ru_ru.json

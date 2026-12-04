@@ -1,0 +1,66 @@
+name: Preserve accepted DragonRise evidence (operational only)
+on:
+  push:
+    branches: [ops/pr-closure-audit]
+    paths: ['.github/workflows/import-accepted-dragonrise-evidence.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    if: github.repository == 'Nessoro/TechQuest-Modpack' && github.ref == 'refs/heads/ops/pr-closure-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retrieve exact immutable archive and independently validate accepted source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ops/pr-closure-audit/evidence
+          archive=ops/pr-closure-audit/evidence/dragonrise-15308806740.zip
+          test ! -e "$archive"
+          gh api repos/Nessoro/TechQuest-Modpack/actions/runs/46257927345/artifacts > "$RUNNER_TEMP/artifacts.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          rows=json.loads((Path(os.environ["RUNNER_TEMP"])/"artifacts.json").read_text())["artifacts"]
+          a=next(x for x in rows if x["id"]==15308806740)
+          assert a["digest"]=="sha256:a180ed6655199c99eb8e5c8efb35ff4191391dcd57bc9963e0a471a104de3f5e"
+          assert a["workflow_run"]["head_sha"]=="55c0a4e9af607df2e11bac4791210579957bbfd7"
+          PY
+          gh api repos/Nessoro/TechQuest-Modpack/actions/artifacts/15308806740/zip > "$archive"
+          echo "a180ed6655199c99eb8e5c8efb35ff4191391dcd57bc9963e0a471a104de3f5e  $archive" | sha256sum -c
+          git worktree add --detach "$RUNNER_TEMP/accepted" 55c0a4e9af607df2e11bac4791210579957bbfd7
+          export ARCHIVE="$(realpath "$archive")"
+          cd "$RUNNER_TEMP/accepted"
+          python - <<'PY'
+          import json, os, zipfile
+          from scripts.smoke_dragonrise_server import expected_recipes, recipe_fingerprint, validate_report, validate_recipe_exercise
+          expected=expected_recipes()
+          with zipfile.ZipFile(os.environ["ARCHIVE"]) as z:
+              def read(name): return json.loads(z.read("dragonrise-runtime-reports/"+name+".json"))
+              assert z.read("dragonrise-runtime-reports/recipe-fingerprint.txt").decode().strip()==recipe_fingerprint()
+              assert read("expected")==expected
+              a,b,c=[read(n) for n in ("absent","present_existing_world","present_restart")]
+              for report,present in ((a,False),(b,True),(c,True)): validate_report(report,present,expected)
+              assert len(a["original_sbw_recipe_ids"])==509
+              assert set(a["original_sbw_recipe_ids"])==set(b["original_sbw_recipe_ids"])==set(c["original_sbw_recipe_ids"])
+              assert validate_recipe_exercise(c,expected)==196
+              u=read("upgrade-evidence")
+              assert u["before"]==u["after"]
+              assert u["dragonrise_sha256"]=="80ef4546d78bd7e0d5733ace4aa32448dc3c899905aaedfa2cf0c706538397f9"
+          print("Verified exact accepted recipe fingerprint, 196 executions, 509 SBW IDs and upgrade hashes.")
+          PY
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "$archive"
+          git commit -m "audit: preserve original accepted .19 DragonRise runtime archive 15308806740 [skip ci]"
+          git push origin HEAD:refs/heads/ops/pr-closure-audit
+          git rev-parse HEAD
+          git rev-parse "HEAD:$archive"
