@@ -41,12 +41,15 @@ public final class VehicleCalibration {
     private static final int WARMUP = 180;
     private static final int MEASURE = 180;
     private static final int LAUNCH_Y = 201;
+    private static final int ROUTE_LENGTH = 352;
+    private static final int ROUTE_SPACING = 1024;
 
     private enum Case { GROUND, AIR, PROMAID }
 
     private final Path output;
     private final List<Case> cases;
     private final BlockPos routeOrigin;
+    private final String terrain;
     private final OperatingSystemMXBean operatingSystem =
         ManagementFactory.getPlatformMXBean(OperatingSystemMXBean.class);
     private final List<Trial> trials = new ArrayList<>();
@@ -62,6 +65,8 @@ public final class VehicleCalibration {
     private long loaded, generated, effectiveTicketChanges, raisedTickets, loweredTickets;
     private boolean profiling, failed;
     private int index;
+    private int stagingTicks;
+    private int pitchCommands;
 
     public VehicleCalibration() {
         String directory = System.getProperty("techquest.vehicleCalibration.output");
@@ -75,6 +80,7 @@ public final class VehicleCalibration {
             : java.util.Collections.nCopies(repetitions, Case.valueOf(selection));
         String origin = System.getProperty("techquest.vehicleCalibration.origin");
         routeOrigin = origin == null ? null : parseOrigin(origin);
+        terrain = System.getProperty("techquest.vehicleCalibration.terrain", "legacy");
         if (output == null || !Files.isRegularFile(Path.of(".techquest-vehicle-calibration"))) return;
         NeoForge.EVENT_BUS.addListener(this::inputs);
         NeoForge.EVENT_BUS.addListener(this::pre);
@@ -100,7 +106,8 @@ public final class VehicleCalibration {
         boolean playerDriving = current == Case.GROUND || current == Case.AIR;
         ModKeyMappings.MOVE_FORWARD.setDown(playerDriving);
         client.options.keyUp.setDown(playerDriving);
-        if (current == Case.AIR && tick > 100 && client.player.getVehicle() instanceof VehicleEntity flight) {
+        if (terrain.equals("legacy") && current == Case.AIR && tick > 100
+            && client.player.getVehicle() instanceof VehicleEntity flight) {
             double pitch = Math.clamp((15.0 - flight.getXRot()) / 10.0, -1.0, 1.0);
             PacketDistributor.sendToServer(new MouseMoveMessage(0.0, pitch));
         }
@@ -112,6 +119,13 @@ public final class VehicleCalibration {
 
     private void pre(ServerTickEvent.Pre event) {
         preTick = System.nanoTime();
+        // The stock mouse packet calls mouseInput. Clock the same input once
+        // per server tick to remove render rate from the replay controller.
+        if (!terrain.equals("legacy") && input == Case.AIR && tick > 100 && vehicle != null) {
+            double pitch = Math.clamp((15.0 - vehicle.getXRot()) / 10.0, -1.0, 1.0);
+            vehicle.mouseInput(0.0, pitch);
+            pitchCommands++;
+        }
     }
 
     private void post(ServerTickEvent.Post event) {
@@ -127,7 +141,14 @@ public final class VehicleCalibration {
             }
             if (!profiling) return;
             if (vehicle == null) {
-                setup(player, cases.get(index));
+                Case next = cases.get(index);
+                if (!terrain.equals("legacy") && stagingTicks++ == 0) {
+                    int z = routeZ() + (terrain.equals("warm") ? ROUTE_LENGTH / 2 : 6);
+                    player.connection.teleport(routeX(next) + 0.5, LAUNCH_Y + 2, z + 0.5, 0, 0);
+                    player.setNoGravity(true);
+                    player.setInvulnerable(true);
+                }
+                if (terrain.equals("legacy") || stagingTicks >= 180) setup(player, next);
                 return;
             }
             tick++;
@@ -143,9 +164,9 @@ public final class VehicleCalibration {
     }
 
     private void setup(ServerPlayer player, Case next) {
-        int x = routeOrigin == null ? 16 + 32 * next.ordinal() : routeOrigin.getX();
-        int originZ = routeOrigin == null ? 0 : routeOrigin.getZ();
-        int length = next == Case.GROUND ? 320 : 16;
+        int x = routeX(next);
+        int originZ = routeZ();
+        int length = next == Case.GROUND ? ROUTE_LENGTH : 16;
         var level = player.serverLevel();
         BlockPos.MutableBlockPos floor = new BlockPos.MutableBlockPos();
         for (int z = -6; z < length; z++) {
@@ -154,6 +175,7 @@ public final class VehicleCalibration {
             }
         }
         player.connection.teleport(x + 0.5, LAUNCH_Y, originZ + 6.5, 0, 0);
+        player.setNoGravity(false);
         player.setInvulnerable(true);
         String id = next == Case.GROUND ? "superbwarfare:lav_150" : "superbwarfare:ah_6";
         vehicle = (VehicleEntity) requireEntity(id, player);
@@ -176,6 +198,25 @@ public final class VehicleCalibration {
         }
         input = next;
         System.out.println("TECHQUEST VEHICLE CALIBRATION ARMED " + next);
+    }
+
+    private int routeX(Case next) {
+        if (routeOrigin == null) return 16 + 32 * next.ordinal();
+        if (terrain.equals("legacy") || cases.size() == 1) return routeOrigin.getX();
+        return routeOrigin.getX() + ROUTE_SPACING * next.ordinal();
+    }
+
+    private int routeZ() {
+        return routeOrigin == null ? 0 : routeOrigin.getZ();
+    }
+
+    private int residentRouteChunks(ServerPlayer player) {
+        int x = routeX(input) >> 4;
+        int chunks = 0;
+        for (int z = routeZ() >> 4; z <= (routeZ() + ROUTE_LENGTH - 1) >> 4; z++) {
+            if (player.serverLevel().getChunkSource().getChunkNow(x, z) != null) chunks++;
+        }
+        return chunks;
     }
 
     private static Entity requireEntity(String id, ServerPlayer player) {
@@ -201,12 +242,14 @@ public final class VehicleCalibration {
 
     private void record(ServerPlayer player) {
         long now = System.nanoTime();
+        int residentChunks = terrain.equals("legacy") ? -1 : residentRouteChunks(player);
         if (tick == WARMUP) {
             startTime = now;
             cpuStart = operatingSystem.getProcessCpuTime();
             gcStart = gcMillis();
             ioStart = diskIo();
             loaded = generated = effectiveTicketChanges = raisedTickets = loweredTickets = 0;
+            pitchCommands = 0;
         }
         var runtime = Runtime.getRuntime();
         Entity pilot = maid == null ? player : maid;
@@ -218,11 +261,12 @@ public final class VehicleCalibration {
             vehicle.getFirstPassenger() == pilot, vehicle.getSeatIndex(pilot), vehicle.tickCount,
             maid == null ? 0 : maid.tickCount, maid != null && MaidRideKit.isBatonBound(maid),
             maid != null && MaidTravelTarget.active(maid), player.serverLevel().getChunkSource().getLoadedChunksCount(),
-            runtime.totalMemory() - runtime.freeMemory(), network));
+            runtime.totalMemory() - runtime.freeMemory(), network, residentChunks, pitchCommands,
+            player.serverLevel().getServer().getTickCount()));
     }
 
     private void finishTrial(IntegratedServer server, ServerPlayer player) {
-        var trial = new Trial(cases.get(index).name(), vehicle.computed().getEngineType().name(),
+        var trial = new Trial(cases.get(index).name(), vehicle.computed().getEngineType().name(), terrain,
             (operatingSystem.getProcessCpuTime() - cpuStart) / 1e6, gcMillis() - gcStart,
             diskIo().minus(ioStart), loaded, generated, effectiveTicketChanges, raisedTickets, loweredTickets,
             List.copyOf(samples));
@@ -243,6 +287,7 @@ public final class VehicleCalibration {
         maid = null;
         vehicle = null;
         tick = 0;
+        stagingTicks = 0;
         samples.clear();
     }
 
@@ -314,9 +359,9 @@ public final class VehicleCalibration {
                           float mainEngineHealth, float power, boolean forward, boolean engineStarted,
                           boolean engineReady, boolean onGround, boolean driver, int seat, int vehicleTick,
                           int maidTick, boolean batonBound, boolean targetActive, int chunksLoaded, long heapBytes,
-                          Network network) {}
+                          Network network, int residentRouteChunks, int pitchCommands, int serverTick) {}
 
-    private record Trial(String scenario, String engineType, double cpuMs, long gcCollectionMs, DiskIo diskIo,
+    private record Trial(String scenario, String engineType, String terrain, double cpuMs, long gcCollectionMs, DiskIo diskIo,
                          long chunkLoads, long newChunkLoads, long ticketLevelChanges, long raisedTickets,
                          long loweredTickets, List<Sample> samples) {}
 

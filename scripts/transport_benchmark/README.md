@@ -88,3 +88,36 @@ done
 ```
 
 `PREGENERATED` and `UNEXPLORED` each point to a separate directory named `transport-baseline`. Choose unused report directories and run these processes sequentially. The first run in each pregenerated directory starts a fresh JVM. File cache warmth requires separate evidence from chunk reads and disk I/O. See the [control validation report](../../docs/TRANSPORT_CONTROLLED_03329_RU.md) and [machine-readable evidence](../../docs/evidence/transport-controlled-03329.json) for the recorded inputs and results.
+
+## Independent terrain repeats
+
+Use `--terrain fresh`, `cold`, or `warm` with a closed snapshot and one trial per scenario in each JVM. `--case all --origin 4096 4096` starts GROUND at x=4096, AIR at x=5120 and PROMAID at x=6144. Each uses z=4096. The spacing keeps the initial player view radius of one route away from the others. Retain the same seed, pack, and launch flags. Prepare the explored snapshot with Chunky on a copy, then stop after saving the generated terrain. In the fresh snapshot none of the launch anchor chunks should exist. Both snapshots retain the same world seed.
+
+The runner measures Linux page residency (`mincore`) on the actual copied Anvil files immediately before launching Java. A `cold` run requests eviction of those files and checks for at most 5% resident pages. A `warm` run reads the files and checks for at least 95%. Neither affects global OS caches. Read the resident fraction in `inputs.json`. Those observations describe launch. Chunks can enter the file cache or server memory during staging and warmup. The trace separately samples the 22 centerline chunks with nonloading `getChunkNow` calls. Even a resident centerline can have streamed chunks outside that line or during earlier setup. The ground road is built before measurement, so fresh generation for that case only describes terrain around the artificial road.
+
+The replay retains stock client throttle input and uses the stock `VehicleEntity.mouseInput` handler once per server tick to drive pitch for the player AH-6. Promaid uses the same in-game baton binding, task target and autonomous vehicle controller as the original calibration. The replay has 180 ticks of staging, 180 vehicle warmup ticks and 180 measured ticks for each case. `wall_clock_tps` is the uncapped count divided by elapsed time. The legacy `tps` field is capped at 20. Tick durations exclude the baseline sample, and percentile ranks use the ceiling of the sample count times each percentile. For JFR analysis, slow means a tick longer than 50 ms. An overlap is temporal evidence from recorded events.
+
+```bash
+launcher=scripts/transport_benchmark/launch_vehicle_calibration.py
+analyzer=scripts/transport_benchmark/summarize_vehicle_calibration.py
+common=(--cache "$CACHE" --payload "$CLIENT" --mrpack "$PACK" --case all --origin 4096 4096)
+for replicate in 1 2; do
+  if [ "$replicate" -eq 1 ]; then order=(fresh cold warm); else order=(warm cold fresh); fi
+  for terrain in "${order[@]}"; do
+    snapshot=$PREGENERATED
+    if [ "$terrain" = fresh ]; then snapshot=$UNEXPLORED; fi
+    python "$launcher" "${common[@]}" --terrain "$terrain" --world "$snapshot" \
+      --report "$RESULTS/$terrain-$replicate"
+  done
+done
+for replicate in 1 2; do
+  for other in cold warm; do
+    python "$analyzer" "$RESULTS/fresh-$replicate/trace.json" \
+      --compare "$RESULTS/$other-$replicate/trace.json"
+  done
+  python "$analyzer" "$RESULTS/cold-$replicate/trace.json" \
+    --compare "$RESULTS/warm-$replicate/trace.json"
+done
+```
+
+Review every result and report failed fixture, cache or route qualifications. Use `--jfr` on each trace to correlate slow ticks with blocking chunk waits and GC. Review the counts of native vehicle and Promaid stack samples separately from the raw entity tick counters. The integrated connection provides local packet rates. Authenticated multiplayer and the dedicated server reported by the owner require their own runs.

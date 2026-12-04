@@ -5,6 +5,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import mmap
 import os
 from pathlib import Path
 import shutil
@@ -187,14 +188,79 @@ def capture(command, game, report, xvfb):
             display.wait()
 
 
-def run(cache, payload, mrpack, world, report, case, xvfb, origin, repeat):
+def route_origins(origin, case, terrain):
+    x, z = origin
+    offsets = (0, 1024, 2048) if case == "all" and terrain != "legacy" else (0,)
+    return [(x + offset, z) for offset in offsets]
+
+
+def has_chunk(regions, x, z):
+    path = regions / f"r.{x >> 5}.{z >> 5}.mca"
+    if not path.is_file():
+        return False
+    with path.open("rb") as stream:
+        stream.seek(4 * ((x & 31) + 32 * (z & 31)))
+        return int.from_bytes(stream.read(4), "big") != 0
+
+
+def resident_file_pages(stream):
+    size = os.fstat(stream.fileno()).st_size
+    if not size:
+        return 0, 0
+    pages = (size + mmap.PAGESIZE - 1) // mmap.PAGESIZE
+    vector = (ctypes.c_ubyte * pages)()
+    mincore = ctypes.CDLL(None, use_errno=True).mincore
+    mincore.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_ubyte)]
+    with mmap.mmap(stream.fileno(), size, access=mmap.ACCESS_COPY) as mapping:
+        marker = ctypes.c_char.from_buffer(mapping)
+        try:
+            if mincore(ctypes.addressof(marker), size, vector):
+                error = ctypes.get_errno()
+                raise OSError(error, os.strerror(error))
+        finally:
+            del marker
+    return sum(value & 1 for value in vector), pages
+
+
+def prepare_route_cache(world, origins, terrain):
+    regions = world / "region"
+    anchors = [has_chunk(regions, x >> 4, z >> 4) for x, z in origins]
+    if any(present != (terrain != "fresh") for present in anchors):
+        raise ValueError(f"route anchors do not match {terrain} snapshot: {anchors}")
+    if terrain == "fresh":
+        return {"anchor_chunks_on_disk": anchors, "file_cache": "no route anchors on disk"}
+    selected = {(rx, rz) for x, z in origins
+                for rx in range((x - 288) // 512, (x + 288) // 512 + 1)
+                for rz in range((z - 288) // 512, (z + 640) // 512 + 1)}
+    files = {}
+    for rx, rz in sorted(selected):
+        path = regions / f"r.{rx}.{rz}.mca"
+        if not path.is_file():
+            continue
+        with path.open("rb") as stream:
+            if terrain == "warm":
+                while stream.read(1024 * 1024):
+                    pass
+            else:
+                os.fsync(stream.fileno())
+                os.posix_fadvise(stream.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+            files[path.name] = resident_file_pages(stream)
+    resident = sum(value[0] for value in files.values())
+    total = sum(value[1] for value in files.values())
+    fraction = resident / total if total else None
+    verified = fraction is not None and (fraction >= 0.95 if terrain == "warm" else fraction <= 0.05)
+    return {"anchor_chunks_on_disk": anchors, "file_cache": "PASS" if verified else "BLOCKED",
+            "resident_fraction_at_launch": fraction, "region_pages_resident_total": files}
+
+
+def run(cache, payload, mrpack, world, report, case, xvfb, origin, repeat, terrain):
     if not (world / "level.dat").is_file() or world.name != "transport-baseline":
         raise ValueError("expected a closed, disposable transport-baseline snapshot")
     if any(report == path or report.is_relative_to(path) for path in (cache, payload, world)):
         raise ValueError("report must be outside the input directories")
     verified_jars = verify_payload(payload, mrpack)
     report.mkdir(parents=True, exist_ok=False)
-    (report / "inputs.json").write_text(json.dumps({
+    inputs = {
         "case": case, "version": "0.3.3.29", "mrpack_sha256": sha256(mrpack),
         "verified_client_jars": verified_jars, "level_dat_sha256": sha256(world / "level.dat"),
         "origin": origin, "repetitions": repeat,
@@ -202,7 +268,10 @@ def run(cache, payload, mrpack, world, report, case, xvfb, origin, repeat):
         "java_active_processors": 2, "software_renderer_workers": 2,
         "cpu_quota": Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
         "cgroup_memory_limit": Path("/sys/fs/cgroup/memory.max").read_text().strip(),
-    }, indent=2) + "\n")
+        "terrain": terrain,
+    }
+    inputs_path = report / "inputs.json"
+    inputs_path.write_text(json.dumps(inputs, indent=2) + "\n")
     metadata = (version(cache, MINECRAFT), version(cache, NEOFORGE))
     parent, profile = metadata
     assets = cache / "assets"
@@ -237,12 +306,18 @@ def run(cache, payload, mrpack, world, report, case, xvfb, origin, repeat):
         jvm = arguments(parent["arguments"]["jvm"] + profile["arguments"]["jvm"], variables)
         game_args = arguments(parent["arguments"]["game"] + profile["arguments"]["game"], variables)
         settings = [f"-Dtechquest.vehicleCalibration.output={report}", f"-Dtechquest.vehicleCalibration.case={case}",
+                    f"-Dtechquest.vehicleCalibration.terrain={terrain}",
                     f"-Dtechquest.vehicleCalibration.repetitions={repeat}"]
         if origin is not None:
             settings.append(f"-Dtechquest.vehicleCalibration.origin={origin[0]},{origin[1]}")
         command = ["java", "-Xms1G", "-Xmx4G", "-XX:ActiveProcessorCount=2", *settings,
                    *jvm, profile["mainClass"], *game_args, "--width", "960", "--height", "600",
                    "--quickPlaySingleplayer", "transport-baseline"]
+        if terrain != "legacy":
+            inputs["route_origins"] = route_origins(origin, case, terrain)
+            inputs["cache_at_launch"] = prepare_route_cache(game / "saves" / "transport-baseline",
+                                                          inputs["route_origins"], terrain)
+            inputs_path.write_text(json.dumps(inputs, indent=2) + "\n")
         try:
             capture(command, game, report, xvfb)
         finally:
@@ -260,14 +335,17 @@ def main():
     parser.add_argument("--case", choices=("all", "GROUND", "AIR", "PROMAID"), default="all")
     parser.add_argument("--origin", nargs=2, type=int, metavar=("X", "Z"))
     parser.add_argument("--repeat", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--terrain", choices=("legacy", "fresh", "cold", "warm"), default="legacy")
     parser.add_argument("--xvfb", default="Xvfb")
     args = parser.parse_args()
     if args.repeat > 1 and args.case == "all":
         parser.error("--repeat requires one explicit case")
+    if args.terrain != "legacy" and (args.origin is None or args.repeat != 1):
+        parser.error("terrain qualification needs explicit --origin and one run per JVM")
     if args.origin and any(abs(coordinate) > 20_000 for coordinate in args.origin):
         parser.error("route origin must be within 20,000 blocks of world center")
     run(args.cache, args.payload, args.mrpack, args.world, args.report, args.case, args.xvfb,
-        args.origin, args.repeat)
+        args.origin, args.repeat, args.terrain)
 
 
 if __name__ == "__main__":

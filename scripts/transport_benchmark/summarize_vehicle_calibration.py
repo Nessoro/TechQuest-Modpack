@@ -5,7 +5,7 @@ import argparse
 from collections import Counter
 from datetime import datetime
 import json
-from math import ceil, hypot
+from math import ceil, hypot, isfinite
 from pathlib import Path
 import re
 from statistics import median
@@ -14,15 +14,26 @@ import subprocess
 
 def summarize(trial):
     start, *samples = trial["samples"]
+    if not samples:
+        raise ValueError("trace has no measured server ticks")
     end = samples[-1]
     ticks = end["tick"] - start["tick"]
     if len(samples) != ticks or [sample["tick"] for sample in samples] != list(range(start["tick"] + 1, end["tick"] + 1)):
         raise ValueError("trace has missing or duplicate server ticks")
+    if "serverTick" in start and any(sample["serverTick"] != start["serverTick"] + offset
+                                    for offset, sample in enumerate(samples, 1)):
+        raise ValueError("server tick counter is not contiguous")
+    times = [start["elapsedMs"], *(sample["elapsedMs"] for sample in samples)]
+    if (not all(isfinite(value) for value in times)
+        or any(later <= earlier for earlier, later in zip(times, times[1:]))):
+        raise ValueError("measurement timestamps must be finite and increasing")
     seconds = (end["elapsedMs"] - start["elapsedMs"]) / 1000
     if seconds <= 0:
         raise ValueError("measurement window has no elapsed time")
     distance = hypot(end["x"] - start["x"], end["z"] - start["z"])
     values = sorted(sample["mspt"] for sample in samples)
+    if not all(isfinite(value) and value >= 0 for value in values):
+        raise ValueError("invalid measured tick duration")
     scenario = trial["scenario"]
     if scenario not in {"GROUND", "AIR", "PROMAID"}:
         raise ValueError("unknown transport scenario")
@@ -33,6 +44,9 @@ def summarize(trial):
     ready = sum(sample["engineStarted"] and sample["engineReady"] for sample in samples)
     target = sum(sample["batonBound"] and sample["targetActive"] for sample in samples)
     forward = sum(sample["forward"] for sample in samples)
+    terrain = trial.get("terrain", "legacy")
+    pitch_commands = end.get("pitchCommands", 0) - start.get("pitchCommands", 0)
+    resident_route = [sample.get("residentRouteChunks", -1) for sample in (start, *samples)]
     minimum_distance = 64 if scenario == "GROUND" else 32
     reasons = []
     if ticks < 180 or distance < minimum_distance:
@@ -47,13 +61,17 @@ def summarize(trial):
         reasons.append("Promaid baton binding or travel target was not maintained")
     if scenario == "AIR" and forward < ceil(0.9 * ticks):
         reasons.append("stock player throttle input was not maintained")
+    if scenario == "AIR" and terrain != "legacy" and pitch_commands != ticks:
+        reasons.append("tick-aligned mouse input was not applied for all measured ticks")
     return {
         "scenario": scenario,
+        "terrain": terrain,
         "control_calibration": "BLOCKED" if reasons else "PASS",
         "reasons": reasons,
         "ticks": ticks,
         "seconds": seconds,
         "tps": min(20.0, ticks / seconds),
+        "wall_clock_tps": ticks / seconds,
         "mspt": {f"p{p}": values[ceil(len(values) * p / 100) - 1] for p in (50, 95, 99)},
         "horizontal_displacement": distance,
         "vertical_displacement": end["y"] - start["y"],
@@ -65,6 +83,8 @@ def summarize(trial):
         "airborne_ticks": airborne,
         "engine_ready_ticks": ready,
         "forward_input_ticks": forward,
+        "pitch_commands": pitch_commands,
+        "route_chunk_residency": {"start": resident_route[0], "min": min(resident_route), "end": resident_route[-1]},
         "promaid_target_ticks": target,
         "vehicle_tick_delta": end["vehicleTick"] - start["vehicleTick"],
         "maid_entity_tick_delta": end["maidTick"] - start["maidTick"],
@@ -96,8 +116,9 @@ def compare_routes(left, right, summaries):
     left_stats, right_stats = summaries
     lhs, rhs = left["samples"], right["samples"]
     if (left["scenario"] != right["scenario"] or len(lhs) != len(rhs)
+        or (left_stats["terrain"] == "legacy") != (right_stats["terrain"] == "legacy")
         or left_stats["control_calibration"] != "PASS" or right_stats["control_calibration"] != "PASS"):
-        return {"verdict": "BLOCKED", "reason": "scenario, window or control qualification differs"}
+        return {"verdict": "BLOCKED", "reason": "scenario, window, fixture or control qualification differs"}
     distance_delta = abs(left_stats["horizontal_displacement"] - right_stats["horizontal_displacement"])
     distance_ratio = distance_delta / left_stats["horizontal_displacement"]
     left_speed, right_speed = (median(tick["horizontalVelocity"] for tick in series[1:]) for series in (lhs, rhs))
@@ -144,7 +165,7 @@ def profile_event(profile, kind, fields):
     if kind == "jdk.GCPhasePause":
         counts["gc_pauses"] += 1
         profile["gc_pause_ms"] += milliseconds(fields["duration"])
-        return
+        return "gc_pause"
     if kind in ("minecraft.ChunkRegionRead", "minecraft.ChunkRegionWrite"):
         counter = "chunk_region_reads" if kind.endswith("Read") else "chunk_region_writes"
         counts[counter] += 1
@@ -160,6 +181,7 @@ def profile_event(profile, kind, fields):
     if kind == "jdk.ThreadPark" and chunk_wait:
         counts["server_chunk_wait_parks"] += 1
         profile["observed_chunk_wait_park_ms"] += milliseconds(fields["duration"])
+        return "chunk_wait_park"
     if kind != "jdk.ExecutionSample":
         return
     counts["server_execution_samples"] += 1
@@ -180,8 +202,11 @@ def attach_jfr(path, trials, cases):
     for trial, case in zip(trials, cases):
         profile = {"counts": Counter(), "chunk_generation_stages": Counter(),
                    "observed_chunk_wait_park_ms": 0.0, "gc_pause_ms": 0.0}
-        start, end = (trial["samples"][index]["epochMillis"] for index in (0, -1))
-        windows.append((start, end, profile))
+        baseline, *samples = trial["samples"]
+        slow_ticks = [(sample["tick"], sample["epochMillis"] - sample["mspt"], sample["epochMillis"])
+                      for sample in samples if sample["mspt"] > 50.0]
+        overlaps = {"gc_pause": set(), "chunk_wait_park": set()}
+        windows.append((baseline["epochMillis"], samples[-1]["epochMillis"], profile, slow_ticks, overlaps))
         case["jfr"] = profile
     event_types = ("jdk.GCPhasePause,jdk.ExecutionSample,jdk.ThreadPark,minecraft.ChunkGeneration,"
                    "minecraft.ChunkRegionRead,minecraft.ChunkRegionWrite")
@@ -191,14 +216,21 @@ def attach_jfr(path, trials, cases):
             for event in read_events(profiler.stdout):
                 fields = event["values"]
                 time = datetime.fromisoformat(fields["startTime"]).timestamp() * 1000
-                for start, end, profile in windows:
+                for start, end, profile, slow_ticks, overlaps in windows:
                     if start <= time <= end:
-                        profile_event(profile, event["type"], fields)
+                        reason = profile_event(profile, event["type"], fields)
+                        if reason:
+                            finish = time + milliseconds(fields["duration"])
+                            overlaps[reason].update(tick for tick, before, after in slow_ticks
+                                                    if time < after and finish > before)
             if profiler.wait(timeout=60):
                 raise RuntimeError("could not read JFR capture")
         finally:
             if profiler.poll() is None:
                 profiler.kill()
+    for _, _, profile, slow_ticks, overlaps in windows:
+        profile["slow_ticks_over_50_ms"] = len(slow_ticks)
+        profile["slow_tick_overlap_counts"] = {reason: len(ticks) for reason, ticks in overlaps.items()}
 
 
 def main():

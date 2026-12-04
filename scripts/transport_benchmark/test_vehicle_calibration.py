@@ -1,10 +1,14 @@
 import io
 import json
+import mmap
 from datetime import datetime
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from summarize_vehicle_calibration import attach_jfr, compare_routes, read_events, summarize
+from launch_vehicle_calibration import has_chunk, resident_file_pages, route_origins
 
 
 def trial(scenario, distance, *, airborne, ready, target):
@@ -54,6 +58,44 @@ class ControlEvidenceTests(unittest.TestCase):
         self.assertEqual(compare_routes(left, right, (summarize(left), summarize(right)))["verdict"], "BLOCKED")
         self.assertEqual(compare_routes(left, left, (summarize(left), summarize(left)))["verdict"], "PASS")
 
+    def test_summary_checks_counts_and_keeps_raw_wall_clock_tps(self):
+        candidate = trial("GROUND", 90, airborne=False, ready=False, target=False)
+        for sample in candidate["samples"]:
+            sample["elapsedMs"] *= 0.9
+            sample["serverTick"] = sample["tick"] + 300
+        stats = summarize(candidate)
+        self.assertEqual(stats["ticks"], 180)
+        self.assertEqual(stats["mspt"], {"p50": 10, "p95": 19, "p99": 20})
+        self.assertEqual(stats["tps"], 20)
+        self.assertAlmostEqual(stats["wall_clock_tps"], 180 / 8.1)
+        candidate["samples"][13]["serverTick"] += 1
+        with self.assertRaisesRegex(ValueError, "server tick counter"):
+            summarize(candidate)
+
+    def test_tick_aligned_flight_requires_one_pitch_command_per_tick(self):
+        candidate = trial("AIR", 90, airborne=True, ready=True, target=False)
+        candidate["terrain"] = "cold"
+        for sample in candidate["samples"]:
+            sample["pitchCommands"] = sample["tick"]
+            sample["residentRouteChunks"] = 22
+        self.assertEqual(summarize(candidate)["control_calibration"], "PASS")
+        self.assertEqual(summarize(candidate)["route_chunk_residency"]["min"], 22)
+        candidate["samples"][-1]["pitchCommands"] -= 1
+        self.assertEqual(summarize(candidate)["control_calibration"], "BLOCKED")
+
+    def test_route_anchors_and_file_residency(self):
+        self.assertEqual(route_origins((4096, 4096), "all", "fresh"), [(4096, 4096), (5120, 4096), (6144, 4096)])
+        with tempfile.TemporaryDirectory() as scratch:
+            regions = Path(scratch)
+            path = regions / "r.8.8.mca"
+            path.write_bytes(b"\x00\x00\x02\x01" + bytes(8188))
+            self.assertTrue(has_chunk(regions, 256, 256))
+            self.assertFalse(has_chunk(regions, 257, 256))
+            with path.open("rb") as stream:
+                stream.read()
+                pages = (8192 + mmap.PAGESIZE - 1) // mmap.PAGESIZE
+                self.assertEqual(resident_file_pages(stream), (pages, pages))
+
     def test_jfr_parser_handles_an_event_split_across_reads(self):
         events = [{"type": "fixture", "values": {"padding": "}" * 66000}}, {"type": "second"}]
         text = json.dumps({"recording": {"events": events}})
@@ -61,6 +103,7 @@ class ControlEvidenceTests(unittest.TestCase):
 
     def test_jfr_uses_only_the_measured_window_and_chunk_wait_stack(self):
         candidate = trial("GROUND", 100, airborne=False, ready=False, target=False)
+        candidate["samples"][21]["mspt"] = 80
         measured = "2026-12-03T19:00:01.0+03:00"
         outside = "2026-12-03T18:59:59.0+03:00"
         events = [
@@ -85,6 +128,7 @@ class ControlEvidenceTests(unittest.TestCase):
         jfr = cases[0]["jfr"]
         self.assertEqual(jfr["counts"]["server_chunk_wait_parks"], 1)
         self.assertEqual(jfr["observed_chunk_wait_park_ms"], 125)
+        self.assertEqual(jfr["slow_tick_overlap_counts"], {"gc_pause": 0, "chunk_wait_park": 1})
 
 
 if __name__ == "__main__":
