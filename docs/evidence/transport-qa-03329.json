@@ -1,0 +1,2485 @@
+{
+  "schema": 1,
+  "accepted_payload_baseline": "147f50fdd2f7f9b8ed26e3b91c421de10abb6bfe",
+  "previous_pr91_head": "073572425f40e7edeef213617dfa01030f19df4e",
+  "accepted_main_docs": "69fe09abf833a8d9788a1f484ea671e2a9972f18",
+  "reconciled_merge": "f1e28e1bb009dd653038bf23bb3d6b5965e0e253",
+  "previous_raw_profile_archive_sha256": "aee787d68cf613f1592dffa8ab78e3f7a3dc2a9e092af3d0997cab14782a6cbc",
+  "replay_fixture_source": "6d3fd3863dfc1ce86eb30d1a31409e44e4d01026",
+  "world_seed": 725117024,
+  "stage_ticks": 180,
+  "vehicle_warmup_ticks": 180,
+  "measured_ticks": 180,
+  "measured_sample_count": 180,
+  "test_scope": "graphical client and unpublished integrated Minecraft server in one JVM",
+  "authenticated_dedicated_movement": "BLOCKED",
+  "verified_dedicated_root_cause": "BLOCKED",
+  "production_patch_applied": false,
+  "run_order": [
+    "fresh-1",
+    "cold-1",
+    "warm-1",
+    "warm-2",
+    "cold-2",
+    "fresh-2"
+  ],
+  "runs": [
+    {
+      "label": "fresh-1",
+      "fixture_failed": false,
+      "status": "PASS",
+      "inputs": {
+        "case": "all",
+        "version": "0.3.3.29",
+        "mrpack_sha256": "c4be34b0771ab0ec0437acb14dec625bd272c813575fbcc777c429c36d58fc70",
+        "verified_client_jars": 116,
+        "level_dat_sha256": "78994bae2b42dfcd6a1a8a4dbde7ac6c77778ea461d56fbfcd8c9b9068878681",
+        "origin": [
+          4096,
+          4096
+        ],
+        "repetitions": 1,
+        "options_sha256": "5426c19386b95c1ee3ca42c19eba049df1e5086bbdb8178c1c66d10da08312e2",
+        "java_heap": [
+          "1G",
+          "4G"
+        ],
+        "java_active_processors": 2,
+        "software_renderer_workers": 2,
+        "cpu_quota": "200000 100000",
+        "cgroup_memory_limit": "8589934592",
+        "terrain": "fresh",
+        "route_origins": [
+          [
+            4096,
+            4096
+          ],
+          [
+            5120,
+            4096
+          ],
+          [
+            6144,
+            4096
+          ]
+        ],
+        "cache_at_launch": {
+          "anchor_chunks_on_disk": [
+            false,
+            false,
+            false
+          ],
+          "file_cache": "no route anchors on disk"
+        }
+      },
+      "metrics": [
+        {
+          "scenario": "GROUND",
+          "terrain": "fresh",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 7.607269983999999,
+          "tps": 20.0,
+          "wall_clock_tps": 23.66157641027402,
+          "mspt": {
+            "p50": 27.100805,
+            "p95": 67.095892,
+            "p99": 579.023703
+          },
+          "mspt_total_ms": 6885.081424,
+          "post_to_post_interval_ms": {
+            "p50": 44.18354599999998,
+            "p95": 70.267931,
+            "p99": 580.180077,
+            "max": 599.535457
+          },
+          "horizontal_displacement": 158.3577890642564,
+          "vertical_displacement": 0.0,
+          "start_position": [
+            4096.5,
+            201.0,
+            4227.223435744936
+          ],
+          "end_position": [
+            4096.5,
+            201.0,
+            4385.5812248091925
+          ],
+          "energy_start_end": [
+            4990748,
+            4979228
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 0,
+          "engine_ready_ticks": 0,
+          "forward_input_ticks": 180,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 14,
+            "min": 14,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9652253740755365,
+          "peak_java_heap_bytes": 4087662720,
+          "gc_collection_ms": 195,
+          "disk_io_bytes": {
+            "readBytes": 20480,
+            "writeBytes": 4526080
+          },
+          "loaded_chunks_per_second": 4.337955675216904,
+          "new_chunk_loads": 33,
+          "ticket_level_changes": 9474,
+          "raised_ticket_levels": 5655,
+          "lowered_ticket_levels": 3819,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 39.5205585,
+            "clientReceivedPackets": 288.8395023888889
+          },
+          "jfr_native": {
+            "entity_tick_frames": 215,
+            "gc_pause_ns": 194236060,
+            "gc_pauses": 5,
+            "generation:minecraft:biomes": 48,
+            "generation:minecraft:carvers": 47,
+            "generation:minecraft:features": 47,
+            "generation:minecraft:full": 45,
+            "generation:minecraft:initialize_light": 47,
+            "generation:minecraft:light": 51,
+            "generation:minecraft:noise": 46,
+            "generation:minecraft:spawn": 45,
+            "generation:minecraft:structure_references": 48,
+            "generation:minecraft:structure_starts": 48,
+            "generation:minecraft:surface": 47,
+            "promaid_frames": 8,
+            "region_read": 120,
+            "region_write": 710,
+            "server_chunk_wait_park_ns": 391032011,
+            "server_chunk_wait_parks": 12,
+            "server_chunk_wait_samples": 6,
+            "server_execution_samples": 306,
+            "vehicle_frames": 21
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 33,
+            "cache_at_launch": "no route anchors on disk",
+            "minimum_centerline_chunks_while_measuring": 14
+          }
+        },
+        {
+          "scenario": "AIR",
+          "terrain": "fresh",
+          "control_calibration": "BLOCKED",
+          "reasons": [
+            "stock player throttle input was not maintained"
+          ],
+          "ticks": 180,
+          "seconds": 16.536663411000003,
+          "tps": 10.884904380424532,
+          "wall_clock_tps": 10.884904380424532,
+          "mspt": {
+            "p50": 39.508479,
+            "p95": 59.738939,
+            "p99": 3044.563712
+          },
+          "mspt_total_ms": 15616.140459,
+          "post_to_post_interval_ms": {
+            "p50": 46.861503000000084,
+            "p95": 74.3003450000001,
+            "p99": 3044.863055,
+            "max": 6031.893871
+          },
+          "horizontal_displacement": 221.95856785589686,
+          "vertical_displacement": 58.219073990208244,
+          "start_position": [
+            5120.502565279589,
+            235.23918717536577,
+            4119.166350987528
+          ],
+          "end_position": [
+            5120.505805094338,
+            293.458261165574,
+            4341.12491881978
+          ],
+          "energy_start_end": [
+            4966654,
+            4921012
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 159,
+          "pitch_commands": 180,
+          "route_chunk_residency": {
+            "start": 4,
+            "min": 4,
+            "end": 17
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9598875053864393,
+          "peak_java_heap_bytes": 4076546088,
+          "gc_collection_ms": 290,
+          "disk_io_bytes": {
+            "readBytes": 4096,
+            "writeBytes": 2088960
+          },
+          "loaded_chunks_per_second": 4.414433443172171,
+          "new_chunk_loads": 73,
+          "ticket_level_changes": 3256,
+          "raised_ticket_levels": 3203,
+          "lowered_ticket_levels": 53,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 59.00680900555555,
+            "clientReceivedPackets": 87.79853514444444
+          },
+          "jfr_native": {
+            "entity_tick_frames": 105,
+            "gc_pause_ns": 289348874,
+            "gc_pauses": 9,
+            "generation:minecraft:biomes": 158,
+            "generation:minecraft:carvers": 130,
+            "generation:minecraft:features": 104,
+            "generation:minecraft:full": 66,
+            "generation:minecraft:initialize_light": 104,
+            "generation:minecraft:light": 74,
+            "generation:minecraft:noise": 131,
+            "generation:minecraft:spawn": 66,
+            "generation:minecraft:structure_references": 158,
+            "generation:minecraft:structure_starts": 360,
+            "generation:minecraft:surface": 130,
+            "promaid_frames": 3,
+            "region_write": 14,
+            "route_chunk_region_write": 1,
+            "server_chunk_wait_park_ns": 2892076434,
+            "server_chunk_wait_parks": 96,
+            "server_chunk_wait_samples": 25,
+            "server_execution_samples": 187,
+            "vehicle_frames": 8
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 73,
+            "cache_at_launch": "no route anchors on disk",
+            "minimum_centerline_chunks_while_measuring": 4
+          }
+        },
+        {
+          "scenario": "PROMAID",
+          "terrain": "fresh",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 18.30370439,
+          "tps": 9.834074904440696,
+          "wall_clock_tps": 9.834074904440696,
+          "mspt": {
+            "p50": 8.132442,
+            "p95": 51.059282,
+            "p99": 233.407494
+          },
+          "mspt_total_ms": 3347.267412,
+          "post_to_post_interval_ms": {
+            "p50": 10.315897000000405,
+            "p95": 99.0027399999999,
+            "p99": 4600.938125,
+            "max": 9155.873583
+          },
+          "horizontal_displacement": 116.18555523711692,
+          "vertical_displacement": 16.379746313109422,
+          "start_position": [
+            6144.502230110749,
+            231.55175913492167,
+            4166.639030910016
+          ],
+          "end_position": [
+            6144.504811120428,
+            247.9315054480311,
+            4282.824586118465
+          ],
+          "energy_start_end": [
+            4969780,
+            4933396
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 0,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 6,
+            "min": 6,
+            "end": 15
+          },
+          "promaid_target_ticks": 180,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 18,
+          "cpu_equivalent_cores": 1.9553418934996252,
+          "peak_java_heap_bytes": 4075458936,
+          "gc_collection_ms": 5168,
+          "disk_io_bytes": {
+            "readBytes": 40960,
+            "writeBytes": 3985408
+          },
+          "loaded_chunks_per_second": 3.3872924670851288,
+          "new_chunk_loads": 62,
+          "ticket_level_changes": 1643,
+          "raised_ticket_levels": 1609,
+          "lowered_ticket_levels": 34,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 40.11379544444445,
+            "clientReceivedPackets": 49.01942751111111
+          },
+          "jfr_native": {
+            "entity_tick_frames": 69,
+            "gc_pause_ns": 5168336310,
+            "gc_pauses": 6,
+            "generation:minecraft:biomes": 123,
+            "generation:minecraft:carvers": 101,
+            "generation:minecraft:features": 83,
+            "generation:minecraft:full": 59,
+            "generation:minecraft:initialize_light": 83,
+            "generation:minecraft:light": 74,
+            "generation:minecraft:noise": 99,
+            "generation:minecraft:spawn": 80,
+            "generation:minecraft:structure_references": 123,
+            "generation:minecraft:structure_starts": 267,
+            "generation:minecraft:surface": 101,
+            "promaid_frames": 124,
+            "region_write": 57,
+            "server_chunk_wait_park_ns": 7420101159,
+            "server_chunk_wait_parks": 80,
+            "server_chunk_wait_samples": 112,
+            "server_execution_samples": 321,
+            "vehicle_frames": 11
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 62,
+            "cache_at_launch": "no route anchors on disk",
+            "minimum_centerline_chunks_while_measuring": 6
+          }
+        }
+      ],
+      "captures_sha256": {
+        "inputs.json": "e1ee76307270118a80a3e2fd4b239ebf28cbae1cff95dacb7bdf499c16a94e46",
+        "trace.json": "ae1b08c77f9e501587cdd16bd4b66398cdba7e35ae0844be1e4691a5f53c938a",
+        "client-2026-12-05-030546.jfr": "3d1d428a1c45a063ad0a4076d96b6523327e931b738d4911c6fcd46c5151118e",
+        "profile-2026-12-05_03.10.32.sparkprofile": "6f163ccf6f65c16785c9c0228c9572e413ef040c17b121c49d74d0c4707628ea"
+      }
+    },
+    {
+      "label": "cold-1",
+      "fixture_failed": false,
+      "status": "PASS",
+      "inputs": {
+        "case": "all",
+        "version": "0.3.3.29",
+        "mrpack_sha256": "c4be34b0771ab0ec0437acb14dec625bd272c813575fbcc777c429c36d58fc70",
+        "verified_client_jars": 116,
+        "level_dat_sha256": "78994bae2b42dfcd6a1a8a4dbde7ac6c77778ea461d56fbfcd8c9b9068878681",
+        "origin": [
+          4096,
+          4096
+        ],
+        "repetitions": 1,
+        "options_sha256": "5426c19386b95c1ee3ca42c19eba049df1e5086bbdb8178c1c66d10da08312e2",
+        "java_heap": [
+          "1G",
+          "4G"
+        ],
+        "java_active_processors": 2,
+        "software_renderer_workers": 2,
+        "cpu_quota": "200000 100000",
+        "cgroup_memory_limit": "8589934592",
+        "terrain": "cold",
+        "route_origins": [
+          [
+            4096,
+            4096
+          ],
+          [
+            5120,
+            4096
+          ],
+          [
+            6144,
+            4096
+          ]
+        ],
+        "cache_at_launch": {
+          "anchor_chunks_on_disk": [
+            true,
+            true,
+            true
+          ],
+          "file_cache": "PASS",
+          "resident_fraction_at_launch": 0.0,
+          "region_pages_resident_total": {
+            "r.7.7.mca": [
+              0,
+              1734
+            ],
+            "r.7.8.mca": [
+              0,
+              2360
+            ],
+            "r.7.9.mca": [
+              0,
+              1811
+            ],
+            "r.8.7.mca": [
+              0,
+              1694
+            ],
+            "r.8.8.mca": [
+              0,
+              2315
+            ],
+            "r.8.9.mca": [
+              0,
+              1737
+            ],
+            "r.9.7.mca": [
+              0,
+              1908
+            ],
+            "r.9.8.mca": [
+              0,
+              2506
+            ],
+            "r.9.9.mca": [
+              0,
+              689
+            ],
+            "r.10.7.mca": [
+              0,
+              1862
+            ],
+            "r.10.8.mca": [
+              0,
+              2472
+            ],
+            "r.10.9.mca": [
+              0,
+              654
+            ],
+            "r.11.7.mca": [
+              0,
+              2186
+            ],
+            "r.11.8.mca": [
+              0,
+              2944
+            ],
+            "r.11.9.mca": [
+              0,
+              834
+            ],
+            "r.12.7.mca": [
+              0,
+              1978
+            ],
+            "r.12.8.mca": [
+              0,
+              2697
+            ],
+            "r.12.9.mca": [
+              0,
+              716
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "scenario": "GROUND",
+          "terrain": "cold",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 7.944958413,
+          "tps": 20.0,
+          "wall_clock_tps": 22.655876927621623,
+          "mspt": {
+            "p50": 25.760679,
+            "p95": 60.405478,
+            "p99": 164.792061
+          },
+          "mspt_total_ms": 5794.50531,
+          "post_to_post_interval_ms": {
+            "p50": 41.40052900000046,
+            "p95": 104.69485299999997,
+            "p99": 182.143736,
+            "max": 211.89640099999997
+          },
+          "horizontal_displacement": 158.35777539168066,
+          "vertical_displacement": 0.0,
+          "start_position": [
+            4096.5,
+            201.0,
+            4219.305559808164
+          ],
+          "end_position": [
+            4096.5,
+            201.0,
+            4377.663335199844
+          ],
+          "energy_start_end": [
+            4991324,
+            4979804
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 0,
+          "engine_ready_ticks": 0,
+          "forward_input_ticks": 180,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 15,
+            "min": 15,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.942112116628898,
+          "peak_java_heap_bytes": 4066012880,
+          "gc_collection_ms": 75,
+          "disk_io_bytes": {
+            "readBytes": 110592,
+            "writeBytes": 4321280
+          },
+          "loaded_chunks_per_second": 22.907608893484085,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 11292,
+          "raised_ticket_levels": 7505,
+          "lowered_ticket_levels": 3787,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 42.72961831666667,
+            "clientReceivedPackets": 282.56012516666664
+          },
+          "jfr_native": {
+            "entity_tick_frames": 300,
+            "gc_pause_ns": 74938754,
+            "gc_pauses": 1,
+            "promaid_frames": 25,
+            "region_read": 407,
+            "region_write": 468,
+            "server_chunk_wait_samples": 5,
+            "server_execution_samples": 439,
+            "vehicle_frames": 25
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 15
+          }
+        },
+        {
+          "scenario": "AIR",
+          "terrain": "cold",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 10.680690943,
+          "tps": 16.85284228900658,
+          "wall_clock_tps": 16.85284228900658,
+          "mspt": {
+            "p50": 22.646151,
+            "p95": 59.724633,
+            "p99": 118.308583
+          },
+          "mspt_total_ms": 5731.068263,
+          "post_to_post_interval_ms": {
+            "p50": 50.311837000000196,
+            "p95": 105.2286550000008,
+            "p99": 198.45404199999984,
+            "max": 1075.9430509999997
+          },
+          "horizontal_displacement": 222.04015686501074,
+          "vertical_displacement": 59.662775214773575,
+          "start_position": [
+            5120.502861713765,
+            239.782110141152,
+            4118.879524236959
+          ],
+          "end_position": [
+            5120.505858749823,
+            299.4448853559256,
+            4340.919681081743
+          ],
+          "energy_start_end": [
+            4963594,
+            4917694
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 180,
+          "pitch_commands": 180,
+          "route_chunk_residency": {
+            "start": 12,
+            "min": 12,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9577385125729314,
+          "peak_java_heap_bytes": 4069191544,
+          "gc_collection_ms": 368,
+          "disk_io_bytes": {
+            "readBytes": 401408,
+            "writeBytes": 7716864
+          },
+          "loaded_chunks_per_second": 20.2234107468079,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 10354,
+          "raised_ticket_levels": 7402,
+          "lowered_ticket_levels": 2952,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 67.04818307777778,
+            "clientReceivedPackets": 191.82611972222222
+          },
+          "jfr_native": {
+            "entity_tick_frames": 291,
+            "gc_pause_ns": 367846572,
+            "gc_pauses": 6,
+            "promaid_frames": 11,
+            "region_read": 249,
+            "region_write": 550,
+            "route_chunk_region_read": 3,
+            "route_chunk_region_write": 2,
+            "server_chunk_wait_samples": 12,
+            "server_execution_samples": 621,
+            "vehicle_frames": 10
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 12
+          }
+        },
+        {
+          "scenario": "PROMAID",
+          "terrain": "cold",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 12.360094101000001,
+          "tps": 14.562995922938562,
+          "wall_clock_tps": 14.562995922938562,
+          "mspt": {
+            "p50": 25.334745,
+            "p95": 71.849773,
+            "p99": 102.165869
+          },
+          "mspt_total_ms": 5884.188823,
+          "post_to_post_interval_ms": {
+            "p50": 55.770909999999276,
+            "p95": 115.08269100000052,
+            "p99": 287.373282999999,
+            "max": 1174.5204940000003
+          },
+          "horizontal_displacement": 116.18555523711692,
+          "vertical_displacement": 16.379746313109422,
+          "start_position": [
+            6144.502230110749,
+            231.55175913492167,
+            4166.639030910016
+          ],
+          "end_position": [
+            6144.504811120428,
+            247.9315054480311,
+            4282.824586118465
+          ],
+          "energy_start_end": [
+            4969780,
+            4933396
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 0,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 13,
+            "min": 13,
+            "end": 22
+          },
+          "promaid_target_ticks": 180,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 180,
+          "cpu_equivalent_cores": 1.959532006964289,
+          "peak_java_heap_bytes": 4078352448,
+          "gc_collection_ms": 207,
+          "disk_io_bytes": {
+            "readBytes": 6356992,
+            "writeBytes": 7958528
+          },
+          "loaded_chunks_per_second": 23.3007934767017,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 6313,
+          "raised_ticket_levels": 5962,
+          "lowered_ticket_levels": 351,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 47.660068327777786,
+            "clientReceivedPackets": 228.78866138888887
+          },
+          "jfr_native": {
+            "entity_tick_frames": 309,
+            "gc_pause_ns": 208164749,
+            "gc_pauses": 7,
+            "promaid_frames": 27,
+            "region_read": 1936,
+            "region_write": 240,
+            "server_chunk_wait_samples": 11,
+            "server_execution_samples": 701,
+            "vehicle_frames": 19
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 13
+          }
+        }
+      ],
+      "captures_sha256": {
+        "inputs.json": "a4a3b16f0ad40dcf11387d877a4113903003427daedb27a291e5ad8c8199fbea",
+        "trace.json": "ee8621beb3b6c2a87cbbd6f67e790e7eec49882555a28110129c7493d8ca2d41",
+        "client-2026-12-05-031405.jfr": "48dbc2aaf132e37fd71c3d27c41b4b9b498040d92d3d9fa72f764cbc4564164f",
+        "profile-2026-12-05_03.16.34.sparkprofile": "512b3f2980e02defadc20aa3dd4b2345dcd50a4c64211801cbf8177618671ac6"
+      }
+    },
+    {
+      "label": "warm-1",
+      "fixture_failed": false,
+      "status": "PASS",
+      "inputs": {
+        "case": "all",
+        "version": "0.3.3.29",
+        "mrpack_sha256": "c4be34b0771ab0ec0437acb14dec625bd272c813575fbcc777c429c36d58fc70",
+        "verified_client_jars": 116,
+        "level_dat_sha256": "78994bae2b42dfcd6a1a8a4dbde7ac6c77778ea461d56fbfcd8c9b9068878681",
+        "origin": [
+          4096,
+          4096
+        ],
+        "repetitions": 1,
+        "options_sha256": "5426c19386b95c1ee3ca42c19eba049df1e5086bbdb8178c1c66d10da08312e2",
+        "java_heap": [
+          "1G",
+          "4G"
+        ],
+        "java_active_processors": 2,
+        "software_renderer_workers": 2,
+        "cpu_quota": "200000 100000",
+        "cgroup_memory_limit": "8589934592",
+        "terrain": "warm",
+        "route_origins": [
+          [
+            4096,
+            4096
+          ],
+          [
+            5120,
+            4096
+          ],
+          [
+            6144,
+            4096
+          ]
+        ],
+        "cache_at_launch": {
+          "anchor_chunks_on_disk": [
+            true,
+            true,
+            true
+          ],
+          "file_cache": "PASS",
+          "resident_fraction_at_launch": 1.0,
+          "region_pages_resident_total": {
+            "r.7.7.mca": [
+              1734,
+              1734
+            ],
+            "r.7.8.mca": [
+              2360,
+              2360
+            ],
+            "r.7.9.mca": [
+              1811,
+              1811
+            ],
+            "r.8.7.mca": [
+              1694,
+              1694
+            ],
+            "r.8.8.mca": [
+              2315,
+              2315
+            ],
+            "r.8.9.mca": [
+              1737,
+              1737
+            ],
+            "r.9.7.mca": [
+              1908,
+              1908
+            ],
+            "r.9.8.mca": [
+              2506,
+              2506
+            ],
+            "r.9.9.mca": [
+              689,
+              689
+            ],
+            "r.10.7.mca": [
+              1862,
+              1862
+            ],
+            "r.10.8.mca": [
+              2472,
+              2472
+            ],
+            "r.10.9.mca": [
+              654,
+              654
+            ],
+            "r.11.7.mca": [
+              2186,
+              2186
+            ],
+            "r.11.8.mca": [
+              2944,
+              2944
+            ],
+            "r.11.9.mca": [
+              834,
+              834
+            ],
+            "r.12.7.mca": [
+              1978,
+              1978
+            ],
+            "r.12.8.mca": [
+              2697,
+              2697
+            ],
+            "r.12.9.mca": [
+              716,
+              716
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "scenario": "GROUND",
+          "terrain": "warm",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 11.945757347999999,
+          "tps": 15.068111192643322,
+          "wall_clock_tps": 15.068111192643322,
+          "mspt": {
+            "p50": 31.982158,
+            "p95": 75.178124,
+            "p99": 91.60767
+          },
+          "mspt_total_ms": 6594.74858,
+          "post_to_post_interval_ms": {
+            "p50": 48.787178000000495,
+            "p95": 104.92525699999987,
+            "p99": 205.59801100000004,
+            "max": 2621.4147220000004
+          },
+          "horizontal_displacement": 158.35778842239142,
+          "vertical_displacement": 0.0,
+          "start_position": [
+            4096.5,
+            201.0,
+            4226.343670874651
+          ],
+          "end_position": [
+            4096.5,
+            201.0,
+            4384.701459297043
+          ],
+          "energy_start_end": [
+            4990812,
+            4979292
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 0,
+          "engine_ready_ticks": 0,
+          "forward_input_ticks": 180,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 19,
+            "min": 19,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9806195045441166,
+          "peak_java_heap_bytes": 4057460928,
+          "gc_collection_ms": 239,
+          "disk_io_bytes": {
+            "readBytes": 1343488,
+            "writeBytes": 29216768
+          },
+          "loaded_chunks_per_second": 12.891606242594843,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 7974,
+          "raised_ticket_levels": 5780,
+          "lowered_ticket_levels": 2194,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 46.96323722777778,
+            "clientReceivedPackets": 192.87257080555557
+          },
+          "jfr_native": {
+            "entity_tick_frames": 324,
+            "gc_pause_ns": 238935527,
+            "gc_pauses": 5,
+            "promaid_frames": 12,
+            "region_read": 1251,
+            "region_write": 1034,
+            "route_chunk_region_write": 8,
+            "server_chunk_wait_samples": 13,
+            "server_execution_samples": 584,
+            "vehicle_frames": 12
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 19
+          }
+        },
+        {
+          "scenario": "AIR",
+          "terrain": "warm",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 8.783510178,
+          "tps": 20.0,
+          "wall_clock_tps": 20.49294602638986,
+          "mspt": {
+            "p50": 16.676677,
+            "p95": 59.165478,
+            "p99": 89.553121
+          },
+          "mspt_total_ms": 4782.467621,
+          "post_to_post_interval_ms": {
+            "p50": 46.54934899999898,
+            "p95": 97.52700199999981,
+            "p99": 119.71650200000022,
+            "max": 129.94313799999986
+          },
+          "horizontal_displacement": 222.05590022771136,
+          "vertical_displacement": 59.66123559559273,
+          "start_position": [
+            5120.502812223654,
+            239.02446416676477,
+            4118.931444655556
+          ],
+          "end_position": [
+            5120.50584770498,
+            298.6856997623575,
+            4340.98734486252
+          ],
+          "energy_start_end": [
+            4964104,
+            4918204
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 180,
+          "pitch_commands": 180,
+          "route_chunk_residency": {
+            "start": 19,
+            "min": 19,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9718768065392909,
+          "peak_java_heap_bytes": 4075413896,
+          "gc_collection_ms": 232,
+          "disk_io_bytes": {
+            "readBytes": 1298432,
+            "writeBytes": 2818048
+          },
+          "loaded_chunks_per_second": 25.388483132694105,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 9598,
+          "raised_ticket_levels": 6887,
+          "lowered_ticket_levels": 2711,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 70.30549807777778,
+            "clientReceivedPackets": 241.71741088888888
+          },
+          "jfr_native": {
+            "entity_tick_frames": 269,
+            "gc_pause_ns": 232398049,
+            "gc_pauses": 5,
+            "promaid_frames": 16,
+            "region_read": 244,
+            "region_write": 213,
+            "route_chunk_region_write": 5,
+            "server_chunk_wait_samples": 9,
+            "server_execution_samples": 572,
+            "vehicle_frames": 9
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 19
+          }
+        },
+        {
+          "scenario": "PROMAID",
+          "terrain": "warm",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 10.239726017,
+          "tps": 17.578595335574786,
+          "wall_clock_tps": 17.578595335574786,
+          "mspt": {
+            "p50": 18.22863,
+            "p95": 64.683372,
+            "p99": 93.8885
+          },
+          "mspt_total_ms": 4863.134489,
+          "post_to_post_interval_ms": {
+            "p50": 49.476519000001645,
+            "p95": 105.63955699999951,
+            "p99": 157.233408,
+            "max": 889.6860070000002
+          },
+          "horizontal_displacement": 116.1855552497504,
+          "vertical_displacement": 16.379746419401698,
+          "start_position": [
+            6144.502229258734,
+            231.55175897526567,
+            4166.639037671976
+          ],
+          "end_position": [
+            6144.504809230438,
+            247.93150539466737,
+            4282.824592893082
+          ],
+          "energy_start_end": [
+            4969780,
+            4933396
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 0,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 19,
+            "min": 19,
+            "end": 22
+          },
+          "promaid_target_ticks": 180,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 180,
+          "cpu_equivalent_cores": 1.9141137143181435,
+          "peak_java_heap_bytes": 4073690104,
+          "gc_collection_ms": 184,
+          "disk_io_bytes": {
+            "readBytes": 3334144,
+            "writeBytes": 4751360
+          },
+          "loaded_chunks_per_second": 24.512374606829287,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 5033,
+          "raised_ticket_levels": 5026,
+          "lowered_ticket_levels": 7,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 49.417956116666666,
+            "clientReceivedPackets": 270.28895694444446
+          },
+          "jfr_native": {
+            "entity_tick_frames": 280,
+            "gc_pause_ns": 182705133,
+            "gc_pauses": 6,
+            "promaid_frames": 41,
+            "region_read": 282,
+            "region_write": 133,
+            "route_chunk_region_write": 2,
+            "server_chunk_wait_samples": 13,
+            "server_execution_samples": 679,
+            "vehicle_frames": 13
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 19
+          }
+        }
+      ],
+      "captures_sha256": {
+        "inputs.json": "994afef3339a42700b11f988f4284b33ecf12d8b391a40b40925d12612bf56ad",
+        "trace.json": "b2a1ec28f4b4d0bb7fc6f1a35dda5945bbabd79dc45488a5be33da86b6446640",
+        "client-2026-12-05-032005.jfr": "ba63a9aee18bf4b70090fd8c8313d34d92a4852f02f215b5e687222ac9dd55c5",
+        "profile-2026-12-05_03.22.31.sparkprofile": "b05d295f7ad91ff4486894fb8bc1b125444aea6e57d8869414340efa04bceaae"
+      }
+    },
+    {
+      "label": "warm-2",
+      "fixture_failed": false,
+      "status": "PASS",
+      "inputs": {
+        "case": "all",
+        "version": "0.3.3.29",
+        "mrpack_sha256": "c4be34b0771ab0ec0437acb14dec625bd272c813575fbcc777c429c36d58fc70",
+        "verified_client_jars": 116,
+        "level_dat_sha256": "78994bae2b42dfcd6a1a8a4dbde7ac6c77778ea461d56fbfcd8c9b9068878681",
+        "origin": [
+          4096,
+          4096
+        ],
+        "repetitions": 1,
+        "options_sha256": "5426c19386b95c1ee3ca42c19eba049df1e5086bbdb8178c1c66d10da08312e2",
+        "java_heap": [
+          "1G",
+          "4G"
+        ],
+        "java_active_processors": 2,
+        "software_renderer_workers": 2,
+        "cpu_quota": "200000 100000",
+        "cgroup_memory_limit": "8589934592",
+        "terrain": "warm",
+        "route_origins": [
+          [
+            4096,
+            4096
+          ],
+          [
+            5120,
+            4096
+          ],
+          [
+            6144,
+            4096
+          ]
+        ],
+        "cache_at_launch": {
+          "anchor_chunks_on_disk": [
+            true,
+            true,
+            true
+          ],
+          "file_cache": "PASS",
+          "resident_fraction_at_launch": 1.0,
+          "region_pages_resident_total": {
+            "r.7.7.mca": [
+              1734,
+              1734
+            ],
+            "r.7.8.mca": [
+              2360,
+              2360
+            ],
+            "r.7.9.mca": [
+              1811,
+              1811
+            ],
+            "r.8.7.mca": [
+              1694,
+              1694
+            ],
+            "r.8.8.mca": [
+              2315,
+              2315
+            ],
+            "r.8.9.mca": [
+              1737,
+              1737
+            ],
+            "r.9.7.mca": [
+              1908,
+              1908
+            ],
+            "r.9.8.mca": [
+              2506,
+              2506
+            ],
+            "r.9.9.mca": [
+              689,
+              689
+            ],
+            "r.10.7.mca": [
+              1862,
+              1862
+            ],
+            "r.10.8.mca": [
+              2472,
+              2472
+            ],
+            "r.10.9.mca": [
+              654,
+              654
+            ],
+            "r.11.7.mca": [
+              2186,
+              2186
+            ],
+            "r.11.8.mca": [
+              2944,
+              2944
+            ],
+            "r.11.9.mca": [
+              834,
+              834
+            ],
+            "r.12.7.mca": [
+              1978,
+              1978
+            ],
+            "r.12.8.mca": [
+              2697,
+              2697
+            ],
+            "r.12.9.mca": [
+              716,
+              716
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "scenario": "GROUND",
+          "terrain": "warm",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 9.936465527000001,
+          "tps": 18.11509329055613,
+          "wall_clock_tps": 18.11509329055613,
+          "mspt": {
+            "p50": 30.461261,
+            "p95": 62.731846,
+            "p99": 89.092293
+          },
+          "mspt_total_ms": 5989.187927,
+          "post_to_post_interval_ms": {
+            "p50": 48.49956499999962,
+            "p95": 100.93042700000024,
+            "p99": 402.7693789999994,
+            "max": 474.5561929999999
+          },
+          "horizontal_displacement": 158.35694096306815,
+          "vertical_displacement": 0.0,
+          "start_position": [
+            4096.5,
+            201.0,
+            4200.831318481631
+          ],
+          "end_position": [
+            4096.5,
+            201.0,
+            4359.188259444699
+          ],
+          "energy_start_end": [
+            4992668,
+            4981148
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 0,
+          "engine_ready_ticks": 0,
+          "forward_input_ticks": 180,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 19,
+            "min": 19,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.968506804240433,
+          "peak_java_heap_bytes": 4067653576,
+          "gc_collection_ms": 197,
+          "disk_io_bytes": {
+            "readBytes": 778240,
+            "writeBytes": 23814144
+          },
+          "loaded_chunks_per_second": 19.42340558376296,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 6543,
+          "raised_ticket_levels": 5337,
+          "lowered_ticket_levels": 1206,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 49.81197237777777,
+            "clientReceivedPackets": 180.01006794444444
+          },
+          "jfr_native": {
+            "entity_tick_frames": 278,
+            "gc_pause_ns": 197586715,
+            "gc_pauses": 5,
+            "promaid_frames": 15,
+            "region_read": 1339,
+            "region_write": 931,
+            "route_chunk_region_write": 8,
+            "server_chunk_wait_samples": 11,
+            "server_execution_samples": 513,
+            "vehicle_frames": 16
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 19
+          }
+        },
+        {
+          "scenario": "AIR",
+          "terrain": "warm",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 9.07096466,
+          "tps": 19.843534480267724,
+          "wall_clock_tps": 19.843534480267724,
+          "mspt": {
+            "p50": 19.828382,
+            "p95": 65.887288,
+            "p99": 117.052903
+          },
+          "mspt_total_ms": 5110.741948,
+          "post_to_post_interval_ms": {
+            "p50": 47.57962899999984,
+            "p95": 98.5033719999999,
+            "p99": 192.03493200000003,
+            "max": 198.98804900000005
+          },
+          "horizontal_displacement": 222.0407243262908,
+          "vertical_displacement": 59.662756294031,
+          "start_position": [
+            5120.502857660943,
+            239.78210234967986,
+            4118.880126818547
+          ],
+          "end_position": [
+            5120.505850232789,
+            299.44485864371086,
+            4340.920851124672
+          ],
+          "energy_start_end": [
+            4963594,
+            4917694
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 180,
+          "pitch_commands": 180,
+          "route_chunk_residency": {
+            "start": 19,
+            "min": 19,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9589978206353194,
+          "peak_java_heap_bytes": 4068122520,
+          "gc_collection_ms": 184,
+          "disk_io_bytes": {
+            "readBytes": 147456,
+            "writeBytes": 14528512
+          },
+          "loaded_chunks_per_second": 22.048371644741916,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 8433,
+          "raised_ticket_levels": 6306,
+          "lowered_ticket_levels": 2127,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 68.79921687222222,
+            "clientReceivedPackets": 242.20098983333332
+          },
+          "jfr_native": {
+            "entity_tick_frames": 267,
+            "gc_pause_ns": 184767739,
+            "gc_pauses": 5,
+            "promaid_frames": 7,
+            "region_read": 238,
+            "region_write": 427,
+            "route_chunk_region_write": 6,
+            "server_chunk_wait_samples": 20,
+            "server_execution_samples": 513,
+            "vehicle_frames": 11
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 19
+          }
+        },
+        {
+          "scenario": "PROMAID",
+          "terrain": "warm",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 13.132657084,
+          "tps": 13.7062895078027,
+          "wall_clock_tps": 13.7062895078027,
+          "mspt": {
+            "p50": 26.195659,
+            "p95": 67.887568,
+            "p99": 90.214398
+          },
+          "mspt_total_ms": 6074.444818,
+          "post_to_post_interval_ms": {
+            "p50": 58.94823700000052,
+            "p95": 120.23527800000011,
+            "p99": 193.9290249999999,
+            "max": 2200.8522569999986
+          },
+          "horizontal_displacement": 116.18555525916139,
+          "vertical_displacement": 16.379746416918067,
+          "start_position": [
+            6144.502229714641,
+            231.55175899503405,
+            4166.639034161266
+          ],
+          "end_position": [
+            6144.504810239487,
+            247.93150541195212,
+            4282.82458939177
+          ],
+          "energy_start_end": [
+            4969780,
+            4933396
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 0,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 19,
+            "min": 19,
+            "end": 22
+          },
+          "promaid_target_ticks": 180,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 180,
+          "cpu_equivalent_cores": 1.9638067022568424,
+          "peak_java_heap_bytes": 4072142792,
+          "gc_collection_ms": 224,
+          "disk_io_bytes": {
+            "readBytes": 376832,
+            "writeBytes": 15273984
+          },
+          "loaded_chunks_per_second": 17.2090079375745,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 4185,
+          "raised_ticket_levels": 4178,
+          "lowered_ticket_levels": 7,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 47.61751806111111,
+            "clientReceivedPackets": 185.88837661111108
+          },
+          "jfr_native": {
+            "entity_tick_frames": 336,
+            "gc_pause_ns": 223187873,
+            "gc_pauses": 6,
+            "promaid_frames": 42,
+            "region_read": 242,
+            "region_write": 535,
+            "route_chunk_region_write": 3,
+            "server_chunk_wait_samples": 15,
+            "server_execution_samples": 720,
+            "vehicle_frames": 17
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 19
+          }
+        }
+      ],
+      "captures_sha256": {
+        "inputs.json": "994afef3339a42700b11f988f4284b33ecf12d8b391a40b40925d12612bf56ad",
+        "trace.json": "c4554ee64f2a0b907d8a6d61d422799b1c0f48b42164b7064ec03d591d137572",
+        "client-2026-12-05-032556.jfr": "ba6769544dac656403a76b92b4d51e1f1c01f07d0bf1dedf3d20989f0f2972b4",
+        "profile-2026-12-05_03.28.34.sparkprofile": "e9b7508f7cac7ce2abdc2f735ad422066040b61f94dedae8750fe7ae28c479fd"
+      }
+    },
+    {
+      "label": "cold-2",
+      "fixture_failed": false,
+      "status": "PASS",
+      "inputs": {
+        "case": "all",
+        "version": "0.3.3.29",
+        "mrpack_sha256": "c4be34b0771ab0ec0437acb14dec625bd272c813575fbcc777c429c36d58fc70",
+        "verified_client_jars": 116,
+        "level_dat_sha256": "78994bae2b42dfcd6a1a8a4dbde7ac6c77778ea461d56fbfcd8c9b9068878681",
+        "origin": [
+          4096,
+          4096
+        ],
+        "repetitions": 1,
+        "options_sha256": "5426c19386b95c1ee3ca42c19eba049df1e5086bbdb8178c1c66d10da08312e2",
+        "java_heap": [
+          "1G",
+          "4G"
+        ],
+        "java_active_processors": 2,
+        "software_renderer_workers": 2,
+        "cpu_quota": "200000 100000",
+        "cgroup_memory_limit": "8589934592",
+        "terrain": "cold",
+        "route_origins": [
+          [
+            4096,
+            4096
+          ],
+          [
+            5120,
+            4096
+          ],
+          [
+            6144,
+            4096
+          ]
+        ],
+        "cache_at_launch": {
+          "anchor_chunks_on_disk": [
+            true,
+            true,
+            true
+          ],
+          "file_cache": "PASS",
+          "resident_fraction_at_launch": 0.0,
+          "region_pages_resident_total": {
+            "r.7.7.mca": [
+              0,
+              1734
+            ],
+            "r.7.8.mca": [
+              0,
+              2360
+            ],
+            "r.7.9.mca": [
+              0,
+              1811
+            ],
+            "r.8.7.mca": [
+              0,
+              1694
+            ],
+            "r.8.8.mca": [
+              0,
+              2315
+            ],
+            "r.8.9.mca": [
+              0,
+              1737
+            ],
+            "r.9.7.mca": [
+              0,
+              1908
+            ],
+            "r.9.8.mca": [
+              0,
+              2506
+            ],
+            "r.9.9.mca": [
+              0,
+              689
+            ],
+            "r.10.7.mca": [
+              0,
+              1862
+            ],
+            "r.10.8.mca": [
+              0,
+              2472
+            ],
+            "r.10.9.mca": [
+              0,
+              654
+            ],
+            "r.11.7.mca": [
+              0,
+              2186
+            ],
+            "r.11.8.mca": [
+              0,
+              2944
+            ],
+            "r.11.9.mca": [
+              0,
+              834
+            ],
+            "r.12.7.mca": [
+              0,
+              1978
+            ],
+            "r.12.8.mca": [
+              0,
+              2697
+            ],
+            "r.12.9.mca": [
+              0,
+              716
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "scenario": "GROUND",
+          "terrain": "cold",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 8.355425294,
+          "tps": 20.0,
+          "wall_clock_tps": 21.54288904111887,
+          "mspt": {
+            "p50": 21.860887,
+            "p95": 84.399892,
+            "p99": 114.025732
+          },
+          "mspt_total_ms": 6316.906506,
+          "post_to_post_interval_ms": {
+            "p50": 34.47210700000005,
+            "p95": 97.31727099999989,
+            "p99": 154.06982900000003,
+            "max": 316.4062789999998
+          },
+          "horizontal_displacement": 158.35778671574644,
+          "vertical_displacement": 0.0,
+          "start_position": [
+            4096.5,
+            201.0,
+            4224.584141556997
+          ],
+          "end_position": [
+            4096.5,
+            201.0,
+            4382.941928272743
+          ],
+          "energy_start_end": [
+            4990940,
+            4979420
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 0,
+          "engine_ready_ticks": 0,
+          "forward_input_ticks": 180,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 18,
+            "min": 18,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9675838657555231,
+          "peak_java_heap_bytes": 4068237328,
+          "gc_collection_ms": 112,
+          "disk_io_bytes": {
+            "readBytes": 8806400,
+            "writeBytes": 14012416
+          },
+          "loaded_chunks_per_second": 21.423206324223763,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 11535,
+          "raised_ticket_levels": 7301,
+          "lowered_ticket_levels": 4234,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 50.794072122222225,
+            "clientReceivedPackets": 269.02897144444444
+          },
+          "jfr_native": {
+            "entity_tick_frames": 272,
+            "gc_pause_ns": 111718119,
+            "gc_pauses": 2,
+            "promaid_frames": 12,
+            "region_read": 1219,
+            "region_write": 749,
+            "route_chunk_region_write": 5,
+            "server_chunk_wait_samples": 7,
+            "server_execution_samples": 392,
+            "vehicle_frames": 17
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 18
+          }
+        },
+        {
+          "scenario": "AIR",
+          "terrain": "cold",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 8.900427858999999,
+          "tps": 20.0,
+          "wall_clock_tps": 20.223746863807936,
+          "mspt": {
+            "p50": 16.365481,
+            "p95": 64.370732,
+            "p99": 100.554627
+          },
+          "mspt_total_ms": 4542.50356,
+          "post_to_post_interval_ms": {
+            "p50": 29.6600040000003,
+            "p95": 117.31011799999987,
+            "p99": 182.00779899999998,
+            "max": 694.7092509999998
+          },
+          "horizontal_displacement": 222.0248919342672,
+          "vertical_displacement": 59.66415095733694,
+          "start_position": [
+            5120.502905970342,
+            240.53990030111393,
+            4118.826987394968
+          ],
+          "end_position": [
+            5120.505859484651,
+            300.2040512584509,
+            4340.85187930959
+          ],
+          "energy_start_end": [
+            4963084,
+            4917184
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 180,
+          "pitch_commands": 180,
+          "route_chunk_residency": {
+            "start": 12,
+            "min": 12,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9583328213120683,
+          "peak_java_heap_bytes": 4070554872,
+          "gc_collection_ms": 133,
+          "disk_io_bytes": {
+            "readBytes": 409600,
+            "writeBytes": 2174976
+          },
+          "loaded_chunks_per_second": 24.156142087326145,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 9965,
+          "raised_ticket_levels": 7012,
+          "lowered_ticket_levels": 2953,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 67.68320327777778,
+            "clientReceivedPackets": 196.69898616666666
+          },
+          "jfr_native": {
+            "entity_tick_frames": 230,
+            "gc_pause_ns": 132334319,
+            "gc_pauses": 4,
+            "promaid_frames": 12,
+            "region_read": 234,
+            "region_write": 45,
+            "route_chunk_region_read": 3,
+            "server_chunk_wait_samples": 16,
+            "server_execution_samples": 562,
+            "vehicle_frames": 9
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 12
+          }
+        },
+        {
+          "scenario": "PROMAID",
+          "terrain": "cold",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 11.321373871,
+          "tps": 15.899130445738107,
+          "wall_clock_tps": 15.899130445738107,
+          "mspt": {
+            "p50": 18.371765,
+            "p95": 57.184092,
+            "p99": 98.542754
+          },
+          "mspt_total_ms": 4782.623789,
+          "post_to_post_interval_ms": {
+            "p50": 49.47207000000071,
+            "p95": 113.19832599999995,
+            "p99": 316.88526600000023,
+            "max": 1424.443018
+          },
+          "horizontal_displacement": 116.18555523711692,
+          "vertical_displacement": 16.379746313109422,
+          "start_position": [
+            6144.502230110749,
+            231.55175913492167,
+            4166.639030910016
+          ],
+          "end_position": [
+            6144.504811120428,
+            247.9315054480311,
+            4282.824586118465
+          ],
+          "energy_start_end": [
+            4969780,
+            4933396
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 0,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 13,
+            "min": 13,
+            "end": 21
+          },
+          "promaid_target_ticks": 180,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 180,
+          "cpu_equivalent_cores": 1.9564763298505505,
+          "peak_java_heap_bytes": 4064584792,
+          "gc_collection_ms": 231,
+          "disk_io_bytes": {
+            "readBytes": 4018176,
+            "writeBytes": 3813376
+          },
+          "loaded_chunks_per_second": 26.23356523546788,
+          "new_chunk_loads": 0,
+          "ticket_level_changes": 6318,
+          "raised_ticket_levels": 5969,
+          "lowered_ticket_levels": 349,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 48.08510682777778,
+            "clientReceivedPackets": 203.63743266666668
+          },
+          "jfr_native": {
+            "entity_tick_frames": 272,
+            "gc_pause_ns": 231086577,
+            "gc_pauses": 7,
+            "promaid_frames": 36,
+            "region_read": 856,
+            "region_write": 16,
+            "server_chunk_wait_samples": 17,
+            "server_execution_samples": 669,
+            "vehicle_frames": 12
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 0,
+            "cache_at_launch": "PASS",
+            "minimum_centerline_chunks_while_measuring": 13
+          }
+        }
+      ],
+      "captures_sha256": {
+        "inputs.json": "a4a3b16f0ad40dcf11387d877a4113903003427daedb27a291e5ad8c8199fbea",
+        "trace.json": "03e22c62bbdaabf1d0aea4935df53a8014bfb3629e5a22b66d6e0d637d690603",
+        "client-2026-12-05-033158.jfr": "99870cb3fed10ffd63ed04be78672be85199783b0b83d354bf6281f2eba5dac6",
+        "profile-2026-12-05_03.34.26.sparkprofile": "2a15a9b92b959b92aa5d97d97b5e56d3e34bb43a95a3304fc74584e34317e162"
+      }
+    },
+    {
+      "label": "fresh-2",
+      "fixture_failed": false,
+      "status": "PASS",
+      "inputs": {
+        "case": "all",
+        "version": "0.3.3.29",
+        "mrpack_sha256": "c4be34b0771ab0ec0437acb14dec625bd272c813575fbcc777c429c36d58fc70",
+        "verified_client_jars": 116,
+        "level_dat_sha256": "78994bae2b42dfcd6a1a8a4dbde7ac6c77778ea461d56fbfcd8c9b9068878681",
+        "origin": [
+          4096,
+          4096
+        ],
+        "repetitions": 1,
+        "options_sha256": "5426c19386b95c1ee3ca42c19eba049df1e5086bbdb8178c1c66d10da08312e2",
+        "java_heap": [
+          "1G",
+          "4G"
+        ],
+        "java_active_processors": 2,
+        "software_renderer_workers": 2,
+        "cpu_quota": "200000 100000",
+        "cgroup_memory_limit": "8589934592",
+        "terrain": "fresh",
+        "route_origins": [
+          [
+            4096,
+            4096
+          ],
+          [
+            5120,
+            4096
+          ],
+          [
+            6144,
+            4096
+          ]
+        ],
+        "cache_at_launch": {
+          "anchor_chunks_on_disk": [
+            false,
+            false,
+            false
+          ],
+          "file_cache": "no route anchors on disk"
+        }
+      },
+      "metrics": [
+        {
+          "scenario": "GROUND",
+          "terrain": "fresh",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 9.522702349,
+          "tps": 18.902197443869724,
+          "wall_clock_tps": 18.902197443869724,
+          "mspt": {
+            "p50": 41.76281,
+            "p95": 90.74261,
+            "p99": 630.801663
+          },
+          "mspt_total_ms": 8472.526062,
+          "post_to_post_interval_ms": {
+            "p50": 47.666064000000006,
+            "p95": 92.04916800000001,
+            "p99": 636.5475839999999,
+            "max": 913.74179
+          },
+          "horizontal_displacement": 158.35779003833068,
+          "vertical_displacement": 0.0,
+          "start_position": [
+            4096.5,
+            201.0,
+            4228.982965795161
+          ],
+          "end_position": [
+            4096.5,
+            201.0,
+            4387.340755833492
+          ],
+          "energy_start_end": [
+            4990620,
+            4979100
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 0,
+          "engine_ready_ticks": 0,
+          "forward_input_ticks": 180,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 14,
+            "min": 14,
+            "end": 22
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9689789004030962,
+          "peak_java_heap_bytes": 4076196448,
+          "gc_collection_ms": 140,
+          "disk_io_bytes": {
+            "readBytes": 290816,
+            "writeBytes": 4321280
+          },
+          "loaded_chunks_per_second": 3.2553784486664523,
+          "new_chunk_loads": 31,
+          "ticket_level_changes": 10129,
+          "raised_ticket_levels": 5964,
+          "lowered_ticket_levels": 4165,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 41.59604053333334,
+            "clientReceivedPackets": 193.69964794444448
+          },
+          "jfr_native": {
+            "entity_tick_frames": 278,
+            "gc_pause_ns": 140296866,
+            "gc_pauses": 4,
+            "generation:minecraft:biomes": 44,
+            "generation:minecraft:carvers": 46,
+            "generation:minecraft:features": 46,
+            "generation:minecraft:full": 50,
+            "generation:minecraft:initialize_light": 46,
+            "generation:minecraft:light": 50,
+            "generation:minecraft:noise": 44,
+            "generation:minecraft:spawn": 50,
+            "generation:minecraft:structure_references": 44,
+            "generation:minecraft:structure_starts": 44,
+            "generation:minecraft:surface": 46,
+            "promaid_frames": 9,
+            "region_read": 240,
+            "region_write": 649,
+            "server_chunk_wait_park_ns": 469441584,
+            "server_chunk_wait_parks": 14,
+            "server_chunk_wait_samples": 13,
+            "server_execution_samples": 372,
+            "vehicle_frames": 23
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 31,
+            "cache_at_launch": "no route anchors on disk",
+            "minimum_centerline_chunks_while_measuring": 14
+          }
+        },
+        {
+          "scenario": "AIR",
+          "terrain": "fresh",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 14.129609224,
+          "tps": 12.739205815703599,
+          "wall_clock_tps": 12.739205815703599,
+          "mspt": {
+            "p50": 9.754317,
+            "p95": 54.3273,
+            "p99": 2495.572651
+          },
+          "mspt_total_ms": 9321.678949,
+          "post_to_post_interval_ms": {
+            "p50": 47.11570100000017,
+            "p95": 90.99179599999991,
+            "p99": 2533.2809400000006,
+            "max": 2636.362574
+          },
+          "horizontal_displacement": 222.03173255853028,
+          "vertical_displacement": 59.42753185277576,
+          "start_position": [
+            5120.502767921425,
+            238.26699984156124,
+            4118.981113913756
+          ],
+          "end_position": [
+            5120.505848746033,
+            297.694531694337,
+            4341.012846450913
+          ],
+          "energy_start_end": [
+            4964614,
+            4918770
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 168,
+          "pitch_commands": 180,
+          "route_chunk_residency": {
+            "start": 6,
+            "min": 6,
+            "end": 17
+          },
+          "promaid_target_ticks": 0,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 0,
+          "cpu_equivalent_cores": 1.9604222283054982,
+          "peak_java_heap_bytes": 4070065568,
+          "gc_collection_ms": 264,
+          "disk_io_bytes": {
+            "readBytes": 0,
+            "writeBytes": 2445312
+          },
+          "loaded_chunks_per_second": 4.6710421324246525,
+          "new_chunk_loads": 66,
+          "ticket_level_changes": 3913,
+          "raised_ticket_levels": 3628,
+          "lowered_ticket_levels": 285,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 60.19608033333334,
+            "clientReceivedPackets": 143.61710366666665
+          },
+          "jfr_native": {
+            "entity_tick_frames": 85,
+            "gc_pause_ns": 265100021,
+            "gc_pauses": 6,
+            "generation:minecraft:biomes": 151,
+            "generation:minecraft:carvers": 121,
+            "generation:minecraft:features": 97,
+            "generation:minecraft:full": 69,
+            "generation:minecraft:initialize_light": 97,
+            "generation:minecraft:light": 70,
+            "generation:minecraft:noise": 125,
+            "generation:minecraft:spawn": 69,
+            "generation:minecraft:structure_references": 151,
+            "generation:minecraft:structure_starts": 342,
+            "generation:minecraft:surface": 121,
+            "promaid_frames": 5,
+            "region_write": 114,
+            "route_chunk_region_write": 1,
+            "server_chunk_wait_park_ns": 1891756694,
+            "server_chunk_wait_parks": 60,
+            "server_chunk_wait_samples": 14,
+            "server_execution_samples": 182,
+            "vehicle_frames": 14
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 66,
+            "cache_at_launch": "no route anchors on disk",
+            "minimum_centerline_chunks_while_measuring": 6
+          }
+        },
+        {
+          "scenario": "PROMAID",
+          "terrain": "fresh",
+          "control_calibration": "PASS",
+          "reasons": [],
+          "ticks": 180,
+          "seconds": 23.198565862,
+          "tps": 7.759100328475297,
+          "wall_clock_tps": 7.759100328475297,
+          "mspt": {
+            "p50": 8.842233,
+            "p95": 48.906568,
+            "p99": 76.24817
+          },
+          "mspt_total_ms": 4334.74519,
+          "post_to_post_interval_ms": {
+            "p50": 14.635691000000406,
+            "p95": 93.76561700000093,
+            "p99": 5250.382049,
+            "max": 10901.0782
+          },
+          "horizontal_displacement": 116.18555523711692,
+          "vertical_displacement": 16.379746313109422,
+          "start_position": [
+            6144.502230110749,
+            231.55175913492167,
+            4166.639030910016
+          ],
+          "end_position": [
+            6144.504811120428,
+            247.9315054480311,
+            4282.824586118465
+          ],
+          "energy_start_end": [
+            4969780,
+            4933396
+          ],
+          "driver_ticks": 180,
+          "powered_ticks": 180,
+          "airborne_ticks": 180,
+          "engine_ready_ticks": 180,
+          "forward_input_ticks": 0,
+          "pitch_commands": 0,
+          "route_chunk_residency": {
+            "start": 6,
+            "min": 6,
+            "end": 13
+          },
+          "promaid_target_ticks": 180,
+          "vehicle_tick_delta": 180,
+          "maid_entity_tick_delta": 89,
+          "cpu_equivalent_cores": 1.9570175272932138,
+          "peak_java_heap_bytes": 4069866120,
+          "gc_collection_ms": 4901,
+          "disk_io_bytes": {
+            "readBytes": 0,
+            "writeBytes": 5443584
+          },
+          "loaded_chunks_per_second": 2.370836211478563,
+          "new_chunk_loads": 55,
+          "ticket_level_changes": 1705,
+          "raised_ticket_levels": 1688,
+          "lowered_ticket_levels": 17,
+          "client_local_packet_rate_mean": {
+            "clientSentPackets": 40.735484155555554,
+            "clientReceivedPackets": 99.33231234444445
+          },
+          "jfr_native": {
+            "entity_tick_frames": 84,
+            "gc_pause_ns": 4901444941,
+            "gc_pauses": 9,
+            "generation:minecraft:biomes": 123,
+            "generation:minecraft:carvers": 97,
+            "generation:minecraft:features": 81,
+            "generation:minecraft:full": 55,
+            "generation:minecraft:initialize_light": 67,
+            "generation:minecraft:light": 54,
+            "generation:minecraft:noise": 102,
+            "generation:minecraft:spawn": 55,
+            "generation:minecraft:structure_references": 123,
+            "generation:minecraft:structure_starts": 265,
+            "generation:minecraft:surface": 97,
+            "promaid_frames": 50,
+            "region_write": 189,
+            "server_chunk_wait_park_ns": 8459716091,
+            "server_chunk_wait_parks": 128,
+            "server_chunk_wait_samples": 32,
+            "server_execution_samples": 212,
+            "vehicle_frames": 9
+          },
+          "centerline_resident": "BLOCKED",
+          "terrain_validation": {
+            "new_chunk_loads_while_measuring": 55,
+            "cache_at_launch": "no route anchors on disk",
+            "minimum_centerline_chunks_while_measuring": 6
+          }
+        }
+      ],
+      "captures_sha256": {
+        "inputs.json": "e1ee76307270118a80a3e2fd4b239ebf28cbae1cff95dacb7bdf499c16a94e46",
+        "trace.json": "7aebd9d5c3ecc48211ae9dd2d0f1b16edde92cd282ae05acd99f854af73aba5f",
+        "client-2026-12-05-033748.jfr": "5aa03c47e5d5b8d3a3fa29b57daf6f2df8d0990bb8e834832d19629950c1cb8c",
+        "profile-2026-12-05_03.42.35.sparkprofile": "78efc69ed1003db31db2e326a92a50a8273731df731184b5fe16877976b38fad"
+      }
+    }
+  ],
+  "paired_routes": [
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 7.917889609348094,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 8.63397740882706e-08,
+      "relative_median_velocity_delta": 1.4411507118791632e-13,
+      "scenario": "GROUND",
+      "left": "fresh-1",
+      "right": "cold-1"
+    },
+    {
+      "verdict": "BLOCKED",
+      "reason": "scenario, window, fixture or control qualification differs",
+      "scenario": "AIR",
+      "left": "fresh-1",
+      "right": "cold-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.0,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 0.0,
+      "relative_median_velocity_delta": 0.0,
+      "scenario": "PROMAID",
+      "left": "fresh-1",
+      "right": "cold-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.8797655121497883,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 4.053257977600174e-09,
+      "relative_median_velocity_delta": 6.814548024647532e-15,
+      "scenario": "GROUND",
+      "left": "fresh-1",
+      "right": "warm-1"
+    },
+    {
+      "verdict": "BLOCKED",
+      "reason": "scenario, window, fixture or control qualification differs",
+      "scenario": "AIR",
+      "left": "fresh-1",
+      "right": "warm-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 7.03331328213749e-06,
+      "max_vertical_separation": 1.5965599686751375e-07,
+      "relative_distance_delta": 1.0873536075754872e-10,
+      "relative_median_velocity_delta": 6.667806000725894e-10,
+      "scenario": "PROMAID",
+      "left": "fresh-1",
+      "right": "warm-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 7.038124097198306,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 8.228652321527026e-08,
+      "relative_median_velocity_delta": 1.3730052316328857e-13,
+      "scenario": "GROUND",
+      "left": "cold-1",
+      "right": "warm-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.06766378167879772,
+      "max_vertical_separation": 0.7591855935680769,
+      "relative_distance_delta": 7.090322274537783e-05,
+      "relative_median_velocity_delta": 6.663952447151296e-05,
+      "scenario": "AIR",
+      "left": "cold-1",
+      "right": "warm-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 7.03331328213749e-06,
+      "max_vertical_separation": 1.5965599686751375e-07,
+      "relative_distance_delta": 1.0873536075754872e-10,
+      "relative_median_velocity_delta": 6.667806000725894e-10,
+      "scenario": "PROMAID",
+      "left": "cold-1",
+      "right": "warm-1"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 4.398827560748941,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 2.0981501659038447e-08,
+      "relative_median_velocity_delta": 3.482991212597592e-14,
+      "scenario": "GROUND",
+      "left": "fresh-2",
+      "right": "cold-2"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.19367955759174713,
+      "max_vertical_separation": 2.509519564113873,
+      "relative_distance_delta": 3.0809218953754354e-05,
+      "relative_median_velocity_delta": 1.9941271743810828e-05,
+      "scenario": "AIR",
+      "left": "fresh-2",
+      "right": "cold-2"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.0,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 0.0,
+      "relative_median_velocity_delta": 0.0,
+      "scenario": "PROMAID",
+      "left": "fresh-2",
+      "right": "cold-2"
+    },
+    {
+      "verdict": "BLOCKED",
+      "max_horizontal_separation": 28.152496388793224,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 5.3617524108954316e-06,
+      "relative_median_velocity_delta": 8.958985331736988e-12,
+      "scenario": "GROUND",
+      "left": "fresh-2",
+      "right": "warm-2"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.12576602289206415,
+      "max_vertical_separation": 1.7503269493738571,
+      "relative_distance_delta": 4.04976696660415e-05,
+      "relative_median_velocity_delta": 8.679706161344013e-05,
+      "scenario": "AIR",
+      "left": "fresh-2",
+      "right": "warm-2"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 3.3897763075853902e-06,
+      "max_vertical_separation": 1.519116779036267e-07,
+      "relative_distance_delta": 1.8973507201588004e-10,
+      "relative_median_velocity_delta": 7.194264992408728e-10,
+      "scenario": "PROMAID",
+      "left": "fresh-2",
+      "right": "warm-2"
+    },
+    {
+      "verdict": "BLOCKED",
+      "max_horizontal_separation": 23.753668828044283,
+      "max_vertical_separation": 0.0,
+      "relative_distance_delta": 5.3407710212937895e-06,
+      "relative_median_velocity_delta": 8.924155419611323e-12,
+      "scenario": "GROUND",
+      "left": "cold-2",
+      "right": "warm-2"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 0.06897181570208916,
+      "max_vertical_separation": 0.7591926147400159,
+      "relative_distance_delta": 7.130908559702741e-05,
+      "relative_median_velocity_delta": 6.685445670674083e-05,
+      "scenario": "AIR",
+      "left": "cold-2",
+      "right": "warm-2"
+    },
+    {
+      "verdict": "PASS",
+      "max_horizontal_separation": 3.3897763075853902e-06,
+      "max_vertical_separation": 1.519116779036267e-07,
+      "relative_distance_delta": 1.8973507201588004e-10,
+      "relative_median_velocity_delta": 7.194264992408728e-10,
+      "scenario": "PROMAID",
+      "left": "cold-2",
+      "right": "warm-2"
+    }
+  ],
+  "collector_source_for_route_jfr": "1a7e5d328c684e138fd6b403d8fc562e245cd431",
+  "pregenerated_regions_sha256": {
+    "r.10.7.mca": "da91464a6fd999f217f5cc9c6d52314c8d8a8177a90070439cd0a1c832db4c3e",
+    "r.10.8.mca": "5cdae088a155098dedf99c69cbbba1492ec6839927cb2258ce3b87db20491e6e",
+    "r.10.9.mca": "ebd48da4ee7f95d201fd8a66cd8cca5652e37c5615515b571187b2be063867e9",
+    "r.11.7.mca": "2ba62a5aa91bacac3b5bddad47a882419fa46bf97abf3f8f06183a326f299d6d",
+    "r.11.8.mca": "7c38eee2476c531537a992954853b00a9bd98a476752cf45ecf25eac4646a011",
+    "r.11.9.mca": "46093e64d4280d4c9f10851e8cb44748c3287e4d1eee6fcdfa283c2b541a770c",
+    "r.12.7.mca": "a1f5094b6bbc5c423815e1a3571d648241917dcefa1a53a73cb3b15075eb7f6c",
+    "r.12.8.mca": "ca4b283b2e549a35c343ca5048ff97698a2c83fa62cd4151fc76c99c1040bd05",
+    "r.12.9.mca": "16253883781750a0f1dda3162b9c1a506b06fcf7edb00b92c273ab7b696c1465",
+    "r.7.7.mca": "258f81f2df18e8a0a86f10c46030d0f97c14d171b53640a477dc29b468318558",
+    "r.7.8.mca": "744d84c6e63d971bc61a9db85c4cc55596883ed6f63636c7d0ae0f1ff884bede",
+    "r.7.9.mca": "9afeaa6adaf437fa4862ffc3da5a103275742bc57cf75db73a6835932736717a",
+    "r.8.7.mca": "6c32785f3dc2251f8ca1a7897066bd83f2fbe7f86484cce0a187bf505126510d",
+    "r.8.8.mca": "f861c4e8345108db676aa0db2ae26dfc9c169bfcc5054223f9efe375372781b9",
+    "r.8.9.mca": "c30d7a41105c1a3554e07054dbb5872041bc6e8d338bf649b5e22534646bfdb1",
+    "r.9.7.mca": "fd3660c3d3c1abd38b9abe14d4202aa08ab9756ce2f7c134de42ba0bfd0f2c85",
+    "r.9.8.mca": "3922add4f100f328aa64de95366558f684d0d2226f21436ee1a62b3fccb39891",
+    "r.9.9.mca": "de9f2bd4723be6b408aa867cd9e3a547281a9ed432ea5ab8521607c5933fded9"
+  }
+}
