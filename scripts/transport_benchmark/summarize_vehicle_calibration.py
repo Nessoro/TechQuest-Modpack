@@ -5,7 +5,7 @@ import argparse
 from collections import Counter
 from datetime import datetime
 import json
-from math import ceil, hypot, isfinite
+from math import ceil, floor, hypot, isfinite
 from pathlib import Path
 import re
 from statistics import median
@@ -215,9 +215,10 @@ def attach_jfr(path, trials, cases):
         delayed_ticks = [(after["tick"], before["epochMillis"], after["epochMillis"])
                          for before, after in zip(trial["samples"], samples)
                          if after["elapsedMs"] - before["elapsedMs"] > 100.0]
+        route_chunks = {(floor(sample["x"]) // 16, floor(sample["z"]) // 16) for sample in trial["samples"]}
         intervals = {"mspt_over_50_ms": slow_ticks, "post_to_post_over_100_ms": delayed_ticks}
         overlaps = {label: {"gc_pause": set(), "chunk_wait_park": set()} for label in intervals}
-        windows.append((baseline["epochMillis"], samples[-1]["epochMillis"], profile, intervals, overlaps))
+        windows.append((baseline["epochMillis"], samples[-1]["epochMillis"], profile, intervals, overlaps, route_chunks))
         case["jfr"] = profile
     event_types = ("jdk.GCPhasePause,jdk.ExecutionSample,jdk.ThreadPark,minecraft.ChunkGeneration,"
                    "minecraft.ChunkRegionRead,minecraft.ChunkRegionWrite")
@@ -227,9 +228,16 @@ def attach_jfr(path, trials, cases):
             for event in read_events(profiler.stdout):
                 fields = event["values"]
                 time = datetime.fromisoformat(fields["startTime"]).timestamp() * 1000
-                for start, end, profile, intervals, overlaps in windows:
+                for start, end, profile, intervals, overlaps, route_chunks in windows:
                     if start <= time <= end:
-                        reason = profile_event(profile, event["type"], fields)
+                        kind = event["type"]
+                        reason = profile_event(profile, kind, fields)
+                        if kind in ("minecraft.ChunkRegionRead", "minecraft.ChunkRegionWrite"):
+                            position = (fields["chunkPosX"], fields["chunkPosZ"])
+                            dimension = fields.get("dimension") or ""
+                            if position in route_chunks and "minecraft:overworld" in dimension:
+                                operation = "reads" if kind.endswith("Read") else "writes"
+                                profile["counts"][f"route_chunk_region_{operation}"] += 1
                         if reason:
                             finish = time + milliseconds(fields["duration"])
                             for label, ticks in intervals.items():
@@ -240,7 +248,7 @@ def attach_jfr(path, trials, cases):
         finally:
             if profiler.poll() is None:
                 profiler.kill()
-    for _, _, profile, intervals, overlaps in windows:
+    for _, _, profile, intervals, overlaps, _ in windows:
         profile["slow_intervals"] = {label: {"count": len(ticks), "overlaps": {
             reason: len(matching) for reason, matching in overlaps[label].items()}}
             for label, ticks in intervals.items()}

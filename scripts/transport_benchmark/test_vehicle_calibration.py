@@ -122,6 +122,9 @@ class ControlEvidenceTests(unittest.TestCase):
             for time, method in ((outside, "getChunkBlocking"), (measured, "getChunkBlocking"),
                                  (measured, "waitUntilNextTick"))
         ]
+        events.extend({"type": "minecraft.ChunkRegionRead", "values": {
+            "startTime": measured, "chunkPosX": x, "chunkPosZ": 0, "dimension": dimension}}
+            for x, dimension in ((0, "minecraft:overworld"), (0, "minecraft:the_end"), (15, "minecraft:overworld")))
         cases = [{}]
         with patch("summarize_vehicle_calibration.subprocess.Popen") as launch:
             process = launch.return_value.__enter__.return_value
@@ -132,6 +135,8 @@ class ControlEvidenceTests(unittest.TestCase):
         jfr = cases[0]["jfr"]
         self.assertEqual(jfr["counts"]["server_chunk_wait_parks"], 1)
         self.assertEqual(jfr["observed_chunk_wait_park_ms"], 125)
+        self.assertEqual(jfr["counts"]["chunk_region_reads"], 3)
+        self.assertEqual(jfr["counts"]["route_chunk_region_reads"], 1)
         self.assertEqual(jfr["slow_intervals"], {
             label: {"count": 1, "overlaps": {"gc_pause": 0, "chunk_wait_park": 1}}
             for label in ("mspt_over_50_ms", "post_to_post_over_100_ms")

@@ -120,4 +120,4 @@ for replicate in 1 2; do
 done
 ```
 
-Review every result and report failed fixture, cache or route qualifications. Use `--jfr` on each trace to correlate slow ticks with blocking chunk waits and GC. Review the counts of native vehicle and Promaid stack samples separately from the raw entity tick counters. The integrated connection provides local packet rates. Authenticated multiplayer and the dedicated server reported by the owner require their own runs.
+Review every result and report failed fixture, cache or route qualifications. Use `--jfr` on each trace to correlate slow ticks with blocking chunk waits and GC. Region reads and writes on the measured Overworld route are tracked separately from all region activity. Review the counts of native vehicle and Promaid stack samples separately from the raw entity tick counters. The integrated connection provides local packet rates. Authenticated multiplayer and the dedicated server reported by the owner require their own runs.
