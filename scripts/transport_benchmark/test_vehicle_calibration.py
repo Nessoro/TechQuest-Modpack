@@ -68,6 +68,7 @@ class ControlEvidenceTests(unittest.TestCase):
         self.assertEqual(stats["mspt"], {"p50": 10, "p95": 19, "p99": 20})
         self.assertEqual(stats["tps"], 20)
         self.assertAlmostEqual(stats["wall_clock_tps"], 180 / 8.1)
+        self.assertAlmostEqual(stats["post_to_post_interval_ms"]["p99"], 45)
         candidate["samples"][13]["serverTick"] += 1
         with self.assertRaisesRegex(ValueError, "server tick counter"):
             summarize(candidate)
@@ -104,6 +105,9 @@ class ControlEvidenceTests(unittest.TestCase):
     def test_jfr_uses_only_the_measured_window_and_chunk_wait_stack(self):
         candidate = trial("GROUND", 100, airborne=False, ready=False, target=False)
         candidate["samples"][21]["mspt"] = 80
+        for sample in candidate["samples"][21:]:
+            sample["epochMillis"] += 100
+            sample["elapsedMs"] += 100
         measured = "2026-12-03T19:00:01.0+03:00"
         outside = "2026-12-03T18:59:59.0+03:00"
         events = [
@@ -128,7 +132,10 @@ class ControlEvidenceTests(unittest.TestCase):
         jfr = cases[0]["jfr"]
         self.assertEqual(jfr["counts"]["server_chunk_wait_parks"], 1)
         self.assertEqual(jfr["observed_chunk_wait_park_ms"], 125)
-        self.assertEqual(jfr["slow_tick_overlap_counts"], {"gc_pause": 0, "chunk_wait_park": 1})
+        self.assertEqual(jfr["slow_intervals"], {
+            label: {"count": 1, "overlaps": {"gc_pause": 0, "chunk_wait_park": 1}}
+            for label in ("mspt_over_50_ms", "post_to_post_over_100_ms")
+        })
 
 
 if __name__ == "__main__":

@@ -12,6 +12,11 @@ from statistics import median
 import subprocess
 
 
+def tick_percentiles(values):
+    ordered = sorted(values)
+    return {f"p{p}": ordered[ceil(len(ordered) * p / 100) - 1] for p in (50, 95, 99)}
+
+
 def summarize(trial):
     start, *samples = trial["samples"]
     if not samples:
@@ -24,14 +29,14 @@ def summarize(trial):
                                     for offset, sample in enumerate(samples, 1)):
         raise ValueError("server tick counter is not contiguous")
     times = [start["elapsedMs"], *(sample["elapsedMs"] for sample in samples)]
-    if (not all(isfinite(value) for value in times)
-        or any(later <= earlier for earlier, later in zip(times, times[1:]))):
+    intervals = [later - earlier for earlier, later in zip(times, times[1:])]
+    if not all(isfinite(value) and value > 0 for value in intervals):
         raise ValueError("measurement timestamps must be finite and increasing")
     seconds = (end["elapsedMs"] - start["elapsedMs"]) / 1000
     if seconds <= 0:
         raise ValueError("measurement window has no elapsed time")
     distance = hypot(end["x"] - start["x"], end["z"] - start["z"])
-    values = sorted(sample["mspt"] for sample in samples)
+    values = [sample["mspt"] for sample in samples]
     if not all(isfinite(value) and value >= 0 for value in values):
         raise ValueError("invalid measured tick duration")
     scenario = trial["scenario"]
@@ -72,7 +77,9 @@ def summarize(trial):
         "seconds": seconds,
         "tps": min(20.0, ticks / seconds),
         "wall_clock_tps": ticks / seconds,
-        "mspt": {f"p{p}": values[ceil(len(values) * p / 100) - 1] for p in (50, 95, 99)},
+        "mspt": tick_percentiles(values),
+        "mspt_total_ms": sum(values),
+        "post_to_post_interval_ms": {**tick_percentiles(intervals), "max": max(intervals)},
         "horizontal_displacement": distance,
         "vertical_displacement": end["y"] - start["y"],
         "start_position": [start[axis] for axis in ("x", "y", "z")],
@@ -205,8 +212,12 @@ def attach_jfr(path, trials, cases):
         baseline, *samples = trial["samples"]
         slow_ticks = [(sample["tick"], sample["epochMillis"] - sample["mspt"], sample["epochMillis"])
                       for sample in samples if sample["mspt"] > 50.0]
-        overlaps = {"gc_pause": set(), "chunk_wait_park": set()}
-        windows.append((baseline["epochMillis"], samples[-1]["epochMillis"], profile, slow_ticks, overlaps))
+        delayed_ticks = [(after["tick"], before["epochMillis"], after["epochMillis"])
+                         for before, after in zip(trial["samples"], samples)
+                         if after["elapsedMs"] - before["elapsedMs"] > 100.0]
+        intervals = {"mspt_over_50_ms": slow_ticks, "post_to_post_over_100_ms": delayed_ticks}
+        overlaps = {label: {"gc_pause": set(), "chunk_wait_park": set()} for label in intervals}
+        windows.append((baseline["epochMillis"], samples[-1]["epochMillis"], profile, intervals, overlaps))
         case["jfr"] = profile
     event_types = ("jdk.GCPhasePause,jdk.ExecutionSample,jdk.ThreadPark,minecraft.ChunkGeneration,"
                    "minecraft.ChunkRegionRead,minecraft.ChunkRegionWrite")
@@ -216,21 +227,23 @@ def attach_jfr(path, trials, cases):
             for event in read_events(profiler.stdout):
                 fields = event["values"]
                 time = datetime.fromisoformat(fields["startTime"]).timestamp() * 1000
-                for start, end, profile, slow_ticks, overlaps in windows:
+                for start, end, profile, intervals, overlaps in windows:
                     if start <= time <= end:
                         reason = profile_event(profile, event["type"], fields)
                         if reason:
                             finish = time + milliseconds(fields["duration"])
-                            overlaps[reason].update(tick for tick, before, after in slow_ticks
-                                                    if time < after and finish > before)
+                            for label, ticks in intervals.items():
+                                overlaps[label][reason].update(tick for tick, before, after in ticks
+                                                               if time < after and finish > before)
             if profiler.wait(timeout=60):
                 raise RuntimeError("could not read JFR capture")
         finally:
             if profiler.poll() is None:
                 profiler.kill()
-    for _, _, profile, slow_ticks, overlaps in windows:
-        profile["slow_ticks_over_50_ms"] = len(slow_ticks)
-        profile["slow_tick_overlap_counts"] = {reason: len(ticks) for reason, ticks in overlaps.items()}
+    for _, _, profile, intervals, overlaps in windows:
+        profile["slow_intervals"] = {label: {"count": len(ticks), "overlaps": {
+            reason: len(matching) for reason, matching in overlaps[label].items()}}
+            for label, ticks in intervals.items()}
 
 
 def main():
