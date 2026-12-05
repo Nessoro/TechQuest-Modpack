@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="techquest_transport_probe"
+version="0.1.0"
+displayName="TechQuest local transport benchmark"
